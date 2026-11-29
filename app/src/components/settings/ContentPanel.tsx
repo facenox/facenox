@@ -287,19 +287,21 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 },
                 {
                   value: 'all',
-                  label: 'Export all groups',
-                  icon={
-                    allowAutoExport ?
-                      <Layers className='size-3.5' />
-                    : <span
-                        role='img'
-                        aria-label='Available on Facenox Cloud Starter and higher'
-                        title='Available on Facenox Cloud Starter and higher'
-                        className='relative inline-flex items-center text-cyan-400/80'>
-                        <Layers aria-hidden='true' className='size-3.5' />
-                        <Crown aria-hidden='true' className='absolute -top-1 -right-1.5 size-2.5' />
-                      </span>
-                  },
+                  label: (
+                    <span className='inline-flex items-center gap-2'>
+                      Export all groups
+                      {!allowAutoExport && (
+                        <span
+                          role='img'
+                          aria-label='Available on Facenox Cloud Starter and higher'
+                          title='Available on Facenox Cloud Starter and higher'
+                          className='inline-flex shrink-0 items-center text-cyan-400/80'>
+                          <Crown aria-hidden='true' className='size-3.5' />
+                        </span>
+                      )}
+                    </span>
+                  ),
+                  icon: <Layers className='size-3.5' />,
                   disabled: !allowAutoExport || !reportsExportHandlers?.exportAllGroupsCSV
                 }
               ]}

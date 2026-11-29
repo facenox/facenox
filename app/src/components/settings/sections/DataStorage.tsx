@@ -373,9 +373,7 @@ export function DataStorage({
               <div className='min-w-0 flex-1'>
                 <div className='flex items-center gap-2'>
                   <h4 className='text-[15px] font-semibold text-white/90'>Daily CSV export</h4>
-                  {isReady && !allowAutoExport && (
-                    <CloudPlanMarker />
-                  )}
+                  {isReady && !allowAutoExport && <CloudPlanMarker />}
                 </div>
                 <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
                   {isReady && !allowAutoExport ?
