@@ -19,6 +19,7 @@ import {
 } from '@/components/main/components/attendancePanelUtils'
 
 import { useAttendanceStore, useUIStore } from '@/components/main/stores'
+import { useGroupUIStore } from '@/components/group/stores'
 import { ALL_GROUPS_ID, createAllGroupsVirtualGroup } from '@/components/main/hooks/useAttendanceGroups'
 import { ManualEntryModal } from './ManualEntryModal'
 import { ManualCorrectionModal } from './ManualCorrectionModal'
@@ -349,10 +350,15 @@ export const AttendancePanel = memo(function AttendancePanel({
   const { isPaired, isReady, allowKioskDirectoryManagement } = useCloudSyncStatus()
   const isDirectoryLocked = isPaired && (!isReady || !allowKioskDirectoryManagement)
 
-  const handleOpenSettingsForEnrollment = useCallback(() => {
+  const handleOpenGroupMembers = useCallback(() => {
     // Force active settings tab to "group" (Group Management) to override cached history
     requestOpenSettings('group', 'members')
   }, [requestOpenSettings])
+
+  const handleOpenSettingsForEnrollment = useCallback(() => {
+    useGroupUIStore.getState().setPendingMembersEnrollmentFilter('non-enrolled')
+    handleOpenGroupMembers()
+  }, [handleOpenGroupMembers])
 
   const unenrolledMembersCount = useMemo(() => {
     return groupMembers.filter((m) => m.is_active && !m.has_face_data).length
@@ -495,6 +501,7 @@ export const AttendancePanel = memo(function AttendancePanel({
 
           {/* Biometric Enrollment Handoff Banner */}
           {currentGroup &&
+            currentGroup.id !== ALL_GROUPS_ID &&
             !isPanelLoading &&
             !isPanelSwitchPending &&
             !panelDataError &&
@@ -720,7 +727,7 @@ export const AttendancePanel = memo(function AttendancePanel({
                         <p className='text-xs text-white/50'>This group has no members</p>
                         {!isDirectoryLocked && (
                           <button
-                            onClick={handleOpenSettingsForEnrollment}
+                            onClick={handleOpenGroupMembers}
                             className='flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs text-white/45 transition-colors hover:bg-white/[0.05] hover:text-white'>
                             <UserPlus className='size-3.5' />
                             Add member
@@ -757,7 +764,7 @@ export const AttendancePanel = memo(function AttendancePanel({
         onSuccess={refreshAttendanceData}
         members={groupMembers}
         presentPersonIds={todayPresentPersonIds}
-        onAddMember={isDirectoryLocked ? undefined : handleOpenSettingsForEnrollment}
+        onAddMember={isDirectoryLocked ? undefined : handleOpenGroupMembers}
         currentGroup={currentGroup}
       />
       {recordToVoid && (

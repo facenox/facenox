@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Cloud, Shield, Clock, AlertCircle, Delete } from 'lucide-react'
 import { useUIStore } from '@/components/main/stores'
+import { useGroupUIStore } from '@/components/group/stores'
 import { ModalCloseButton } from '@/components/common/ModalCloseButton'
 import { useCloudSyncStatus } from '@/components/common/useCloudSyncStatus'
 
@@ -34,6 +35,11 @@ export function PinPromptModal() {
   const lockClickCountRef = useRef(0)
   const lockClickTimerRef = useRef<NodeJS.Timeout | null>(null)
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+  const handleClosePinPrompt = useCallback(() => {
+    useGroupUIStore.getState().setPendingMembersEnrollmentFilter(null)
+    closePinPrompt()
+  }, [closePinPrompt])
 
   useLayoutEffect(() => {
     if (isPinPromptOpen) {
@@ -120,7 +126,7 @@ export function PinPromptModal() {
 
       if (e.key === 'Escape') {
         e.preventDefault()
-        closePinPrompt()
+        handleClosePinPrompt()
       } else if (e.key === 'Enter') {
         e.preventDefault()
       } else if (e.key === 'Backspace') {
@@ -134,7 +140,7 @@ export function PinPromptModal() {
 
     window.addEventListener('keydown', handleWindowKeyDown)
     return () => window.removeEventListener('keydown', handleWindowKeyDown)
-  }, [isPinPromptOpen, showEmergencyReset, closePinPrompt, handleBackspace, handleDigit])
+  }, [isPinPromptOpen, showEmergencyReset, handleClosePinPrompt, handleBackspace, handleDigit])
 
   const handleLockIconClick = () => {
     lockClickCountRef.current += 1
@@ -188,7 +194,7 @@ export function PinPromptModal() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
             className='absolute inset-0 bg-black/70 backdrop-blur-xs'
-            onClick={closePinPrompt}
+            onClick={handleClosePinPrompt}
           />
 
           <AnimatePresence mode='wait'>
@@ -313,7 +319,7 @@ export function PinPromptModal() {
                       {pinPromptPurpose === 'stop-scan' ? 'Enter PIN to stop scanning' : 'Enter PIN to access settings'}
                     </p>
                   </div>
-                  <ModalCloseButton onClick={closePinPrompt} />
+                  <ModalCloseButton onClick={handleClosePinPrompt} />
                 </div>
 
                 <div

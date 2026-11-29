@@ -22,6 +22,7 @@ interface GroupUIState {
   preSelectedMemberId: string | null
   lastEnrollmentSource: 'upload' | 'camera' | null
   lastEnrollmentMode: 'single' | 'bulk' | 'queue' | null
+  pendingMembersEnrollmentFilter: 'non-enrolled' | null
 
   // Actions - Navigation
   setActiveSection: (section: GroupSection) => void
@@ -43,6 +44,7 @@ interface GroupUIState {
 
   // Audit 5.0 Deep Linking
   jumpToEnrollment: (memberId: string, source?: 'upload' | 'camera') => void
+  setPendingMembersEnrollmentFilter: (filter: 'non-enrolled' | null) => void
   setEnrollmentState: (source: 'upload' | 'camera' | null, mode: 'single' | 'bulk' | 'queue' | null) => void
   handleEnrollmentBack: () => void
   resetEnrollment: () => void
@@ -59,7 +61,8 @@ const initialState = {
   editingMember: null as AttendanceMember | null,
   preSelectedMemberId: null as string | null,
   lastEnrollmentSource: null as 'upload' | 'camera' | null,
-  lastEnrollmentMode: null as 'single' | 'bulk' | 'queue' | null
+  lastEnrollmentMode: null as 'single' | 'bulk' | 'queue' | null,
+  pendingMembersEnrollmentFilter: null as 'non-enrolled' | null
 }
 
 const MODAL_EXIT_DURATION_MS = 260
@@ -123,6 +126,8 @@ export const useGroupUIStore = create<GroupUIState>((set, get) => ({
       lastEnrollmentMode: 'single'
     })
   },
+
+  setPendingMembersEnrollmentFilter: (filter) => set({ pendingMembersEnrollmentFilter: filter }),
 
   setEnrollmentState: (source, mode) => {
     set({

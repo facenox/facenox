@@ -39,12 +39,16 @@ export function Members({
   const resetEnrollment = useGroupUIStore((state) => state.resetEnrollment)
   const setEnrollmentState = useGroupUIStore((state) => state.setEnrollmentState)
   const jumpToEnrollment = useGroupUIStore((state) => state.jumpToEnrollment)
+  const pendingMembersEnrollmentFilter = useGroupUIStore((state) => state.pendingMembersEnrollmentFilter)
+  const setPendingMembersEnrollmentFilter = useGroupUIStore((state) => state.setPendingMembersEnrollmentFilter)
   const showAddMemberModal = useGroupUIStore((state) => state.showAddMemberModal)
   const dialog = useDialog()
   const { canManageDirectory } = useCloudSyncStatus()
 
   const [memberSearch, setMemberSearch] = useState('')
-  const [enrollmentFilter, setEnrollmentFilter] = useState<'all' | 'enrolled' | 'non-enrolled'>('all')
+  const [enrollmentFilter, setEnrollmentFilter] = useState<'all' | 'enrolled' | 'non-enrolled'>(
+    () => useGroupUIStore.getState().pendingMembersEnrollmentFilter ?? 'all'
+  )
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [memberToDelete, setMemberToDelete] = useState<AttendanceMember | null>(null)
   const [isSearchFocused, setIsSearchFocused] = useState(false)
@@ -52,6 +56,12 @@ export function Members({
   const [scrollTop, setScrollTop] = useState(0)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const outerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (pendingMembersEnrollmentFilter) {
+      setPendingMembersEnrollmentFilter(null)
+    }
+  }, [pendingMembersEnrollmentFilter, setPendingMembersEnrollmentFilter])
 
   useEffect(() => {
     if (showAddMemberModal) {
