@@ -330,7 +330,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                             <span>
                               {config.deferredQuota ?
                                 `Cloud member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members) — ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally`
-                              : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond Cloud limit`}
+                              : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond Cloud limit`
+                              }
                             </span>
                             {isOfficialCloudUrl(config.remoteBaseUrl) && (
                               <a
