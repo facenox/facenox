@@ -107,12 +107,6 @@ export function PinPromptModal() {
     setError(false)
   }, [lockoutSeconds])
 
-  const handleManualSubmit = useCallback(() => {
-    if (!pin || lockoutSeconds > 0) return
-    const success = verifyPin(pin)
-    if (!success) handleWrongPin()
-  }, [pin, verifyPin, handleWrongPin, lockoutSeconds])
-
   useEffect(() => {
     if (!isPinPromptOpen || showEmergencyReset) return
 
@@ -129,7 +123,6 @@ export function PinPromptModal() {
         closePinPrompt()
       } else if (e.key === 'Enter') {
         e.preventDefault()
-        handleManualSubmit()
       } else if (e.key === 'Backspace') {
         e.preventDefault()
         handleBackspace()
@@ -141,7 +134,7 @@ export function PinPromptModal() {
 
     window.addEventListener('keydown', handleWindowKeyDown)
     return () => window.removeEventListener('keydown', handleWindowKeyDown)
-  }, [isPinPromptOpen, showEmergencyReset, closePinPrompt, handleManualSubmit, handleBackspace, handleDigit])
+  }, [isPinPromptOpen, showEmergencyReset, closePinPrompt, handleBackspace, handleDigit])
 
   const handleLockIconClick = () => {
     lockClickCountRef.current += 1
