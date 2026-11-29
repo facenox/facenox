@@ -294,7 +294,6 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                         <span
                           role='img'
                           aria-label='Available on Facenox Cloud Starter and higher'
-                          title='Available on Facenox Cloud Starter and higher'
                           className='inline-flex shrink-0 items-center text-cyan-400/80'>
                           <Crown aria-hidden='true' className='size-3.5' />
                         </span>
@@ -302,7 +301,11 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                     </span>
                   ),
                   icon: <Layers className='size-3.5' />,
-                  disabled: !allowAutoExport || !reportsExportHandlers?.exportAllGroupsCSV
+                  disabled: !allowAutoExport || !reportsExportHandlers?.exportAllGroupsCSV,
+                  tooltip:
+                    !allowAutoExport ?
+                      'Exporting all groups is available on Facenox Cloud Starter and higher.'
+                    : undefined
                 }
               ]}
               value={null}

@@ -8,6 +8,7 @@ export interface DropdownOption<T = string> {
   value: T
   label: React.ReactNode
   disabled?: boolean
+  tooltip?: React.ReactNode
   dividerBelow?: boolean
   icon?: React.ReactNode
 }
@@ -496,42 +497,49 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                             </>
                           )}
 
-                          {visibleOptions.map((option, idx) => (
-                            <div key={option.value !== '' ? String(option.value) : `empty-${idx}`}>
-                              <Tooltip
-                                content={typeof option.label === 'string' ? option.label : undefined}
-                                offset={4}
-                                disabled={!shouldShowCustomTooltip(option.label)}
-                                className='!px-2.5 !py-1.5 text-center break-all'>
-                                <button
-                                  ref={(el) => {
-                                    optionRefs.current[idx] = el
-                                  }}
-                                  type='button'
-                                  role={searchable ? 'option' : undefined}
-                                  aria-selected={searchable ? value === option.value : undefined}
-                                  onClick={() => handleSelect(option.value)}
-                                  onMouseEnter={() => !option.disabled && setHighlightedIndex(idx)}
-                                  disabled={option.disabled}
-                                  className={`flex w-full items-center gap-2 truncate rounded-none px-3 py-1.5 text-left text-xs transition-colors ${
-                                    value === option.value ? 'bg-cyan-500/10 font-semibold text-cyan-400'
-                                    : option.disabled ? 'cursor-not-allowed text-white/55'
-                                    : highlightedIndex === idx ? 'bg-white/[0.08] text-white'
-                                    : 'text-white/70 hover:bg-white/5 hover:text-white'
-                                  } ${optionClassName}`}>
-                                  {option.icon && (
-                                    <span className='flex h-3.5 w-3.5 shrink-0 items-center justify-center text-xs opacity-75'>
-                                      {option.icon}
-                                    </span>
-                                  )}
-                                  <span className='block flex-1 truncate'>
-                                    {renderOption?.(option, value === option.value) ?? option.label}
+                          {visibleOptions.map((option, idx) => {
+                            const tooltipContent =
+                              option.tooltip ??
+                              (shouldShowCustomTooltip(option.label) ? (option.label as string) : undefined)
+                            const optionButton = (
+                              <button
+                                ref={(el) => {
+                                  optionRefs.current[idx] = el
+                                }}
+                                type='button'
+                                role={searchable ? 'option' : undefined}
+                                aria-selected={searchable ? value === option.value : undefined}
+                                onClick={() => handleSelect(option.value)}
+                                onMouseEnter={() => !option.disabled && setHighlightedIndex(idx)}
+                                disabled={option.disabled}
+                                className={`flex w-full items-center gap-2 truncate rounded-none px-3 py-1.5 text-left text-xs transition-colors ${
+                                  value === option.value ? 'bg-cyan-500/10 font-semibold text-cyan-400'
+                                  : option.disabled ? 'pointer-events-none cursor-not-allowed text-white/55'
+                                  : highlightedIndex === idx ? 'bg-white/[0.08] text-white'
+                                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+                                } ${optionClassName}`}>
+                                {option.icon && (
+                                  <span className='flex h-3.5 w-3.5 shrink-0 items-center justify-center text-xs opacity-75'>
+                                    {option.icon}
                                   </span>
-                                </button>
-                              </Tooltip>
-                              {option.dividerBelow && <div className='mx-2 my-1 h-px bg-white/5' />}
-                            </div>
-                          ))}
+                                )}
+                                <span className='block flex-1 truncate'>
+                                  {renderOption?.(option, value === option.value) ?? option.label}
+                                </span>
+                              </button>
+                            )
+
+                            return (
+                              <div key={option.value !== '' ? String(option.value) : `empty-${idx}`}>
+                                <Tooltip content={tooltipContent} offset={4} className='!px-2.5 !py-1.5 text-center'>
+                                  {option.disabled && tooltipContent ?
+                                    <span className='block w-full cursor-not-allowed'>{optionButton}</span>
+                                  : optionButton}
+                                </Tooltip>
+                                {option.dividerBelow && <div className='mx-2 my-1 h-px bg-white/5' />}
+                              </div>
+                            )
+                          })}
                         </motion.div>
                       }
                     </AnimatePresence>
