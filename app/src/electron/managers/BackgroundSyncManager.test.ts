@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { encryptEmbedding } from './EmbeddingCrypto.js'
 import type { SyncPushPayload } from '../../shared/syncContract.js'
 import { checkForUpdates } from '../updater.js'
@@ -180,6 +180,40 @@ describe('BackgroundSyncManager', () => {
     }
     vi.mocked(fetch).mockResolvedValue(new Response('{}', { status: 422 }))
     await expect(manager.applyRemotePolicy({ timezone: 'invalid' })).rejects.toThrow('timezone')
+  })
+
+  it.each([
+    [
+      'disabled',
+      {
+        allowAutoExport: false,
+        faceTemplateSync: false,
+        dataRetentionDays: 17,
+        peopleLimit: 123,
+        auditLogExportLimit: 250
+      }
+    ],
+    [
+      'enabled',
+      {
+        allowAutoExport: true,
+        faceTemplateSync: true,
+        dataRetentionDays: 31,
+        peopleLimit: 456,
+        auditLogExportLimit: 501
+      }
+    ]
+  ] as const)('applies generic %s policy fields to Desktop gates', async (_label, policy) => {
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const manager = new BackgroundSyncManager() as unknown as {
+      applyRemotePolicy(policy: Record<string, unknown>): Promise<void>
+    }
+
+    await manager.applyRemotePolicy(policy)
+
+    for (const [field, value] of Object.entries(policy)) {
+      expect(mockStore[`sync.policy.${field}`]).toBe(value)
+    }
   })
 
   it('resumes an interrupted upload with the same snapshot IDs without exporting again', async () => {

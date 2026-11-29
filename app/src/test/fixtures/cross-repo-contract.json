@@ -1,0 +1,119 @@
+{
+  "fixture_version": 1,
+  "sync_push": {
+    "schema_version": 2,
+    "snapshot_id": "01JTESTSNAPSHOT000000000001",
+    "device_id": "9d34a632-b444-41d3-a145-0675018f1ee1",
+    "site_id": "1ca2391c-c775-4f34-bd20-b6efe08dbef8",
+    "app_version": "1.0.0-beta.29",
+    "exported_at": "2026-11-29T02:30:00.000Z",
+    "attendance_export": {
+      "groups": [
+        {
+          "sync_revision": 1,
+          "version": 1,
+          "sync_dirty": false,
+          "id": "89c31ac0-7892-4ba8-8667-bc0458d49df6",
+          "name": "Morning Shift",
+          "created_at": "2026-11-28T22:00:00.000Z",
+          "is_active": true,
+          "settings": {
+            "attendance_mode": "work_hours",
+            "late_threshold_minutes": 15,
+            "late_threshold_enabled": true,
+            "class_start_time": "08:00",
+            "class_end_time": "17:00",
+            "track_checkout": true,
+            "min_checkout_delay_minutes": 15,
+            "scan_behavior": "automatic"
+          }
+        }
+      ],
+      "members": [
+        {
+          "sync_revision": 2,
+          "version": 1,
+          "sync_dirty": false,
+          "person_id": "person-1",
+          "group_id": "89c31ac0-7892-4ba8-8667-bc0458d49df6",
+          "name": "Jane Doe",
+          "role": "Member",
+          "email": "jane@example.com",
+          "joined_at": "2026-11-28T22:05:00.000Z",
+          "is_active": true
+        }
+      ],
+      "records": [
+        {
+          "id": "record-1",
+          "person_id": "person-1",
+          "group_id": "89c31ac0-7892-4ba8-8667-bc0458d49df6",
+          "timestamp": "2026-11-29T00:02:00.000Z",
+          "timestamp_timezone": "Asia/Manila",
+          "timestamp_offset_seconds": 28800,
+          "confidence": 0.94,
+          "location": null,
+          "device_id": "9d34a632-b444-41d3-a145-0675018f1ee1",
+          "event_type": "check_in",
+          "notes": null,
+          "is_manual": false,
+          "created_by": null,
+          "is_voided": false
+        }
+      ],
+      "sessions": [
+        {
+          "id": "session-1",
+          "is_manual_override": false,
+          "applied_schedule": {
+            "class_start_time": "08:00",
+            "class_end_time": "17:00",
+            "late_threshold_enabled": true,
+            "late_threshold_minutes": 15,
+            "attendance_mode": "work_hours",
+            "scan_behavior": "automatic",
+            "min_checkout_delay_minutes": 15
+          },
+          "person_id": "person-1",
+          "group_id": "89c31ac0-7892-4ba8-8667-bc0458d49df6",
+          "date": "2026-11-29",
+          "visit_number": 1,
+          "check_in_time": "2026-11-29T00:02:00.000Z",
+          "check_out_time": null,
+          "check_in_time_timezone": "Asia/Manila",
+          "check_in_time_offset_seconds": 28800,
+          "check_out_time_timezone": null,
+          "check_out_time_offset_seconds": null,
+          "total_hours": null,
+          "status": "present",
+          "is_late": false,
+          "late_minutes": null,
+          "notes": null
+        }
+      ],
+      "deleted_sessions": [],
+      "settings": {
+        "late_threshold_minutes": 15,
+        "enable_location_tracking": false,
+        "confidence_threshold": 0.6,
+        "attendance_cooldown_seconds": 8,
+        "relog_cooldown_seconds": 60,
+        "enable_liveness_detection": false,
+        "max_recognition_faces_per_frame": 6,
+        "data_retention_days": 90
+      },
+      "face_embeddings": [
+        {
+          "sync_revision": 1,
+          "version": 1,
+          "sync_dirty": false,
+          "person_id": "person-1",
+          "embedding_encrypted": "test-encrypted-template",
+          "is_deleted": false,
+          "embedding_dimension": 512
+        }
+      ],
+      "exported_at": "2026-11-29T02:30:00.000Z"
+    }
+  }
+}
