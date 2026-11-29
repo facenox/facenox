@@ -1420,24 +1420,6 @@ export class BackgroundSyncManager {
                 }
               }
             }
-            const chunkDeferredIds = Array.isArray(result.quota_deferred?.member_ids)
-              ? result.quota_deferred.member_ids.filter((id): id is string => typeof id === 'string' && id.length > 0)
-              : []
-            for (const id of chunkDeferredIds) deferredSet.add(id)
-            if (chunkDeferredIds.length > 0) {
-              pending.deferredMembers = Array.from(deferredSet)
-              if (
-                typeof result.quota_deferred?.current_people === 'number' &&
-                typeof result.quota_deferred?.people_limit === 'number'
-              ) {
-                pending.quotaDeferred = {
-                  member_ids: pending.deferredMembers,
-                  current_people: result.quota_deferred.current_people,
-                  people_limit: result.quota_deferred.people_limit,
-                  hard_cap: result.quota_deferred.hard_cap ?? null
-                }
-              }
-            }
             for (const g of payload.attendance_export.groups) acknowledged.groups[g.id] = g.version
             for (const m of payload.attendance_export.members) {
               if (!deferredSet.has(m.person_id)) acknowledged.members[m.person_id] = m.version
@@ -1490,44 +1472,6 @@ export class BackgroundSyncManager {
                   peopleLimit: pending.quotaDeferred.people_limit
                 }
               : null
-            )
-          }
-          deferredCount = deferredIds.length
-          const storedDeferred = persistentStore.get('sync.deferredMemberIds')
-          const previouslyDeferred = Array.isArray(storedDeferred)
-            ? storedDeferred.filter((id): id is string => typeof id === 'string' && id.length > 0)
-            : []
-          const deferredIds = Array.from(deferredSet)
-          if (deferredIds.length > 0 || previouslyDeferred.length > 0) {
-            const pushedPeople = new Set<string>(previouslyDeferred)
-            for (const chunk of pending.chunks) {
-              for (const m of chunk.attendance_export.members) pushedPeople.add(m.person_id)
-              for (const r of chunk.attendance_export.records) pushedPeople.add(r.person_id)
-              for (const s of chunk.attendance_export.sessions) pushedPeople.add(s.person_id)
-            }
-            const acceptedIds = Array.from(pushedPeople).filter((id) => !deferredSet.has(id))
-            const quotaStateRes = await fetch(`${backendService.getUrl()}/attendance/sync-quota-state`, {
-              method: 'POST',
-              headers: authHeaders({ 'Content-Type': 'application/json' }),
-              body: JSON.stringify({
-                deferred_person_ids: deferredIds,
-                accepted_person_ids: acceptedIds,
-                exported_since: pending.exportedSince ?? null
-              }),
-              signal: this.requestSignal(30000)
-            })
-            if (!quotaStateRes.ok) {
-              throw new Error(`Could not persist deferred quota sync state: HTTP ${quotaStateRes.status}`)
-            }
-            persistentStore.set('sync.deferredMemberIds', deferredIds.length > 0 ? deferredIds : null)
-            persistentStore.set(
-              'sync.deferredQuotaSummary',
-              deferredIds.length > 0 && pending.quotaDeferred
-                ? {
-                    currentPeople: pending.quotaDeferred.current_people,
-                    peopleLimit: pending.quotaDeferred.people_limit
-                  }
-                : null
             )
           }
           deferredCount = deferredIds.length
