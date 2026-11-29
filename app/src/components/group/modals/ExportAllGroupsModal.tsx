@@ -49,20 +49,20 @@ export function ExportAllGroupsModal({
     description: string
     icon: React.ReactNode
   }> = [
-    {
-      id: 'combined',
-      title: 'Single combined CSV',
-      badge: 'Recommended',
-      description: 'Export all groups in one CSV file, with a Group column to identify each record.',
-      icon: <FileText className='size-4' />
-    },
-    {
-      id: 'individual',
-      title: 'Individual CSV files per group',
-      description: 'Download a separate CSV file for each group.',
-      icon: <FolderTree className='size-4' />
-    }
-  ]
+      {
+        id: 'combined',
+        title: 'Single combined CSV',
+        badge: 'Recommended',
+        description: 'Export all groups in one CSV file, with a Group column to identify each record.',
+        icon: <FileText className='size-4' />
+      },
+      {
+        id: 'individual',
+        title: 'Individual CSV files per group',
+        description: 'Download a separate CSV file for each group.',
+        icon: <FolderTree className='size-4' />
+      }
+    ]
 
   return (
     <Modal
@@ -88,11 +88,10 @@ export function ExportAllGroupsModal({
                 aria-pressed={isSelected}
                 onClick={() => setSelectedFormat(opt.id)}
                 disabled={isExporting}
-                className={`flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 disabled:cursor-not-allowed disabled:opacity-50 ${
-                  isSelected ?
+                className={`flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 disabled:cursor-not-allowed disabled:opacity-50 ${isSelected ?
                     'border-white/20 bg-white/[0.06]'
-                  : 'border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]'
-                }`}>
+                    : 'border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]'
+                  }`}>
                 <span aria-hidden='true' className='mt-0.5 shrink-0 text-white/65'>
                   {opt.icon}
                 </span>
@@ -109,9 +108,8 @@ export function ExportAllGroupsModal({
                 </div>
                 <div aria-hidden='true' className='mt-1 flex shrink-0 items-center'>
                   <div
-                    className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all ${
-                      isSelected ? 'border-cyan-400 bg-cyan-500 text-slate-950' : 'border-white/25 bg-transparent'
-                    }`}>
+                    className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all ${isSelected ? 'border-cyan-400 bg-cyan-500 text-slate-950' : 'border-white/25 bg-transparent'
+                      }`}>
                     {isSelected && <div className='h-1.5 w-1.5 rounded-full bg-slate-950' />}
                   </div>
                 </div>
@@ -121,7 +119,7 @@ export function ExportAllGroupsModal({
         </div>
 
         <p className='text-[11px] leading-relaxed text-white/45'>
-          Need Excel workbooks or printable DTRs? Export them anytime from Facenox Cloud.
+          Need Excel workbooks or printable reports? Export them anytime from Facenox Cloud.
         </p>
 
         {error && (
@@ -147,7 +145,7 @@ export function ExportAllGroupsModal({
                 <Spinner size='sm' />
                 <span>Exporting…</span>
               </>
-            : <>
+              : <>
                 <Download className='size-3' />
                 <span>Export now</span>
               </>
