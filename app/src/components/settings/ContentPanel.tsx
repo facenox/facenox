@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { UserPlus, Plus, ArrowLeft, FileSpreadsheet, Layers, Download, Check, X, Pencil } from 'lucide-react'
+import { UserPlus, Plus, ArrowLeft, FileSpreadsheet, Layers, Download, Check, X, Pencil, Crown } from 'lucide-react'
 import { Display } from '@/components/settings/sections/Display'
 import { DataStorage } from '@/components/settings/sections/DataStorage'
 import { Groups } from '@/components/settings/sections/Groups'
@@ -287,8 +287,19 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 },
                 {
                   value: 'all',
-                  label: allowAutoExport ? 'Export all groups' : 'Export all groups (Starter+)',
-                  icon: <Layers className='size-3.5' />,
+                  label: 'Export all groups',
+                  icon={
+                    allowAutoExport ?
+                      <Layers className='size-3.5' />
+                    : <span
+                        role='img'
+                        aria-label='Available on Facenox Cloud Starter and higher'
+                        title='Available on Facenox Cloud Starter and higher'
+                        className='relative inline-flex items-center text-cyan-400/80'>
+                        <Layers aria-hidden='true' className='size-3.5' />
+                        <Crown aria-hidden='true' className='absolute -top-1 -right-1.5 size-2.5' />
+                      </span>
+                  },
                   disabled: !allowAutoExport || !reportsExportHandlers?.exportAllGroupsCSV
                 }
               ]}

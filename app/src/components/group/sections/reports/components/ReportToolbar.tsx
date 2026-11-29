@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Check, ChevronDown, Filter, HelpCircle, Search, SlidersHorizontal } from 'lucide-react'
 import { Dropdown, Tooltip } from '@/components/shared'
+import { CloudPlanMarker } from '@/components/shared/CloudPlanMarker'
 import { parseLocalDate } from '@/utils'
 import { addAttendanceDays, getAttendanceDateString, getAttendanceWeekStart } from '@/utils/attendanceTime'
 import type { ColumnKey, GroupByKey, ReportStatusFilter } from '@/components/group/sections/reports/types'
@@ -313,9 +314,7 @@ export function ReportToolbar({
                           }`}>
                           <span>{label}</span>
                           {isLockedByWindow ?
-                            <span className='text-[9px] font-extrabold tracking-wider text-amber-300/80 uppercase'>
-                              Starter+
-                            </span>
+                            <CloudPlanMarker />
                           : isSelected && <Check className='size-3 text-cyan-400' />}
                         </button>
                       )

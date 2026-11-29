@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Tooltip } from '@/components/shared/Tooltip'
+import { CloudPlanMarker } from '@/components/shared/CloudPlanMarker'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   AlertTriangle,
@@ -373,9 +374,7 @@ export function DataStorage({
                 <div className='flex items-center gap-2'>
                   <h4 className='text-[15px] font-semibold text-white/90'>Daily CSV export</h4>
                   {isReady && !allowAutoExport && (
-                    <span className='rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-extrabold tracking-widest text-amber-300 uppercase'>
-                      Starter+
-                    </span>
+                    <CloudPlanMarker />
                   )}
                 </div>
                 <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
