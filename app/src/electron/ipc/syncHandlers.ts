@@ -100,6 +100,9 @@ function getRemoteSyncStatus() {
   const forceLiveness = persistentStore.get('sync.policy.forceLiveness')
   const storedAuditLimit = persistentStore.get('sync.policy.auditLogExportLimit')
   const storedOrgSlug = persistentStore.get('sync.policy.organizationSlug')
+  const deferredMemberIds = persistentStore.get('sync.deferredMemberIds')
+  const deferredQuotaSummary = persistentStore.get('sync.deferredQuotaSummary') as
+    { currentPeople?: number; peopleLimit?: number } | undefined
 
   return {
     credentialError,
@@ -138,6 +141,18 @@ function getRemoteSyncStatus() {
     lastSyncStatus: credentialError ? ('error' as const) : lastSyncStatus,
     lastSyncMessage: credentialError ?? lastSyncMessage,
     allowKioskDirectoryManagement: persistentStore.get('sync.policy.allowKioskDirectoryManagement') !== false,
+    deferredMembersCount: Array.isArray(deferredMemberIds) ? deferredMemberIds.length : 0,
+    deferredQuota:
+      (
+        deferredQuotaSummary &&
+        typeof deferredQuotaSummary.currentPeople === 'number' &&
+        typeof deferredQuotaSummary.peopleLimit === 'number'
+      ) ?
+        {
+          currentPeople: deferredQuotaSummary.currentPeople,
+          peopleLimit: deferredQuotaSummary.peopleLimit
+        }
+      : undefined,
     connected: Boolean(remoteBaseUrl && organizationId && siteId && deviceId && deviceToken),
     wasEverPaired: Boolean(persistentStore.get('sync.dataOrigin'))
   }

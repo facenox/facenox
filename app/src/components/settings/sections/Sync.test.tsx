@@ -291,4 +291,23 @@ describe('Sync', () => {
     await waitFor(() => expect(api.disconnectDevice).toHaveBeenCalledWith({ clearLocalData: true }))
     expect(await screen.findByText('Device unpaired and local attendance data cleared.')).toBeInTheDocument()
   })
+
+  it('shows deferred local member warning while synced attendance stays up to date', async () => {
+    getElectronAPIMock().sync.getConfig.mockResolvedValue(
+      createSyncConfig({
+        connected: true,
+        lastSyncStatus: 'success',
+        lastSyncedAt: '2026-10-23T02:00:00Z',
+        unsyncedRecordsCount: 0,
+        unsyncedSessionsCount: 0,
+        deferredMembersCount: 2,
+        deferredQuota: { currentPeople: 12, peopleLimit: 10 }
+      })
+    )
+    renderWithProviders(<Sync />)
+    expect(
+      await screen.findByText(/Cloud member limit reached \(12 \/ 10 members\) — 2 local members held locally/i)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Synced Cloud members and their attendance are up to date\./i)).toBeInTheDocument()
+  })
 })

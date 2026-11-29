@@ -32,6 +32,8 @@ export function clearLocalSyncMetadata() {
   deleteStoreKey('sync.dataOrigin')
   deleteStoreKey('sync.pendingUpload')
   deleteStoreKey('sync.pendingAcknowledgements')
+  deleteStoreKey('sync.deferredMemberIds')
+  deleteStoreKey('sync.deferredQuotaSummary')
   persistentStore.set('sync.lastSyncedAt', null)
 }
 
@@ -53,6 +55,8 @@ export function clearRemoteConnection(options: { preserveDeviceAuth?: boolean } 
   persistentStore.set('sync.lastSyncedAt', null)
   persistentStore.set('sync.pendingAcknowledgements', null)
   persistentStore.set('sync.pendingUpload', null)
+  deleteStoreKey('sync.deferredMemberIds')
+  deleteStoreKey('sync.deferredQuotaSummary')
   for (const key of SYNC_POLICY_KEYS) {
     deleteStoreKey(key)
   }

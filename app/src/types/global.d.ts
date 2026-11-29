@@ -158,6 +158,11 @@ declare global {
       connected: boolean
       wasEverPaired?: boolean
       allowKioskDirectoryManagement?: boolean
+      deferredMembersCount?: number
+      deferredQuota?: {
+        currentPeople: number
+        peopleLimit: number
+      }
       allowAutoExport?: boolean
       auditLogExportLimit?: number | null
       organizationSlug?: string | null

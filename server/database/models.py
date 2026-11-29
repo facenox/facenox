@@ -125,6 +125,9 @@ class AttendanceMember(Base, SyncMixin, DirectorySyncState):
         Integer, nullable=True
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    cloud_deferred_since_utc: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, nullable=True
+    )
 
     group: Mapped["AttendanceGroup"] = relationship(back_populates="members")
     records: Mapped[List["AttendanceRecord"]] = relationship(back_populates="member")

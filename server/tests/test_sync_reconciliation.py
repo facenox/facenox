@@ -299,3 +299,87 @@ async def test_utc_delta_boundary_matches_local_storage_inclusively(
     )
     assert response.status_code == 200, response.text
     assert [r["id"] for r in response.json()["records"]] == ["r"]
+
+
+@pytest.mark.asyncio
+async def test_deferred_quota_member_retains_historical_records_across_since_advances(
+    sync_env,
+):
+    client, factory, headers = sync_env
+    pull(sync_env, [group()], [member(person_id="p_valid")])
+    async with factory() as session:
+        repo = AttendanceRepository(session, "org")
+        await repo.add_member(
+            {"person_id": "p_over", "group_id": "g", "name": "Over Quota"}
+        )
+        r_valid = await repo.add_record(
+            {
+                "id": "r-valid",
+                "person_id": "p_valid",
+                "group_id": "g",
+                "timestamp": datetime(2026, 10, 1, 8),
+                "confidence": 1,
+            }
+        )
+        r_valid.modified_at_utc = datetime(2026, 10, 1, 8)
+        r_over = await repo.add_record(
+            {
+                "id": "r-over",
+                "person_id": "p_over",
+                "group_id": "g",
+                "timestamp": datetime(2026, 10, 1, 9),
+                "confidence": 1,
+            }
+        )
+        r_over.modified_at_utc = datetime(2026, 10, 1, 9)
+        await session.commit()
+
+    res = client.post(
+        "/attendance/sync-quota-state",
+        headers=headers,
+        json={
+            "deferred_person_ids": ["p_over"],
+            "accepted_person_ids": ["p_valid"],
+            "exported_since": None,
+        },
+    )
+    assert res.status_code == 200, res.text
+
+    # Subsequent sync with advanced `since` still exports p_over's old record, not p_valid's
+    exported = client.post(
+        "/attendance/export?since=2026-10-05T00:00:00Z", headers=headers
+    )
+    assert exported.status_code == 200, exported.text
+    assert [r["id"] for r in exported.json()["records"]] == ["r-over"]
+
+    # Subsequent mark with newer exported_since preserves the earlier deferred cursor
+    res2 = client.post(
+        "/attendance/sync-quota-state",
+        headers=headers,
+        json={
+            "deferred_person_ids": ["p_over"],
+            "accepted_person_ids": [],
+            "exported_since": "2026-10-05T00:00:00Z",
+        },
+    )
+    assert res2.status_code == 200
+    exported2 = client.post(
+        "/attendance/export?since=2026-10-06T00:00:00Z", headers=headers
+    )
+    assert [r["id"] for r in exported2.json()["records"]] == ["r-over"]
+
+    # Once Cloud accepts p_over, clear its deferred cursor
+    res3 = client.post(
+        "/attendance/sync-quota-state",
+        headers=headers,
+        json={
+            "deferred_person_ids": [],
+            "accepted_person_ids": ["p_over"],
+            "exported_since": "2026-10-06T00:00:00Z",
+        },
+    )
+    assert res3.status_code == 200
+    exported3 = client.post(
+        "/attendance/export?since=2026-10-07T00:00:00Z", headers=headers
+    )
+    assert exported3.json()["records"] == []

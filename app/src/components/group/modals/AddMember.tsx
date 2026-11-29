@@ -729,8 +729,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
               <AlertTriangle className='mt-0.5 size-3.5 shrink-0 text-amber-400' />
               <span>
                 Your Cloud plan includes {cloudPeopleLimit.toLocaleString()} active members. Additions still save
-                locally, but Cloud sync will pause once the 20% grace buffer is exceeded until you upgrade or trim
-                active members.
+                locally, and existing Cloud members keep syncing, but members beyond the 20% grace buffer remain
+                Desktop-only until you free seats or upgrade.
               </span>
             </div>
           )}

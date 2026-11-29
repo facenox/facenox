@@ -1544,4 +1544,112 @@ describe('BackgroundSyncManager', () => {
     await vi.advanceTimersByTimeAsync(600_000)
     expect(mockRealtimeInstances).toHaveLength(3)
   })
+
+  it('persists deferred quota members across watermark advances and clears them once accepted', async () => {
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const quotaCalls: Array<{
+      deferred_person_ids: string[]
+      accepted_person_ids: string[]
+      exported_since: string | null
+    }> = []
+    const importedBodies: Array<{ acknowledged_members: Record<string, number> }> = []
+    let upgraded = false
+    let syncNumber = 0
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.includes('/attendance/export-embeddings')) return Response.json({ embeddings: [] })
+      if (url.includes('/attendance/export')) {
+        syncNumber++
+        return Response.json({
+          exported_at: syncNumber === 1 ? '2026-10-02T00:00:00Z' : '2026-10-03T00:00:00Z',
+          groups: [{ id: 'g', name: 'Work', created_at: '2026-01-01T00:00:00Z', is_active: true, settings: {} }],
+          members: [
+            {
+              person_id: 'p_valid',
+              group_id: 'g',
+              name: 'Valid',
+              joined_at: '2026-01-01T00:00:00Z',
+              is_active: true,
+              version: 1
+            },
+            {
+              person_id: 'p_over',
+              group_id: 'g',
+              name: 'Over',
+              joined_at: '2026-01-01T00:00:00Z',
+              is_active: true,
+              version: 1
+            }
+          ],
+          records: [
+            {
+              id: `r-${syncNumber}`,
+              person_id: 'p_valid',
+              group_id: 'g',
+              timestamp: '2026-10-01T08:00:00Z',
+              confidence: 1,
+              is_manual: false
+            }
+          ],
+          sessions: []
+        })
+      }
+      if (url.includes('/api/sync/push')) {
+        const headers = new Headers(init?.headers)
+        expect(headers.get('X-Sync-Partial-Quota')).toBe('true')
+        return upgraded ?
+            Response.json({
+              ok: true,
+              status: 'accepted',
+              accepted: { groups: { g: 1 }, members: { p_valid: 1, p_over: 1 }, faces: {} }
+            })
+          : Response.json({
+              ok: true,
+              status: 'partial_quota',
+              accepted: { groups: { g: 1 }, members: { p_valid: 1 }, faces: {} },
+              quota_deferred: {
+                member_ids: ['p_over'],
+                current_people: 12,
+                people_limit: 10,
+                hard_cap: 12
+              }
+            })
+      }
+      if (url.includes('/attendance/sync-quota-state')) {
+        quotaCalls.push(JSON.parse(String(init?.body)))
+        return Response.json({ success: true, message: 'ok' })
+      }
+      if (url.includes('/api/sync/pull')) return Response.json({ schema_version: 2, groups: [], members: [] })
+      if (url.includes('/attendance/import-metadata')) {
+        importedBodies.push(JSON.parse(String(init?.body)))
+        return Response.json({ groups_count: 0, members_count: 0 })
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+
+    const manager = new BackgroundSyncManager()
+    const first = await manager.performSync()
+    expect(first.success).toBe(true)
+    expect(mockStore['sync.lastSyncedAt']).toBe('2026-10-02T00:00:00.000Z')
+    expect(mockStore['sync.deferredMemberIds']).toEqual(['p_over'])
+    expect(mockStore['sync.deferredQuotaSummary']).toEqual({ currentPeople: 12, peopleLimit: 10 })
+    expect(quotaCalls[0]).toEqual({
+      deferred_person_ids: ['p_over'],
+      accepted_person_ids: ['p_valid'],
+      exported_since: null
+    })
+    expect(importedBodies[0].acknowledged_members).toEqual({ p_valid: 1 })
+
+    upgraded = true
+    const second = await manager.performSync()
+    expect(second.success).toBe(true)
+    expect(mockStore['sync.lastSyncedAt']).toBe('2026-10-03T00:00:00.000Z')
+    expect(mockStore['sync.deferredMemberIds']).toBeNull()
+    expect(mockStore['sync.deferredQuotaSummary']).toBeNull()
+    expect(quotaCalls[1]).toEqual({
+      deferred_person_ids: [],
+      accepted_person_ids: ['p_over', 'p_valid'],
+      exported_since: '2026-10-02T00:00:00.000Z'
+    })
+  })
 })

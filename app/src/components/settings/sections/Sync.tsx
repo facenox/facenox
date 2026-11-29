@@ -324,6 +324,51 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                         config.lastSyncStatus !== 'success'
                       ) ?
                         <div className='font-medium text-white/65'>Current sync status unavailable</div>
+                      : (config.deferredMembersCount ?? 0) > 0 ?
+                        <div className='space-y-1'>
+                          <div className='flex flex-wrap items-center gap-2 font-medium text-amber-400'>
+                            <span>
+                              {config.deferredQuota ?
+                                `Cloud member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members) — ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally`
+                              : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond Cloud limit`
+                              }
+                            </span>
+                            {isOfficialCloudUrl(config.remoteBaseUrl) && (
+                              <a
+                                href={`${getEffectiveRemoteUrl(config.remoteBaseUrl)}/pricing`}
+                                target='_blank'
+                                rel='noreferrer'
+                                className='text-amber-300 underline underline-offset-2 transition hover:text-amber-200'>
+                                View plans ↗
+                              </a>
+                            )}
+                          </div>
+                          <div className='text-[11px] text-white/55'>
+                            Synced Cloud members and their attendance are up to date.
+                          </div>
+                        </div>
+                      : (config.deferredMembersCount ?? 0) > 0 ?
+                        <div className='space-y-1'>
+                          <div className='flex flex-wrap items-center gap-2 font-medium text-amber-400'>
+                            <span>
+                              {config.deferredQuota ?
+                                `Cloud member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members) — ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally`
+                              : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond Cloud limit`}
+                            </span>
+                            {isOfficialCloudUrl(config.remoteBaseUrl) && (
+                              <a
+                                href={`${getEffectiveRemoteUrl(config.remoteBaseUrl)}/pricing`}
+                                target='_blank'
+                                rel='noreferrer'
+                                className='text-amber-300 underline underline-offset-2 transition hover:text-amber-200'>
+                                View plans ↗
+                              </a>
+                            )}
+                          </div>
+                          <div className='text-[11px] text-white/55'>
+                            Synced Cloud members and their attendance are up to date.
+                          </div>
+                        </div>
                       : <div className='flex items-center gap-1.5 font-medium text-emerald-400'>
                           <Check className='size-3' />
                           <span>Up to date</span>

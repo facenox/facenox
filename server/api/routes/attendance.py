@@ -4,7 +4,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import selectinload
 
 from api.deps import get_repository
@@ -111,11 +111,22 @@ async def export_attendance_data(
         )
         group_rules_orm = group_rules_result.scalars().all()
 
+        deferred_records_exists = repo._apply_org_scope(
+            select(1).where(
+                AttendanceMember.person_id == AttendanceRecord.person_id,
+                AttendanceMember.cloud_deferred_since_utc.isnot(None),
+                or_(
+                    AttendanceRecord.modified_at_utc
+                    >= AttendanceMember.cloud_deferred_since_utc,
+                    AttendanceRecord.modified_at_utc.is_(None),
+                ),
+            ),
+            AttendanceMember,
+        ).exists()
+
         records_query = select(AttendanceRecord)
         records_query = repo._apply_org_scope(records_query, AttendanceRecord)
         if since_dt:
-            from sqlalchemy import or_, and_
-
             records_query = records_query.where(
                 or_(
                     AttendanceRecord.modified_at_utc >= since_utc,
@@ -123,12 +134,28 @@ async def export_attendance_data(
                         AttendanceRecord.modified_at_utc.is_(None),
                         AttendanceRecord.last_modified_at >= since_dt,
                     ),
+                    deferred_records_exists,
                 )
             )
         records_result = await repo.session.execute(
             records_query.order_by(AttendanceRecord.timestamp.desc())
         )
         records_orm = records_result.scalars().all()
+
+        deferred_sessions_exists = repo._apply_org_scope(
+            select(1).where(
+                AttendanceMember.person_id == AttendanceSession.person_id,
+                AttendanceMember.cloud_deferred_since_utc.isnot(None),
+                or_(
+                    AttendanceSession.provenance_updated_at_utc
+                    >= AttendanceMember.cloud_deferred_since_utc,
+                    AttendanceSession.modified_at_utc
+                    >= AttendanceMember.cloud_deferred_since_utc,
+                    AttendanceSession.modified_at_utc.is_(None),
+                ),
+            ),
+            AttendanceMember,
+        ).exists()
 
         sessions_query = select(AttendanceSession).options(
             selectinload(AttendanceSession.applied_rule)
@@ -148,6 +175,7 @@ async def export_attendance_data(
                         AttendanceSession.modified_at_utc.is_(None),
                         AttendanceSession.last_modified_at >= since_dt,
                     ),
+                    deferred_sessions_exists,
                 )
             )
         sessions_result = await repo.session.execute(

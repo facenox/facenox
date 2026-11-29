@@ -1,6 +1,8 @@
 import logging
-from typing import Optional
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Depends, Header
+from pydantic import BaseModel, Field
 from sqlalchemy import select, text, update
 
 from api.schemas import (
@@ -90,10 +92,11 @@ async def remote_wipe_data(
                 from database.models import AttendanceGroup, AttendanceMember, Face
 
                 for model in (AttendanceGroup, AttendanceMember, Face):
+                    values = {"sync_dirty": False}
+                    if model is AttendanceMember:
+                        values["cloud_deferred_since_utc"] = None
                     await session.execute(
-                        repo._apply_org_scope(
-                            sa_update(model).values(sync_dirty=False), model
-                        )
+                        repo._apply_org_scope(sa_update(model).values(**values), model)
                     )
 
         await repo.add_audit_log(
@@ -135,6 +138,11 @@ async def unpair_local_database(
             update(AttendanceSettings)
             .where(AttendanceSettings.organization_id.is_(None))
             .values(cloud_force_liveness=False)
+        )
+        await repo.session.execute(
+            update(AttendanceMember)
+            .where(AttendanceMember.organization_id.is_(None))
+            .values(cloud_deferred_since_utc=None)
         )
 
         await repo.add_audit_log(
@@ -180,6 +188,12 @@ async def purge_attendance_history(
     """
     try:
         results = await repo.clear_attendance_history()
+        await repo.session.execute(
+            repo._apply_org_scope(
+                update(AttendanceMember).values(cloud_deferred_since_utc=None),
+                AttendanceMember,
+            )
+        )
 
         await repo.add_audit_log(
             action="ATTENDANCE_HISTORY_PURGED",
@@ -391,6 +405,7 @@ async def import_metadata(
             if member and (member.remote_id or pid in deleted_group_member_ids):
                 await repo.remove_member(pid)
                 member.sync_dirty = False
+                member.cloud_deferred_since_utc = None
         # Member removal has erased local bytes. Do not echo downloaded deletions.
         deleted_members = {
             m.person_id for m in request.members if not m.is_active
@@ -421,3 +436,67 @@ async def import_metadata(
         raise
     finally:
         repo.session.info.pop("sync_import", None)
+
+
+class SyncQuotaStateRequest(BaseModel):
+    deferred_person_ids: List[str] = Field(default_factory=list)
+    accepted_person_ids: List[str] = Field(default_factory=list)
+    exported_since: Optional[str] = None
+
+
+@router.post("/sync-quota-state", response_model=SuccessResponse)
+async def update_sync_quota_state(
+    request: SyncQuotaStateRequest,
+    repo: AttendanceRepository = Depends(get_repository),
+):
+    """Persist earliest unsynced cursor for quota-deferred members and clear accepted ones."""
+    try:
+        since_utc = datetime(1970, 1, 1)
+        if request.exported_since:
+            cursor_time = datetime.fromisoformat(
+                request.exported_since.replace("Z", "+00:00")
+            )
+            if cursor_time.tzinfo is None:
+                raise ValueError("Sync cursor requires an explicit offset.")
+            since_utc = cursor_time.astimezone(timezone.utc).replace(
+                tzinfo=None
+            ) - timedelta(seconds=1)
+
+        deferred_set = {pid for pid in request.deferred_person_ids if pid}
+        clear_set = {pid for pid in request.accepted_person_ids if pid} - deferred_set
+
+        if deferred_set:
+            q = repo._apply_org_scope(
+                select(AttendanceMember).where(
+                    AttendanceMember.person_id.in_(deferred_set)
+                ),
+                AttendanceMember,
+            )
+            for member in (await repo.session.execute(q)).scalars():
+                if (
+                    member.cloud_deferred_since_utc is None
+                    or since_utc < member.cloud_deferred_since_utc
+                ):
+                    member.cloud_deferred_since_utc = since_utc
+                member.sync_dirty = True
+
+        if clear_set:
+            q = repo._apply_org_scope(
+                select(AttendanceMember).where(
+                    AttendanceMember.person_id.in_(clear_set),
+                    AttendanceMember.cloud_deferred_since_utc.isnot(None),
+                ),
+                AttendanceMember,
+            )
+            for member in (await repo.session.execute(q)).scalars():
+                member.cloud_deferred_since_utc = None
+
+        await repo.session.commit()
+        return SuccessResponse(
+            message=f"Updated quota state (deferred={len(deferred_set)}, cleared={len(clear_set)})."
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=f"Invalid sync cursor: {err}")
+    except Exception:
+        await repo.session.rollback()
+        raise
