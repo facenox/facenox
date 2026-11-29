@@ -106,7 +106,7 @@ describe('Data & storage initial configuration', () => {
 
     expect(await screen.findByText('Paused')).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Enable daily auto-export' })).not.toBeInTheDocument()
-    expect(screen.getByText('Starter+')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Available on Facenox Cloud Starter and higher' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Auto export time')).not.toBeInTheDocument()
 
     screen.getByRole('button', { name: 'Upgrade plan' }).click()
