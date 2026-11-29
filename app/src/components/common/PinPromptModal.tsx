@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Cloud, Shield, Clock, AlertCircle, Delete } from 'lucide-react'
@@ -35,7 +35,7 @@ export function PinPromptModal() {
   const lockClickTimerRef = useRef<NodeJS.Timeout | null>(null)
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isPinPromptOpen) {
       setPin('')
       setError(false)
