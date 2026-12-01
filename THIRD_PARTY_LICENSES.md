@@ -59,6 +59,11 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+### Face Anti-Spoofing (Liveness)
+
+- Facenox ships a face anti-spoofing model at `server/assets/models/liveness.onnx`.
+- This is a first-party Facenox inference model covered by the repository's GNU AGPLv3 license (`LICENSE`).
+
 ### Object Tracking
 
 - The local face tracking pipeline itself is implemented around ByteTrack in `server/core/models/tracker`.
