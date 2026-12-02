@@ -545,7 +545,7 @@ export function ReportTable({
                         {visibleColDefs.map((c, cIdx) => (
                           <td
                             key={c.key}
-                            className={`border-b border-white/5 px-4 py-3.5 ${c.key !== 'notes' && c.key !== 'name' ? 'whitespace-nowrap' : ''} ${alignClass(c.align)} ${COL_WIDTHS[c.key] || ''} ${
+                            className={`border-b border-white/5 px-4 py-3.5 group-last:border-b-0 ${c.key !== 'notes' && c.key !== 'name' ? 'whitespace-nowrap' : ''} ${alignClass(c.align)} ${COL_WIDTHS[c.key] || ''} ${
                               c.key === 'name' ?
                                 'sticky left-0 z-10 bg-inherit shadow-[1px_0_0_0_rgba(255,255,255,0.06)]'
                               : cIdx === 0 ? 'relative'
@@ -558,7 +558,7 @@ export function ReportTable({
                           </td>
                         ))}
                         {onEditRow && (
-                          <td className='sticky right-0 z-10 w-14 border-b border-white/5 bg-inherit px-3 py-3.5 text-center whitespace-nowrap shadow-[-1px_0_0_0_rgba(255,255,255,0.06)]'>
+                          <td className='sticky right-0 z-10 w-14 border-b border-white/5 bg-inherit px-3 py-3.5 text-center whitespace-nowrap shadow-[-1px_0_0_0_rgba(255,255,255,0.06)] group-last:border-b-0'>
                             <Tooltip content='Correct attendance'>
                               <button
                                 type='button'
