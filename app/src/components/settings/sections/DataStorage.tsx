@@ -396,12 +396,12 @@ export function DataStorage({
                       <span>{isPaired ? 'Upgrade plan' : 'View Cloud plans'}</span>
                       <ArrowRight className='size-3' />
                     </button>
-                    {onNavigateToSync && (
+                    {!isPaired && onNavigateToSync && (
                       <button
                         type='button'
                         onClick={onNavigateToSync}
                         className='inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-cyan-400 transition-colors hover:text-cyan-300'>
-                        <span>{isPaired ? 'View plan in Cloud sync' : 'Open Cloud sync'}</span>
+                        <span>Open Cloud sync</span>
                         <ArrowRight className='size-3' />
                       </button>
                     )}
