@@ -608,6 +608,11 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                       className='inline-flex shrink-0 items-center gap-2'>
                       <SectionHeader.Separator />
                       <SectionHeader.Breadcrumb active>{headerProps.title}</SectionHeader.Breadcrumb>
+                      {activeSection === 'groups' && groups.length > 0 && (
+                        <span className='inline-flex items-center rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] font-medium text-white/55 tabular-nums'>
+                          {groups.length}
+                        </span>
+                      )}
                     </motion.div>
                   }
                 </AnimatePresence>

@@ -71,7 +71,7 @@ export function Groups({
             />
           </div>
           {filtered.length !== groups.length && (
-            <span className='font-mono text-xs tabular-nums text-white/55'>
+            <span className='font-mono text-xs text-white/55 tabular-nums'>
               {filtered.length} of {groups.length}
             </span>
           )}
@@ -103,29 +103,31 @@ export function Groups({
                     disabled={!onOpenGroup}>
                     <span className='block truncate text-[13px] font-semibold text-white/90'>{group.name}</span>
                   </button>
-                  <div className='flex shrink-0 items-center gap-1 opacity-0 transition-opacity duration-200 group-focus-within/row:opacity-100 group-hover/row:opacity-100'>
-                    <Tooltip content='Edit group'>
-                      <button
-                        aria-label={`Edit ${group.name}`}
-                        className={actionClass}
-                        disabled={!canManage}
-                        onClick={() => {
-                          setEditing(group)
-                          setEditOpen(true)
-                        }}>
-                        <Pencil aria-hidden='true' className='size-3.5' />
-                      </button>
-                    </Tooltip>
-                    <Tooltip content='Delete group'>
-                      <button
-                        aria-label={`Delete ${group.name}`}
-                        className={`${actionClass} hover:bg-red-500/10 hover:!text-red-400`}
-                        disabled={!canManage || deletingGroup === group.id}
-                        onClick={() => handleDeleteGroup(group.id)}>
-                        <Trash2 aria-hidden='true' className='size-3.5' />
-                      </button>
-                    </Tooltip>
-                  </div>
+                  {canManage !== false && (
+                    <div className='flex shrink-0 items-center gap-1 opacity-0 transition-opacity duration-200 group-focus-within/row:opacity-100 group-hover/row:opacity-100'>
+                      <Tooltip content='Edit group'>
+                        <button
+                          aria-label={`Edit ${group.name}`}
+                          className={actionClass}
+                          disabled={!canManage}
+                          onClick={() => {
+                            setEditing(group)
+                            setEditOpen(true)
+                          }}>
+                          <Pencil aria-hidden='true' className='size-3.5' />
+                        </button>
+                      </Tooltip>
+                      <Tooltip content='Delete group'>
+                        <button
+                          aria-label={`Delete ${group.name}`}
+                          className={`${actionClass} hover:bg-red-500/10 hover:!text-red-400`}
+                          disabled={!canManage || deletingGroup === group.id}
+                          onClick={() => handleDeleteGroup(group.id)}>
+                          <Trash2 aria-hidden='true' className='size-3.5' />
+                        </button>
+                      </Tooltip>
+                    </div>
+                  )}
                 </div>
               ))}
             </motion.div>

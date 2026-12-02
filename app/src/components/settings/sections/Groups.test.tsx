@@ -72,8 +72,8 @@ describe('Groups directory', () => {
     render(<Groups groups={groups} onOpenGroup={vi.fn()} onManagementChange={management} />)
     await waitFor(() => expect(mocks.getConfig).toHaveBeenCalled())
     expect(management).toHaveBeenLastCalledWith(false)
-    expect(screen.getByRole('button', { name: 'Edit Alpha' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Delete Alpha' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Edit Alpha' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete Alpha' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open Alpha members' })).toBeEnabled()
   })
   it('uses the existing deletion confirmation handler', async () => {

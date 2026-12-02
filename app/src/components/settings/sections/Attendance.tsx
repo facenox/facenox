@@ -153,19 +153,19 @@ export function Attendance({
   const activeLimit =
     (allowedChoices as readonly number[]).includes(attendanceSettings.maxRecognitionFacesPerFrame) ?
       attendanceSettings.maxRecognitionFacesPerFrame
-      : 5
+    : 5
 
   const retentionPresets = [30, 60, 90, 180, 365] as const
 
   const cloudCeiling =
     isPaired && typeof attendanceSettings.cloudRetentionDays === 'number' && attendanceSettings.cloudRetentionDays > 0 ?
       attendanceSettings.cloudRetentionDays
-      : null
+    : null
   const cloudHistoryLabel =
     cloudCeiling ? `${cloudCeiling}d window`
-      : isPaired && attendanceSettings.cloudRetentionDays === -1 ? 'Unlimited'
-        : isPaired && attendanceSettings.cloudRetentionDays === 0 ? 'History unavailable'
-          : null
+    : isPaired && attendanceSettings.cloudRetentionDays === -1 ? 'Unlimited'
+    : isPaired && attendanceSettings.cloudRetentionDays === 0 ? 'History unavailable'
+    : null
 
   const rawLocalDays = attendanceSettings.dataRetentionDays ?? 0
   const effectiveDays = Math.max(0, rawLocalDays)
@@ -200,7 +200,7 @@ export function Attendance({
                     className='text-xs font-normal text-white/65'>
                     {autoStartScan ?
                       'Start scanning automatically when the application launches.'
-                      : 'Keep scanner idle on startup until manually started.'}
+                    : 'Keep scanner idle on startup until manually started.'}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -242,7 +242,7 @@ export function Attendance({
                       className='text-xs font-normal text-white/65'>
                       {attendanceSettings.maxRecognitionFacesPerFrame === 0 ?
                         'No per-frame recognition limit is applied.'
-                        : 'Limit the number of faces recognized per frame.'}
+                      : 'Limit the number of faces recognized per frame.'}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -276,8 +276,9 @@ export function Attendance({
                           key={faces}
                           type='button'
                           onClick={() => onMaxRecognitionFacesChange(faces)}
-                          className={`relative min-w-[28px] cursor-pointer px-1.5 py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${activeLimit === faces ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
-                            }`}>
+                          className={`relative min-w-[28px] cursor-pointer px-1.5 py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                            activeLimit === faces ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
+                          }`}>
                           {faces}
                           {activeLimit === faces && (
                             <motion.div
@@ -324,11 +325,11 @@ export function Attendance({
                     className='text-xs font-normal text-white/65'>
                     {attendanceSettings.cloudPolicyReady === false ?
                       attendanceSettings.cloudPolicyError || 'Loading organization policy…'
-                      : attendanceSettings.forceLiveness ?
-                        'Enforced and managed by your organization policy.'
-                        : attendanceSettings.enableSpoofDetection ?
-                          'Check for photo and screen spoofing during recognition.'
-                          : 'Standard face recognition only.'}
+                    : attendanceSettings.forceLiveness ?
+                      'Enforced and managed by your organization policy.'
+                    : attendanceSettings.enableSpoofDetection ?
+                      'Check for photo and screen spoofing during recognition.'
+                    : 'Standard face recognition only.'}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -340,7 +341,7 @@ export function Attendance({
                   Cloud sync
                 </button>
               )
-              : <Switch
+            : <Switch
                 checked={attendanceSettings.enableSpoofDetection || attendanceSettings.forceLiveness}
                 onChange={onSpoofDetectionToggle}
                 disabled={attendanceSettings.forceLiveness}
@@ -371,7 +372,7 @@ export function Attendance({
                       'Turning this off preserves local attendance records until you delete them.',
                       ...(isPaired && cloudCeiling ?
                         [`Cloud history is separate. Your plan provides access to ${cloudCeiling} days online.`]
-                        : [])
+                      : [])
                     ]}
                     side='right'
                   />
@@ -431,8 +432,9 @@ export function Attendance({
                               setRetentionInput(null)
                               onDataRetentionChange(days)
                             }}
-                            className={`relative min-w-[28px] cursor-pointer px-1.5 py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${effectiveDays === days ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
-                              }`}>
+                            className={`relative min-w-[28px] cursor-pointer px-1.5 py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                              effectiveDays === days ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
+                            }`}>
                             {days}d
                             {effectiveDays === days && (
                               <motion.div
@@ -478,10 +480,11 @@ export function Attendance({
                             }
                           }}
                           aria-label='Custom retention days'
-                          className={`w-12 rounded-lg border bg-white/[0.04] px-1.5 py-1 text-center text-xs font-bold text-white shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] transition-all duration-300 outline-none ${isRetentionCapped ?
+                          className={`w-12 rounded-lg border bg-white/[0.04] px-1.5 py-1 text-center text-xs font-bold text-white shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] transition-all duration-300 outline-none ${
+                            isRetentionCapped ?
                               'border-amber-400/60 shadow-[0_0_12px_rgba(251,191,36,0.25)]'
-                              : 'border-white/10 focus:border-white/20'
-                            }`}
+                            : 'border-white/10 focus:border-white/20'
+                          }`}
                         />
                         <span className='text-[11px] font-medium text-white/55'>days</span>
                       </motion.div>
@@ -526,7 +529,7 @@ export function Attendance({
                       className='text-xs font-normal text-white/65'>
                       {adminPinEnabled ?
                         'Protect settings and controls with a 4-digit PIN.'
-                        : 'PIN lock is disabled. Anyone can access settings.'}
+                      : 'PIN lock is disabled. Anyone can access settings.'}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -595,44 +598,48 @@ export function Attendance({
                               <Check className='mr-1.5 size-3' />
                               PIN updated
                             </motion.div>
-                            : pinMismatch ?
-                              <motion.div
-                                key='mismatch'
-                                initial={{ opacity: 0, x: 4 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -4 }}
-                                transition={{ duration: 0.15 }}
-                                className='flex items-center text-[11px] font-medium text-rose-400'>
-                                <X className='mr-1.5 size-3' />
-                                PINs do not match
-                              </motion.div>
-                              : pinStep === 'confirm' ?
-                                <motion.div
-                                  key='confirm'
-                                  initial={{ opacity: 0, x: 4 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  exit={{ opacity: 0, x: -4 }}
-                                  transition={{ duration: 0.15 }}
-                                  className='flex items-center text-[11px] font-medium text-cyan-300'>
-                                  <RotateCw className='mr-1 size-2.5' />
-                                  Re-enter to confirm
-                                </motion.div>
-                                : null}
+                          : pinMismatch ?
+                            <motion.div
+                              key='mismatch'
+                              initial={{ opacity: 0, x: 4 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -4 }}
+                              transition={{ duration: 0.15 }}
+                              className='flex items-center text-[11px] font-medium text-rose-400'>
+                              <X className='mr-1.5 size-3' />
+                              PINs do not match
+                            </motion.div>
+                          : pinStep === 'confirm' ?
+                            <motion.div
+                              key='confirm'
+                              initial={{ opacity: 0, x: 4 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -4 }}
+                              transition={{ duration: 0.15 }}
+                              className='flex items-center text-[11px] font-medium text-cyan-300'>
+                              <RotateCw className='mr-1 size-2.5' />
+                              Re-enter to confirm
+                            </motion.div>
+                          : null}
                         </AnimatePresence>
 
-                        <Tooltip content={showPin ? 'Hide PIN' : 'Show PIN'} position='top' disabled={pinInput.length === 0}>
+                        <Tooltip
+                          content={showPin ? 'Hide PIN' : 'Show PIN'}
+                          position='top'
+                          disabled={pinInput.length === 0}>
                           <button
                             type='button'
                             onClick={() => setShowPin(!showPin)}
                             disabled={pinInput.length === 0}
                             tabIndex={pinInput.length === 0 ? -1 : 0}
                             aria-hidden={pinInput.length === 0}
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg text-white/45 transition-all duration-200 ease-out hover:bg-white/5 hover:text-white ${pinInput.length > 0 ? 'scale-100 opacity-100' : 'pointer-events-none scale-90 opacity-0'
-                              }`}
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg text-white/45 transition-all duration-200 ease-out hover:bg-white/5 hover:text-white ${
+                              pinInput.length > 0 ? 'scale-100 opacity-100' : 'pointer-events-none scale-90 opacity-0'
+                            }`}
                             aria-label={showPin ? 'Hide PIN' : 'Show PIN'}>
                             {showPin ?
                               <EyeOff className='size-3.5' />
-                              : <Eye className='size-3.5' />}
+                            : <Eye className='size-3.5' />}
                           </button>
                         </Tooltip>
                         <motion.div
@@ -646,10 +653,11 @@ export function Attendance({
                             onChange={handlePinInputChange}
                             placeholder='••••'
                             aria-label={pinStep === 'confirm' ? 'Confirm 4-digit PIN' : 'New 4-digit Administrator PIN'}
-                            className={`w-20 rounded-lg border bg-white/[0.04] px-2.5 py-1.5 text-center text-xs font-bold tracking-widest text-white shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] transition-all outline-none ${pinMismatch ? 'border-rose-500/60 focus:border-rose-500/80'
-                                : pinStep === 'confirm' ? 'border-white/30 focus:border-white/50 focus:bg-white/[0.08]'
-                                  : 'border-white/10 focus:border-white/30 focus:bg-white/[0.08]'
-                              }`}
+                            className={`w-20 rounded-lg border bg-white/[0.04] px-2.5 py-1.5 text-center text-xs font-bold tracking-widest text-white shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] transition-all outline-none ${
+                              pinMismatch ? 'border-rose-500/60 focus:border-rose-500/80'
+                              : pinStep === 'confirm' ? 'border-white/30 focus:border-white/50 focus:bg-white/[0.08]'
+                              : 'border-white/10 focus:border-white/30 focus:bg-white/[0.08]'
+                            }`}
                           />
                         </motion.div>
                       </div>
@@ -669,7 +677,7 @@ export function Attendance({
                               [
                                 'You can also request a PIN reset from Facenox Cloud. This computer must reconnect to receive it.'
                               ]
-                              : ['Cloud PIN reset requires pairing this computer with Facenox Cloud.'])
+                            : ['Cloud PIN reset requires pairing this computer with Facenox Cloud.'])
                           ]}
                           side='right'
                         />
@@ -688,7 +696,7 @@ export function Attendance({
                             aria-label='Copy recovery key'>
                             {copiedKey ?
                               <Check className='size-3.5 text-cyan-400' />
-                              : <Copy className='size-3.5' />}
+                            : <Copy className='size-3.5' />}
                           </button>
                         </Tooltip>
 
@@ -696,10 +704,11 @@ export function Attendance({
                           <button
                             type='button'
                             onClick={handleRegenerateKey}
-                            className={`flex h-7 items-center justify-center rounded-lg transition-colors ${confirmRegenerate ?
+                            className={`flex h-7 items-center justify-center rounded-lg transition-colors ${
+                              confirmRegenerate ?
                                 'bg-amber-500/15 px-2 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25'
-                                : 'w-7 text-white/45 hover:bg-white/5 hover:text-white'
-                              }`}
+                              : 'w-7 text-white/45 hover:bg-white/5 hover:text-white'
+                            }`}
                             aria-label='Regenerate recovery key'>
                             <RotateCw
                               className={`size-3.5 ${confirmRegenerate ? 'mr-1 animate-spin text-amber-300' : ''}`}
