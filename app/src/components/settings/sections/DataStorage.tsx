@@ -234,7 +234,7 @@ export function DataStorage({
       setError(
         err instanceof Error ?
           err.message
-        : "Facenox couldn't restore the backup. Check the file and password, then try again."
+          : "Facenox couldn't restore the backup. Check the file and password, then try again."
       )
       setStatus({ type: 'idle' })
     }
@@ -289,7 +289,7 @@ export function DataStorage({
                 <code className='rounded-sm bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-cyan-400/60'>
                   .facenox
                 </code>{' '}
-                file containing all members, attendance records, and enrolled face data.
+                file containing all members and records.
               </p>
             </div>
             <button
@@ -298,7 +298,7 @@ export function DataStorage({
               className='flex h-8 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-xs font-medium text-white/75 transition-all duration-150 hover:border-white/20 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] disabled:opacity-40'>
               {status.type === 'loading' && status.action === 'export' ?
                 <Loader2 className='size-3 animate-spin' />
-              : <FileUp className='size-3 text-white/50' />}
+                : <FileUp className='size-3 text-white/50' />}
               <span>Create</span>
             </button>
           </div>
@@ -317,7 +317,7 @@ export function DataStorage({
                       Your organization has disabled directory restoration on this computer. Manage groups in Facenox
                       Cloud.
                     </span>
-                  : <span className='mt-1 block font-medium text-amber-500/80'>
+                    : <span className='mt-1 block font-medium text-amber-500/80'>
                       <Info className='mr-1 inline size-3' />
                       Restored groups and members will sync to Facenox Cloud.
                     </span>)}
@@ -329,7 +329,7 @@ export function DataStorage({
               className='flex h-8 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-xs font-medium text-white/75 transition-all duration-150 hover:border-white/20 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] disabled:opacity-40'>
               {status.type === 'loading' && status.action === 'import' ?
                 <Loader2 className='size-3 animate-spin' />
-              : <FileDown className='size-3 text-white/50' />}
+                : <FileDown className='size-3 text-white/50' />}
               <span>Restore</span>
             </button>
           </div>
@@ -380,12 +380,12 @@ export function DataStorage({
                     isPaired ?
                       autoExportLoaded && autoExportConfig.enabled ?
                         'Your saved schedule is paused. Upgrade to Starter+ to resume it; your time and folder are saved. Manual CSV export remains available in Reports.'
-                      : 'Starter+ unlocks daily CSV exports to a local or network folder while Facenox is running. Manual CSV export remains available in Reports.'
+                        : 'Starter+ unlocks daily CSV exports to a local or network folder while Facenox is running. Manual CSV export remains available in Reports.'
 
-                    : autoExportLoaded && autoExportConfig.enabled ?
-                      'Your saved schedule is paused. Connect this Desktop to a Starter+ Cloud workspace to resume it; your time and folder are saved.'
-                    : 'Connect this Desktop to a Starter+ Cloud workspace to unlock scheduled CSV exports.'
-                  : 'Save a daily CSV to a local or network folder. Facenox must be running at the scheduled time.'}
+                      : autoExportLoaded && autoExportConfig.enabled ?
+                        'Your saved schedule is paused. Connect this Desktop to a Starter+ Cloud workspace to resume it; your time and folder are saved.'
+                        : 'Connect this Desktop to a Starter+ Cloud workspace to unlock scheduled CSV exports.'
+                    : 'Save a daily CSV to a local or network folder. Facenox must be running at the scheduled time.'}
                 </p>
                 {isReady && !allowAutoExport && (
                   <div className='mt-2.5 flex flex-wrap items-center gap-4'>
@@ -412,40 +412,40 @@ export function DataStorage({
                 <span role='status' className='flex items-center gap-2 text-xs text-white/55'>
                   <Loader2 aria-hidden='true' className='size-3 animate-spin' /> Loading schedule…
                 </span>
-              : !allowAutoExport ?
-                !autoExportLoaded ?
-                  <span role='status' className='flex items-center gap-2 text-xs text-white/55'>
-                    <Loader2 aria-hidden='true' className='size-3 animate-spin' /> Loading schedule…
-                  </span>
-                : autoExportConfig.enabled ?
-                  <span
-                    role='status'
-                    className='rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold tracking-wide text-white/55 uppercase'>
-                    Paused
-                  </span>
-                : <Switch checked={false} onChange={() => {}} disabled ariaLabel='Enable daily auto-export' />
-              : autoExportLoaded ?
-                <Switch
-                  checked={autoExportConfig.enabled}
-                  onChange={(enabled) => handleUpdateAutoExport({ enabled })}
-                  ariaLabel='Enable daily auto-export'
-                />
-              : autoExportError ?
-                <div role='status' className='text-xs text-white/65'>
-                  <span>{autoExportError}</span>{' '}
-                  <button
-                    type='button'
-                    className='text-cyan-400'
-                    onClick={() => {
-                      setAutoExportError(null)
-                      setAutoExportLoadAttempt((value) => value + 1)
-                    }}>
-                    Retry
-                  </button>
-                </div>
-              : <span role='status' className='flex items-center gap-2 text-xs text-white/55'>
-                  <Loader2 aria-hidden='true' className='size-3 animate-spin' /> Loading schedule…
-                </span>
+                : !allowAutoExport ?
+                  !autoExportLoaded ?
+                    <span role='status' className='flex items-center gap-2 text-xs text-white/55'>
+                      <Loader2 aria-hidden='true' className='size-3 animate-spin' /> Loading schedule…
+                    </span>
+                    : autoExportConfig.enabled ?
+                      <span
+                        role='status'
+                        className='rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold tracking-wide text-white/55 uppercase'>
+                        Paused
+                      </span>
+                      : <Switch checked={false} onChange={() => { }} disabled ariaLabel='Enable daily auto-export' />
+                  : autoExportLoaded ?
+                    <Switch
+                      checked={autoExportConfig.enabled}
+                      onChange={(enabled) => handleUpdateAutoExport({ enabled })}
+                      ariaLabel='Enable daily auto-export'
+                    />
+                    : autoExportError ?
+                      <div role='status' className='text-xs text-white/65'>
+                        <span>{autoExportError}</span>{' '}
+                        <button
+                          type='button'
+                          className='text-cyan-400'
+                          onClick={() => {
+                            setAutoExportError(null)
+                            setAutoExportLoadAttempt((value) => value + 1)
+                          }}>
+                          Retry
+                        </button>
+                      </div>
+                      : <span role='status' className='flex items-center gap-2 text-xs text-white/55'>
+                        <Loader2 aria-hidden='true' className='size-3 animate-spin' /> Loading schedule…
+                      </span>
               }
             </div>
 
@@ -508,9 +508,8 @@ export function DataStorage({
                                 format: fmt.id as 'individual_csvs' | 'combined_csv'
                               })
                             }
-                            className={`relative py-1 text-center text-[11px] font-bold tracking-wider transition-all duration-150 ${
-                              autoExportConfig.format === fmt.id ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
-                            }`}>
+                            className={`relative py-1 text-center text-[11px] font-bold tracking-wider transition-all duration-150 ${autoExportConfig.format === fmt.id ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
+                              }`}>
                             {fmt.label}
                             {autoExportConfig.format === fmt.id && (
                               <motion.div
@@ -566,7 +565,7 @@ export function DataStorage({
                               {autoExportConfig.lastExportedDate}
                             </span>
                           </span>
-                        : <span>No export recorded today</span>}
+                          : <span>No export recorded today</span>}
                       </div>
 
                       <button
@@ -576,7 +575,7 @@ export function DataStorage({
                         className='flex h-7 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 text-[11px] font-medium text-white/80 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-[0.97] disabled:opacity-40'>
                         {isTriggeringAutoExport ?
                           <Loader2 className='size-3 animate-spin text-[10px]' />
-                        : <FileUp className='size-3' />}
+                          : <FileUp className='size-3' />}
                         <span>{isTriggeringAutoExport ? 'Exporting…' : 'Export now'}</span>
                       </button>
                     </div>
@@ -708,7 +707,7 @@ export function DataStorage({
                             Your organization has disabled directory deletion on this computer. Manage groups in Facenox
                             Cloud.
                           </span>
-                        : <span className='mt-1 block font-medium text-amber-400/80'>
+                          : <span className='mt-1 block font-medium text-amber-400/80'>
                             <CloudUpload className='mr-1 inline size-3' />
                             These removals will sync to Facenox Cloud.
                           </span>)}
@@ -742,7 +741,7 @@ export function DataStorage({
                             Your organization has disabled face-data clearing on this computer. Contact your
                             administrator.
                           </span>
-                        : <span className='mt-1 block font-medium text-amber-400/80'>
+                          : <span className='mt-1 block font-medium text-amber-400/80'>
                             <CloudUpload className='mr-1 inline size-3' />
                             Face-template removals will sync to Facenox Cloud.
                           </span>)}
@@ -761,7 +760,7 @@ export function DataStorage({
                   <div className='min-w-0 flex-1 text-left'>
                     <h4 className='text-[15px] font-semibold text-red-400/80'>Delete local attendance history</h4>
                     <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
-                      Delete attendance records and sessions from this computer. Groups, member profiles, and face
+                      Delete records and sessions from this computer. Groups, member profiles, and face
                       templates are unchanged. This cannot be undone.
                       {isPaired && (
                         <span className='mt-1 block font-medium text-white/50'>
@@ -797,20 +796,19 @@ export function DataStorage({
         icon={
           passwordModal.action === 'export' ?
             <Shield className='size-4 text-cyan-400' />
-          : <Lock className='size-4 text-cyan-400' />
+            : <Lock className='size-4 text-cyan-400' />
         }>
         <div className='space-y-4'>
           <p className='text-xs leading-relaxed text-white/65'>
             {passwordModal.action === 'export' ?
               'Choose a strong password to encrypt backups. This password is required to restore data later.'
-            : `Enter the password for ${
-                importFilePath?.split(/[\\/]/).pop() || 'this backup'
+              : `Enter the password for ${importFilePath?.split(/[\\/]/).pop() || 'this backup'
               } to decrypt and restore data.`
             }
           </p>
           {passwordModal.action === 'import' && (
             <p className='text-[11px] leading-relaxed text-white/50'>
-              Existing groups, members, and attendance records are kept. Only missing records are restored.
+              Existing groups, members, and records are kept. Only missing records are restored.
             </p>
           )}
           <div className='space-y-1.5'>
@@ -845,7 +843,7 @@ export function DataStorage({
                   className='absolute top-1/2 right-3 -translate-y-1/2 border-none bg-transparent p-0 text-white/55 shadow-none transition-colors hover:text-white/65 focus-visible:outline focus-visible:outline-white/50'>
                   {showPassword ?
                     <EyeOff className='size-3 text-white/55' />
-                  : <Eye className='size-3 text-white/55' />}
+                    : <Eye className='size-3 text-white/55' />}
                 </button>
               </Tooltip>
             </div>
