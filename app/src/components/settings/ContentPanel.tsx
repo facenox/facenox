@@ -592,7 +592,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                         {groupSections.find((s) => s.id === groupInitialSection)?.label || 'Overview'}
                       </SectionHeader.Breadcrumb>
                       {groupInitialSection === 'members' && members.length > 0 && (
-                        <span className='font-mono text-xs font-medium text-white/40 tabular-nums'>
+                        <span className='font-mono text-xs font-medium text-white/55 tabular-nums'>
                           {members.length}
                         </span>
                       )}
@@ -614,7 +614,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                       <SectionHeader.Separator />
                       <SectionHeader.Breadcrumb active>{headerProps.title}</SectionHeader.Breadcrumb>
                       {activeSection === 'groups' && groups.length > 0 && (
-                        <span className='font-mono text-xs font-medium text-white/40 tabular-nums'>
+                        <span className='font-mono text-xs font-medium text-white/55 tabular-nums'>
                           {groups.length}
                         </span>
                       )}
