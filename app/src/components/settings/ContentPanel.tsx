@@ -586,11 +586,16 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 8 }}
                       transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className='inline-flex shrink-0 items-center gap-2'>
+                      className='inline-flex shrink-0 items-baseline gap-2'>
                       <SectionHeader.Separator />
                       <SectionHeader.Breadcrumb active>
                         {groupSections.find((s) => s.id === groupInitialSection)?.label || 'Overview'}
                       </SectionHeader.Breadcrumb>
+                      {groupInitialSection === 'members' && members.length > 0 && (
+                        <span className='font-mono text-xs font-medium text-white/40 tabular-nums'>
+                          {members.length}
+                        </span>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -605,11 +610,11 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 8 }}
                       transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className='inline-flex shrink-0 items-center gap-2'>
+                      className='inline-flex shrink-0 items-baseline gap-2'>
                       <SectionHeader.Separator />
                       <SectionHeader.Breadcrumb active>{headerProps.title}</SectionHeader.Breadcrumb>
                       {activeSection === 'groups' && groups.length > 0 && (
-                        <span className='inline-flex items-center rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] font-medium text-white/55 tabular-nums'>
+                        <span className='font-mono text-xs font-medium text-white/40 tabular-nums'>
                           {groups.length}
                         </span>
                       )}

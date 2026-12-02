@@ -70,11 +70,19 @@ export function Groups({
               className='h-9 w-full rounded-lg border border-white/5 bg-white/5 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none placeholder:text-white/35 focus:border-white/20 focus:bg-white/[0.08]'
             />
           </div>
-          {filtered.length !== groups.length && (
-            <span className='font-mono text-xs text-white/55 tabular-nums'>
-              {filtered.length} of {groups.length}
-            </span>
-          )}
+          <AnimatePresence mode='popLayout'>
+            {filtered.length !== groups.length && (
+              <motion.span
+                key='filtered-groups-count'
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: reduceMotion ? 0 : 0.14 }}
+                className='font-mono text-xs text-white/55 tabular-nums'>
+                {filtered.length} of {groups.length}
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
       )}
       {canManage === false && (

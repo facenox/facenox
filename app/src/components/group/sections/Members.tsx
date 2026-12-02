@@ -334,62 +334,17 @@ export function Members({
           />
         </motion.div>
       : <motion.div key='members-list' className='relative flex h-full w-full flex-col overflow-hidden'>
-          <div className='sticky top-0 z-30 shrink-0 space-y-4 bg-transparent px-10 pt-8 pb-4'>
-            <div className='flex items-center justify-between gap-4'>
-              <div
-                className={`group/bar flex w-full items-center transition-all duration-300 ease-out ${searchBarMaxWidthClass}`}>
-                <div className='relative flex-1'>
-                  <Search className='absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-white/25 transition-colors group-focus-within/bar:text-white/45' />
-                  <input
-                    type='search'
-                    value={memberSearch}
-                    onChange={(e) => setMemberSearch(e.target.value)}
-                    onFocus={handleSearchFocus}
-                    onBlur={handleSearchBlur}
-                    onKeyDown={(e) => {
-                      if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return
-                      e.preventDefault()
-                      e.stopPropagation()
-                      if (e.currentTarget.value) {
-                        setMemberSearch('')
-                      } else {
-                        e.currentTarget.blur()
-                      }
-                    }}
-                    placeholder='Search name or role…'
-                    className='h-9 w-full rounded-l-lg rounded-r-none border border-r-0 border-white/5 bg-white/5 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none placeholder:text-white/35 focus:border-white/20 focus:bg-white/[0.08]'
-                  />
-                </div>
-
-                <div className='relative shrink-0'>
-                  <Dropdown
-                    options={[
-                      { value: 'all', label: 'All' },
-                      { value: 'enrolled', label: 'Enrolled' },
-                      { value: 'non-enrolled', label: 'Not enrolled' }
-                    ]}
-                    value={enrollmentFilter}
-                    onChange={(val) => {
-                      if (val) {
-                        setEnrollmentFilter(val as 'all' | 'enrolled' | 'non-enrolled')
-                      }
-                    }}
-                    allowClear={false}
-                    menuWidth={160}
-                    align='right'
-                    onOpenChange={handleDropdownOpenChange}
-                    buttonClassName={`h-9 !bg-white/5 !border-white/5 group-focus-within/bar:!border-white/20 border-l-0 rounded-l-none rounded-r-lg px-3 ${dropdownWidthClass} text-[11px] font-bold tracking-wider text-white hover:!bg-white/[0.08] hover:!border-white/10 focus:!border-white/20 focus:!bg-white/[0.08] transition-all duration-300`}
-                    optionClassName='text-[11px] font-bold tracking-wider'
-                    iconClassName='text-[10px]'
-                  />
-                </div>
-              </div>
-            </div>
-
-            {members.length > 0 && filteredMembers.length > 0 && (
-              <div className='flex min-h-8 w-full items-center justify-between py-1'>
-                <div className='text-xs text-white/55'>
-                  {selectedStats.total > 0 ?
+          <div className='sticky top-0 z-30 shrink-0 bg-transparent px-10 pt-8 pb-4'>
+            <AnimatePresence mode='wait' initial={false}>
+              {members.length > 0 && filteredMembers.length > 0 && selectedStats.total > 0 ?
+                <motion.div
+                  key='selection-bar'
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                  className='flex h-9 w-full items-center justify-between gap-4'>
+                  <div className='text-xs text-white/55'>
                     <div className='flex items-center gap-3'>
                       <span className='font-bold text-white/80'>{selectedStats.total} selected</span>
                       <div className='h-3 w-px bg-white/10' />
@@ -402,174 +357,245 @@ export function Members({
                         )}
                       </div>
                     </div>
-                  : <span>
-                      {filteredMembers.length !== members.length ?
-                        `${filteredMembers.length} of ${members.length} member${members.length !== 1 ? 's' : ''}`
-                      : `${members.length} member${members.length !== 1 ? 's' : ''}`}
-                    </span>
-                  }
-                </div>
-                <div className='flex items-center gap-4'>
-                  <AnimatePresence>
-                    {selectedStats.eligible === 1 && (
-                      <motion.div
-                        key='enroll-single'
-                        initial={{ opacity: 0, scale: 0.95, x: 10 }}
-                        animate={{ opacity: 1, scale: 1, x: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, x: 10 }}
-                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}>
-                        <Tooltip
-                          content={
-                            selectedStats.enrolled > 0 ? 'Already enrolled. Re-enroll member.' : 'Enroll member'
-                          }>
-                          <motion.button
-                            onClick={() => jumpToEnrollment(selectedMembersList[0].person_id)}
-                            className={`flex items-center gap-2 rounded-md px-2.5 py-1 text-[10px] font-bold tracking-wider transition-all ${
+                  </div>
+                  <div className='flex items-center gap-4'>
+                    <AnimatePresence>
+                      {selectedStats.eligible === 1 && (
+                        <motion.div
+                          key='enroll-single'
+                          initial={{ opacity: 0, scale: 0.95, x: 10 }}
+                          animate={{ opacity: 1, scale: 1, x: 0 }}
+                          exit={{ opacity: 0, scale: 0.95, x: 10 }}
+                          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}>
+                          <Tooltip
+                            content={
+                              selectedStats.enrolled > 0 ? 'Already enrolled. Re-enroll member.' : 'Enroll member'
+                            }>
+                            <motion.button
+                              onClick={() => jumpToEnrollment(selectedMembersList[0].person_id)}
+                              className={`flex items-center gap-2 rounded-md px-2.5 py-1 text-[10px] font-bold tracking-wider transition-all ${
+                                selectedStats.enrolled > 0 ?
+                                  'border border-white/10 bg-transparent text-white/65 hover:bg-white/5 hover:text-white'
+                                : 'bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 hover:text-cyan-200'
+                              }`}>
+                              {selectedStats.enrolled > 0 ? 'Re-enroll (1)' : 'Enroll (1)'}
+                            </motion.button>
+                          </Tooltip>
+                        </motion.div>
+                      )}
+
+                      {selectedStats.eligible > 1 && (
+                        <motion.div
+                          key='enroll-multi'
+                          initial={{ opacity: 0, scale: 0.95, x: 10 }}
+                          animate={{ opacity: 1, scale: 1, x: 0 }}
+                          exit={{ opacity: 0, scale: 0.95, x: 10 }}
+                          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}>
+                          <Tooltip
+                            content={
                               selectedStats.enrolled > 0 ?
-                                'border border-white/10 bg-transparent text-white/65 hover:bg-white/5 hover:text-white'
-                              : 'bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 hover:text-cyan-200'
-                            }`}>
-                            {selectedStats.enrolled > 0 ? 'Re-enroll (1)' : 'Enroll (1)'}
-                          </motion.button>
-                        </Tooltip>
-                      </motion.div>
-                    )}
-
-                    {selectedStats.eligible > 1 && (
-                      <motion.div
-                        key='enroll-multi'
-                        initial={{ opacity: 0, scale: 0.95, x: 10 }}
-                        animate={{ opacity: 1, scale: 1, x: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, x: 10 }}
-                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}>
-                        <Tooltip
-                          content={
-                            selectedStats.enrolled > 0 ?
-                              `Includes ${selectedStats.enrolled} already enrolled member${selectedStats.enrolled > 1 ? 's' : ''}`
-                            : 'Enroll members'
-                          }>
-                          <div>
-                            <Dropdown
-                              options={[
-                                {
-                                  value: 'camera',
-                                  label: (
-                                    <div className='flex items-center gap-2'>
-                                      <Video className='size-3.5 text-white/55' />
-                                      <span>Webcam</span>
-                                    </div>
-                                  )
-                                },
-                                {
-                                  value: 'upload',
-                                  label: (
-                                    <div className='flex items-center gap-2'>
-                                      <FolderOpen className='size-3.5 text-white/55' />
-                                      <span>File upload</span>
-                                    </div>
-                                  )
+                                `Includes ${selectedStats.enrolled} already enrolled member${selectedStats.enrolled > 1 ? 's' : ''}`
+                              : 'Enroll members'
+                            }>
+                            <div>
+                              <Dropdown
+                                options={[
+                                  {
+                                    value: 'camera',
+                                    label: (
+                                      <div className='flex items-center gap-2'>
+                                        <Video className='size-3.5 text-white/55' />
+                                        <span>Webcam</span>
+                                      </div>
+                                    )
+                                  },
+                                  {
+                                    value: 'upload',
+                                    label: (
+                                      <div className='flex items-center gap-2'>
+                                        <FolderOpen className='size-3.5 text-white/55' />
+                                        <span>File upload</span>
+                                      </div>
+                                    )
+                                  }
+                                ]}
+                                value={null}
+                                onChange={(val) => {
+                                  if (val === 'camera') setEnrollmentState('camera', 'queue')
+                                  if (val === 'upload') setEnrollmentState('upload', 'bulk')
+                                }}
+                                allowClear={false}
+                                showPlaceholderOption={false}
+                                fit
+                                trigger={
+                                  <span>
+                                    {selectedStats.enrolled > 0 && selectedStats.ready === 0 ? 'Re-enroll' : 'Enroll'} (
+                                    {selectedStats.eligible})
+                                  </span>
                                 }
-                              ]}
-                              value={null}
-                              onChange={(val) => {
-                                if (val === 'camera') setEnrollmentState('camera', 'queue')
-                                if (val === 'upload') setEnrollmentState('upload', 'bulk')
-                              }}
-                              allowClear={false}
-                              showPlaceholderOption={false}
-                              fit
-                              trigger={
-                                <span>
-                                  {selectedStats.enrolled > 0 && selectedStats.ready === 0 ? 'Re-enroll' : 'Enroll'} (
-                                  {selectedStats.eligible})
-                                </span>
-                              }
-                              menuWidth={180}
-                              buttonClassName={`!gap-2 !rounded-md !px-2.5 !py-1 !text-[10px] !font-bold !tracking-wider ${
-                                selectedStats.enrolled > 0 && selectedStats.ready === 0 ?
-                                  '!border-white/10 !bg-transparent !text-white/65 hover:!bg-white/5 hover:!text-white'
-                                : '!border-transparent !bg-cyan-500/20 !text-cyan-300 hover:!bg-cyan-500/30 hover:!text-cyan-200'
-                              }`}
-                              optionClassName='text-[11px] font-bold tracking-wider py-2.5'
-                            />
-                          </div>
-                        </Tooltip>
-                      </motion.div>
-                    )}
+                                menuWidth={180}
+                                buttonClassName={`!gap-2 !rounded-md !px-2.5 !py-1 !text-[10px] !font-bold !tracking-wider ${
+                                  selectedStats.enrolled > 0 && selectedStats.ready === 0 ?
+                                    '!border-white/10 !bg-transparent !text-white/65 hover:!bg-white/5 hover:!text-white'
+                                  : '!border-transparent !bg-cyan-500/20 !text-cyan-300 hover:!bg-cyan-500/30 hover:!text-cyan-200'
+                                }`}
+                                optionClassName='text-[11px] font-bold tracking-wider py-2.5'
+                              />
+                            </div>
+                          </Tooltip>
+                        </motion.div>
+                      )}
 
-                    {canManageDirectory && selectedIds.size >= 2 && (
-                      <motion.button
-                        key='delete'
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                        onClick={async () => {
-                          const confirmed = await dialog.confirm({
-                            title: 'Remove members',
-                            message: `Remove ${selectedIds.size} member${selectedIds.size > 1 ? 's' : ''}? This removes them from this group and deletes their enrolled face data. Attendance history is retained.`,
-                            confirmText: `Remove (${selectedIds.size})`,
-                            confirmVariant: 'danger'
-                          })
-                          if (confirmed) {
-                            const ids = [...selectedIds]
-                            const previousGroupMembers = useGroupStore.getState().members
-                            const previousAttendanceMembers = useAttendanceStore.getState().groupMembers
-
-                            useGroupStore.setState({
-                              members: previousGroupMembers.filter((m) => !ids.includes(m.person_id))
+                      {canManageDirectory && selectedIds.size >= 2 && (
+                        <motion.button
+                          key='delete'
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                          onClick={async () => {
+                            const confirmed = await dialog.confirm({
+                              title: 'Remove members',
+                              message: `Remove ${selectedIds.size} member${selectedIds.size > 1 ? 's' : ''}? This removes them from this group and deletes their enrolled face data. Attendance history is retained.`,
+                              confirmText: `Remove (${selectedIds.size})`,
+                              confirmVariant: 'danger'
                             })
-                            useAttendanceStore.setState({
-                              groupMembers: previousAttendanceMembers.filter((m) => !ids.includes(m.person_id))
-                            })
+                            if (confirmed) {
+                              const ids = [...selectedIds]
+                              const previousGroupMembers = useGroupStore.getState().members
+                              const previousAttendanceMembers = useAttendanceStore.getState().groupMembers
 
-                            try {
-                              const result = await attendanceManager.removeMembersBulk(ids)
-                              if (result.error_count > 0) {
-                                console.warn('Some members failed to delete:', result.errors)
-                              }
-                              onMembersChange()
-                            } catch (err) {
-                              console.error('Error removing members, rolling back state:', err)
-                              useGroupStore.setState({ members: previousGroupMembers })
-                              useAttendanceStore.setState({
-                                groupMembers: previousAttendanceMembers
+                              useGroupStore.setState({
+                                members: previousGroupMembers.filter((m) => !ids.includes(m.person_id))
                               })
+                              useAttendanceStore.setState({
+                                groupMembers: previousAttendanceMembers.filter((m) => !ids.includes(m.person_id))
+                              })
+
+                              try {
+                                const result = await attendanceManager.removeMembersBulk(ids)
+                                if (result.error_count > 0) {
+                                  console.warn('Some members failed to delete:', result.errors)
+                                }
+                                onMembersChange()
+                              } catch (err) {
+                                console.error('Error removing members, rolling back state:', err)
+                                useGroupStore.setState({ members: previousGroupMembers })
+                                useAttendanceStore.setState({
+                                  groupMembers: previousAttendanceMembers
+                                })
+                              }
+                              setSelectedIds(new Set())
                             }
-                            setSelectedIds(new Set())
+                          }}
+                          className='flex items-center gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-red-400 transition-all hover:bg-red-500/20'>
+                          Remove ({selectedIds.size})
+                        </motion.button>
+                      )}
+
+                      {selectedIds.size > 0 && (
+                        <motion.button
+                          key='clear'
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                          onClick={() => setSelectedIds(new Set())}
+                          className='flex items-center gap-2 text-[11px] font-bold text-white/55 transition-all hover:text-white'>
+                          Clear
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                    {selectedIds.size < filteredMembers.length && (
+                      <button
+                        onClick={toggleSelectAll}
+                        className='flex items-center gap-2 text-[11px] font-bold text-cyan-400/80 transition-all hover:text-cyan-400'>
+                        Select all
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              : <motion.div
+                  key='search-bar'
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                  className='flex h-9 items-center justify-between gap-4'>
+                  <div
+                    className={`group/bar flex w-full items-center transition-all duration-300 ease-out ${searchBarMaxWidthClass}`}>
+                    <div className='relative flex-1'>
+                      <Search className='absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-white/25 transition-colors group-focus-within/bar:text-white/45' />
+                      <input
+                        type='search'
+                        value={memberSearch}
+                        onChange={(e) => setMemberSearch(e.target.value)}
+                        onFocus={handleSearchFocus}
+                        onBlur={handleSearchBlur}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return
+                          e.preventDefault()
+                          e.stopPropagation()
+                          if (e.currentTarget.value) {
+                            setMemberSearch('')
+                          } else {
+                            e.currentTarget.blur()
                           }
                         }}
-                        className='flex items-center gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-red-400 transition-all hover:bg-red-500/20'>
-                        Remove ({selectedIds.size})
-                      </motion.button>
-                    )}
+                        placeholder='Search name or role…'
+                        className='h-9 w-full rounded-l-lg rounded-r-none border border-r-0 border-white/5 bg-white/5 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none placeholder:text-white/35 focus:border-white/20 focus:bg-white/[0.08]'
+                      />
+                    </div>
 
-                    {selectedIds.size > 0 && (
-                      <motion.button
-                        key='clear'
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                        onClick={() => setSelectedIds(new Set())}
-                        className='flex items-center gap-2 text-[11px] font-bold text-white/55 transition-all hover:text-white'>
-                        Clear
-                      </motion.button>
-                    )}
-                  </AnimatePresence>
-                  <button
-                    onClick={selectedIds.size === filteredMembers.length ? undefined : toggleSelectAll}
-                    disabled={selectedIds.size === filteredMembers.length}
-                    className={`flex items-center gap-2 text-[11px] font-bold transition-all ${
-                      selectedIds.size === filteredMembers.length ?
-                        'cursor-default text-white/20'
-                      : 'text-cyan-400/80 hover:text-cyan-400'
-                    }`}>
-                    Select all
-                  </button>
-                </div>
-              </div>
-            )}
+                    <div className='relative shrink-0'>
+                      <Dropdown
+                        options={[
+                          { value: 'all', label: 'All' },
+                          { value: 'enrolled', label: 'Enrolled' },
+                          { value: 'non-enrolled', label: 'Not enrolled' }
+                        ]}
+                        value={enrollmentFilter}
+                        onChange={(val) => {
+                          if (val) {
+                            setEnrollmentFilter(val as 'all' | 'enrolled' | 'non-enrolled')
+                          }
+                        }}
+                        allowClear={false}
+                        menuWidth={160}
+                        align='right'
+                        onOpenChange={handleDropdownOpenChange}
+                        buttonClassName={`h-9 !bg-white/5 !border-white/5 group-focus-within/bar:!border-white/20 border-l-0 rounded-l-none rounded-r-lg px-3 ${dropdownWidthClass} text-[11px] font-bold tracking-wider text-white hover:!bg-white/[0.08] hover:!border-white/10 focus:!border-white/20 focus:!bg-white/[0.08] transition-all duration-300`}
+                        optionClassName='text-[11px] font-bold tracking-wider'
+                        iconClassName='text-[10px]'
+                      />
+                    </div>
+                  </div>
+
+                  {filteredMembers.length > 0 && (
+                    <div className='flex shrink-0 items-center gap-4'>
+                      <AnimatePresence mode='popLayout'>
+                        {filteredMembers.length !== members.length && (
+                          <motion.span
+                            key='filtered-count'
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            transition={{ duration: 0.14 }}
+                            className='font-mono text-xs text-white/45 tabular-nums'>
+                            {filteredMembers.length} of {members.length}
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                      <button
+                        onClick={toggleSelectAll}
+                        className='flex h-9 items-center gap-2 text-[11px] font-bold text-cyan-400/80 transition-all hover:text-cyan-400'>
+                        Select all
+                      </button>
+                    </div>
+                  )}
+                </motion.div>
+              }
+            </AnimatePresence>
           </div>
 
           <div
