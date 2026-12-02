@@ -776,18 +776,24 @@ export function registerSyncHandlers() {
           }
 
           syncManager.start({ skipCatchUp: true })
-          const initialSyncResult = await syncManager.performSync()
+          const config = await getExtendedSyncStatus()
           state.mainWindow?.webContents.send('sync:data-changed')
+
+          // Run initial sync in background so the app transitions immediately on approval
+          void syncManager
+            .performSync()
+            .then(() => {
+              state.mainWindow?.webContents.send('sync:data-changed')
+            })
+            .catch(() => {
+              // BackgroundSyncManager records sync status & errors for the UI
+            })
 
           return {
             status: 'approved',
             success: true,
-            config: await getExtendedSyncStatus(),
-            initialSyncSucceeded: initialSyncResult.success,
-            message:
-              initialSyncResult.success ?
-                'Device connected and initial sync completed.'
-              : 'Device connected, but the initial sync failed. Check the sync log for details.'
+            config,
+            message: 'Device connected.'
           }
         }
 

@@ -227,9 +227,11 @@ export function useCloudPairing({
     let currentIntervalMs = baseIntervalMs
     let isCancelled = false
     let timer: ReturnType<typeof setTimeout> | null = null
+    let lastPollAt = 0
 
     const scheduleNext = (delayMs: number) => {
       if (isCancelled) return
+      if (timer) clearTimeout(timer)
       timer = setTimeout(() => {
         void poll()
       }, delayMs)
@@ -241,6 +243,7 @@ export function useCloudPairing({
         return
       }
       isPollingRef.current = true
+      lastPollAt = Date.now()
       let nextDelayMs = currentIntervalMs
       try {
         const res = await window.electronAPI.sync.pollDeviceAuthorization({
@@ -296,11 +299,32 @@ export function useCloudPairing({
       scheduleNext(nextDelayMs)
     }
 
+    const triggerImmediatePoll = () => {
+      if (isCancelled || isPollingRef.current || manualPairingInFlightRef.current) return
+      if (Date.now() - lastPollAt < 600) return
+      if (timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+      void poll()
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        triggerImmediatePoll()
+      }
+    }
+
+    window.addEventListener('focus', triggerImmediatePoll)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
     scheduleNext(currentIntervalMs)
 
     return () => {
       isCancelled = true
       if (timer) clearTimeout(timer)
+      window.removeEventListener('focus', triggerImmediatePoll)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [enabled, reversePairing, pairingConfigDirty, connected, cloudConfigStatus, loadConfig, startReversePairing])
 
