@@ -311,7 +311,7 @@ export function Display({
         {cameraSettingItems.map(({ key, label, descriptions }) => {
           const active = isSettingActive(key)
           return (
-            <div key={key} className='flex items-center gap-4 border-b border-white/5 py-3'>
+            <div key={key} className='flex items-center gap-4 border-b border-white/5 py-3 last:border-b-0'>
               <div className='min-w-0 flex-1'>
                 <div className='text-sm font-medium text-white/90'>{label}</div>
                 <div className='relative min-h-4'>
@@ -336,7 +336,7 @@ export function Display({
 
         {/* Audio feedback */}
         {audioSettings && onAudioSettingsChange && (
-          <div className='flex flex-col border-b border-white/5 pb-2'>
+          <div className='flex flex-col pb-2'>
             <div className='flex items-center gap-4 py-3'>
               <div className='min-w-0 flex-1'>
                 <div className='text-sm font-medium text-white/90'>Audio feedback</div>
