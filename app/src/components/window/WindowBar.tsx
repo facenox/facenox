@@ -228,7 +228,7 @@ export default function WindowBar() {
           <div
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             className='pointer-events-auto relative flex items-center'>
-            <Tooltip content='App menu' position='bottom' offset={6} disabled={isMenuOpen || isPinPromptOpen}>
+            <Tooltip content='Menu' position='bottom' offset={6} disabled={isMenuOpen || isPinPromptOpen}>
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 disabled={isPinPromptOpen}
@@ -236,7 +236,7 @@ export default function WindowBar() {
                   isMenuOpen ? 'border-white/10 bg-white/5 text-white/80' : ''
                 }`}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                aria-label='App menu'>
+                aria-label='Menu'>
                 <MoreVertical className='size-3' />
               </button>
             </Tooltip>
