@@ -345,18 +345,7 @@ export function Members({
                   transition={{ duration: 0.14, ease: 'easeOut' }}
                   className='flex h-9 w-full items-center justify-between gap-4'>
                   <div className='text-xs text-white/55'>
-                    <div className='flex items-center gap-3'>
-                      <span className='font-bold text-white/80'>{selectedStats.total} selected</span>
-                      <div className='h-3 w-px bg-white/10' />
-                      <div className='flex gap-2 text-[10px] font-medium'>
-                        {selectedStats.ready > 0 && (
-                          <span className='text-cyan-400'>{selectedStats.ready} not enrolled yet</span>
-                        )}
-                        {selectedStats.enrolled > 0 && (
-                          <span className='text-white/55'>{selectedStats.enrolled} enrolled</span>
-                        )}
-                      </div>
-                    </div>
+                    <span className='font-bold text-white/80 tabular-nums'>{selectedStats.total} selected</span>
                   </div>
                   <div className='flex items-center gap-4'>
                     <AnimatePresence>
@@ -378,7 +367,7 @@ export function Members({
                                   'border border-white/10 bg-transparent text-white/65 hover:bg-white/5 hover:text-white'
                                 : 'bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 hover:text-cyan-200'
                               }`}>
-                              {selectedStats.enrolled > 0 ? 'Re-enroll (1)' : 'Enroll (1)'}
+                              {selectedStats.enrolled > 0 ? 'Re-enroll' : 'Enroll'}
                             </motion.button>
                           </Tooltip>
                         </motion.div>
@@ -429,8 +418,7 @@ export function Members({
                                 fit
                                 trigger={
                                   <span>
-                                    {selectedStats.enrolled > 0 && selectedStats.ready === 0 ? 'Re-enroll' : 'Enroll'} (
-                                    {selectedStats.eligible})
+                                    {selectedStats.enrolled > 0 && selectedStats.ready === 0 ? 'Re-enroll' : 'Enroll'}
                                   </span>
                                 }
                                 menuWidth={180}
@@ -489,7 +477,7 @@ export function Members({
                             }
                           }}
                           className='flex items-center gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-red-400 transition-all hover:bg-red-500/20'>
-                          Remove ({selectedIds.size})
+                          Remove
                         </motion.button>
                       )}
 
