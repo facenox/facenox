@@ -255,7 +255,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
               <div className='flex items-center gap-4 py-4'>
                 <div className='min-w-0 flex-1'>
                   <div className='flex items-center gap-1.5'>
-                    <div className='text-sm font-medium text-white/90'>Attendance mode</div>
+                    <div className='text-sm font-medium text-white/90'>Mode</div>
                     <AttendanceModeInfoPopover />
                   </div>
                   <div className='text-xs font-normal text-white/65'>Choose what to record for this group.</div>

@@ -136,7 +136,7 @@ export const VideoCanvas = memo(function VideoCanvas({
             </span>
           </div>
 
-          {/* 2. Attendance mode */}
+          {/* 2. Mode */}
           <div className='flex items-center justify-between gap-4 py-0.5'>
             <span className='text-white/60'>Mode</span>
             <span className='text-right font-medium'>

@@ -30,7 +30,7 @@ function payload(): Omit<SyncPushPayload, 'snapshot_id'> {
     })
   }
 }
-it('retains historical attendance mode and noteless override metadata through parsing and chunking', () => {
+it('retains historical Mode and noteless override metadata through parsing and chunking', () => {
   const input = payload()
   const row = {
     id: 's',

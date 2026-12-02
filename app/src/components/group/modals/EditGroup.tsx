@@ -125,7 +125,7 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
           <div className='flex items-center justify-between gap-4 px-0.5 py-1'>
             <div>
               <div className='flex items-center gap-1.5'>
-                <div className='text-xs font-semibold text-white/90'>Attendance mode</div>
+                <div className='text-xs font-semibold text-white/90'>Mode</div>
                 <AttendanceModeInfoPopover />
               </div>
               <div className='text-[11px] text-white/55'>Choose what to record for this group.</div>

@@ -18,7 +18,7 @@ const ATTENDANCE_MODE_DETAILS = [
 export function AttendanceModeInfoPopover() {
   return (
     <InfoPopover
-      title='Attendance mode'
+      title='Mode'
       description='Choose what to record for this group.'
       detailsNode={ATTENDANCE_MODE_DETAILS.map(({ label, description }) => (
         <span key={label}>

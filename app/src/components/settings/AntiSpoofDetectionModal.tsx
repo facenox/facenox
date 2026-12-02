@@ -136,7 +136,7 @@ export function AntiSpoofDetectionModal({
         </div>
 
         {/* Bottom Actions */}
-        <div className='flex items-center justify-between gap-3 border-t border-white/5 pt-4'>
+        <div className='flex items-center justify-between gap-3 pt-4'>
           <label className='flex cursor-pointer items-center gap-2.5 text-[12px] text-white/70'>
             <input
               type='checkbox'
