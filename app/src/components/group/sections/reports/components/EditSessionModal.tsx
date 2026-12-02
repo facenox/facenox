@@ -220,7 +220,7 @@ export function EditSessionModal({
   const statusColor =
     originalStatus === 'present' ? 'text-cyan-400'
     : originalStatus === 'late' ? 'text-orange-400'
-    : originalStatus === 'absent' ? 'text-red-400'
+    : originalStatus === 'absent' ? 'text-rose-400'
     : 'text-white/35'
 
   const reasonOptions = REASON_PRESETS.map((r) => ({
@@ -304,14 +304,14 @@ export function EditSessionModal({
                     className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-center transition-all duration-150 ${
                       active ?
                         isPresent ? 'bg-cyan-500/10 ring-1 ring-cyan-500/30 ring-inset'
-                        : 'bg-red-500/10 ring-1 ring-red-500/25 ring-inset'
+                        : 'bg-rose-500/10 ring-1 ring-rose-500/25 ring-inset'
                       : 'bg-white/[0.03] ring-1 ring-white/[0.06] ring-inset hover:bg-white/[0.05]'
                     }`}>
                     <span
                       className={`text-[12px] leading-none font-bold capitalize ${
                         active ?
                           isPresent ? 'text-cyan-400'
-                          : 'text-red-400'
+                          : 'text-rose-400'
                         : 'text-white/40'
                       }`}>
                       {s}
@@ -343,7 +343,7 @@ export function EditSessionModal({
                 <div key={label} className='flex-1 space-y-1.5'>
                   <label className='text-[10px] font-semibold tracking-widest text-white/30 uppercase'>
                     {label}
-                    {required && <span className='ml-1 text-red-400/60'>*</span>}
+                    {required && <span className='ml-1 text-rose-400/60'>*</span>}
                   </label>
                   <input
                     type='time'

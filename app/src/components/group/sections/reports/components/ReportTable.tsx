@@ -50,7 +50,7 @@ const COL_WIDTHS: Record<ColumnKey, string> = {
 const STATUS_STYLE: Record<string, { color: string; label: string }> = {
   present: { color: 'text-cyan-400', label: 'Present' },
   late: { color: 'text-orange-400', label: 'Late' },
-  absent: { color: 'text-red-400', label: 'Absent' },
+  absent: { color: 'text-rose-400', label: 'Absent' },
   no_records: { color: 'text-white/55', label: 'N/A' }
 }
 
@@ -99,7 +99,7 @@ function ReportName({ name }: { name: string }) {
   const text = (
     <span
       tabIndex={isTruncated ? 0 : undefined}
-      className='block truncate font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400'>
+      className='block truncate font-semibold text-white/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60'>
       {name}
     </span>
   )
@@ -246,7 +246,7 @@ function EmptyTableState({
       <EmptyState
         title={isInvalidRange ? 'Invalid date range' : 'Unable to generate report'}
         description={error}
-        icon={<AlertTriangle className='size-8 text-red-400/80' />}>
+        icon={<AlertTriangle className='size-8 text-rose-400/80' />}>
         <div className='flex flex-col items-center gap-3'>
           {!isInvalidRange && (
             <span className='text-[11px] font-semibold text-white/55'>
@@ -330,7 +330,7 @@ function TablePagination({
   if (totalItems <= pageSize) return null
 
   return (
-    <div className='flex shrink-0 items-center justify-between border-t border-white/6 bg-[#0f1011] px-6 py-3'>
+    <div className='flex shrink-0 items-center justify-between border-t border-white/6 bg-[#101114] px-6 py-3'>
       <div className='flex items-center gap-2 text-[11px] text-white/55'>
         <span className='flex h-7 items-center'>{totalItems} records</span>
         <Dropdown
@@ -493,7 +493,7 @@ export function ReportTable({
                     {visibleColDefs.map((c) => (
                       <th
                         key={c.key}
-                        className={`sticky top-0 border-b border-white/6 bg-[#0f1011] px-4 py-3 text-xs font-medium text-white/55 ${alignClass(c.align)} ${COL_WIDTHS[c.key] || ''} ${c.key === 'name' ? 'left-0 z-30 shadow-[1px_0_0_0_rgba(255,255,255,0.06)]' : 'z-20'}`}>
+                        className={`sticky top-0 border-b border-white/6 bg-[#101114] px-4 py-3 text-xs font-medium text-white/55 ${alignClass(c.align)} ${COL_WIDTHS[c.key] || ''} ${c.key === 'name' ? 'left-0 z-30 shadow-[1px_0_0_0_rgba(255,255,255,0.06)]' : 'z-20'}`}>
                         {c.key === 'departure_status' ?
                           <Tooltip content="Compares time-out with the session's recorded schedule at minute precision. This does not measure total hours worked.">
                             <span tabIndex={0} className='cursor-help'>
@@ -506,7 +506,7 @@ export function ReportTable({
                     {onEditRow && (
                       <th
                         scope='col'
-                        className='sticky top-0 right-0 z-30 w-14 border-b border-white/6 bg-[#0f1011] shadow-[-1px_0_0_0_rgba(255,255,255,0.06)]'>
+                        className='sticky top-0 right-0 z-30 w-14 border-b border-white/6 bg-[#101114] shadow-[-1px_0_0_0_rgba(255,255,255,0.06)]'>
                         <span className='sr-only'>Actions</span>
                       </th>
                     )}
@@ -541,7 +541,7 @@ export function ReportTable({
                     return (
                       <tr
                         key={item.key}
-                        className='group cursor-default bg-[#0f1011] transition-colors duration-200 focus-within:bg-[#101719] hover:bg-[#101719]'>
+                        className='group cursor-default bg-[#101114] transition-colors duration-200 focus-within:bg-[#101719] hover:bg-[#101719]'>
                         {visibleColDefs.map((c, cIdx) => (
                           <td
                             key={c.key}
@@ -564,7 +564,7 @@ export function ReportTable({
                                 type='button'
                                 aria-label={correctionLabel}
                                 onClick={() => onEditRow(row)}
-                                className='inline-flex size-8 items-center justify-center rounded-md text-white/55 transition-colors hover:bg-white/8 hover:text-white focus-visible:bg-white/8 focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400'>
+                                className='inline-flex size-8 items-center justify-center rounded-md text-white/55 transition-colors hover:bg-white/8 hover:text-white focus-visible:bg-white/8 focus-visible:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60'>
                                 <Pencil className='size-3.5' aria-hidden='true' />
                               </button>
                             </Tooltip>

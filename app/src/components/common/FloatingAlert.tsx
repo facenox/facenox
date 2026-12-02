@@ -36,11 +36,11 @@ export function FloatingAlert({ message, variant, onDismiss }: FloatingAlertProp
       labelColor: 'text-amber-400'
     },
     error: {
-      borderBg: 'border-red-500/30 bg-[rgba(28,10,10,0.9)] text-red-100/95',
+      borderBg: 'border-rose-500/30 bg-[rgba(28,10,10,0.9)] text-rose-100/95',
       icon: AlertCircle,
-      iconColor: 'text-red-400',
+      iconColor: 'text-rose-400',
       label: 'Error',
-      labelColor: 'text-red-400'
+      labelColor: 'text-rose-400'
     }
   }
 

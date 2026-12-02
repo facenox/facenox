@@ -18,7 +18,7 @@ export function GroupSidebar({ onBack }: GroupSidebarProps) {
 
   return (
     <aside
-      className={`flex h-full shrink-0 flex-col border-r border-white/10 bg-[#0f1011] transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'w-16' : 'w-64'}`}>
+      className={`flex h-full shrink-0 flex-col border-r border-white/10 bg-[#101114] transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'w-16' : 'w-64'}`}>
       <GroupHeader isCollapsed={isSidebarCollapsed} onToggleCollapse={toggleSidebar} />
 
       {!isSidebarCollapsed && (

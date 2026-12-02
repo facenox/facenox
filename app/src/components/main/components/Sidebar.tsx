@@ -204,7 +204,7 @@ export const Sidebar = memo(function Sidebar({
     <>
       <div
         ref={sidebarRef}
-        className={`relative z-50 flex h-full flex-col overflow-hidden border-l border-white/10 bg-[#0f1011] ${isInitialized ? 'transition-all duration-300 ease-in-out' : ''}`}
+        className={`relative z-50 flex h-full flex-col overflow-hidden border-l border-white/10 bg-[#101114] ${isInitialized ? 'transition-all duration-300 ease-in-out' : ''}`}
         style={{
           width: `${currentWidth}px`,
           minWidth: `${currentWidth}px`,

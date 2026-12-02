@@ -69,13 +69,13 @@ const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) => {
             onClick={() =>
               updaterService.openReleasePage('https://github.com/facenox/facenox/blob/main/docs/PRIVACY.md')
             }
-            className='rounded bg-white/5 px-2.5 py-1 text-[9px] font-semibold text-white/55 transition-all hover:bg-white/10 hover:text-white/70 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none active:scale-95'>
+            className='rounded bg-white/5 px-2.5 py-1 text-[9px] font-semibold text-white/55 transition-all hover:bg-white/10 hover:text-white/70 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none active:scale-95'>
             Privacy documentation
           </button>
 
           <button
             onClick={onClose}
-            className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-6 py-2 text-[11px] font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
+            className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-6 py-2 text-[11px] font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
             Close
           </button>
         </div>
@@ -123,7 +123,7 @@ const UpdateStatus: React.FC<UpdateStatusProps> = ({
           </span>
           <button
             onClick={onDownload}
-            className='rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-black shadow-sm transition-all hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
+            className='rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-black shadow-sm transition-all hover:bg-cyan-300 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
             Download
           </button>
         </div>
@@ -140,11 +140,11 @@ const UpdateStatus: React.FC<UpdateStatusProps> = ({
     return (
       <div className='flex flex-col items-end gap-1.5'>
         <div className='flex items-center gap-3'>
-          <span className='text-xs whitespace-nowrap text-red-400/50'>Update check failed</span>
+          <span className='text-xs whitespace-nowrap text-rose-400/50'>Update check failed</span>
           <button
             onClick={onCheck}
             disabled={isChecking}
-            className='rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/65 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none'>
+            className='rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/65 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none'>
             Retry
           </button>
         </div>
@@ -159,7 +159,7 @@ const UpdateStatus: React.FC<UpdateStatusProps> = ({
         <button
           onClick={onCheck}
           disabled={isChecking}
-          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
+          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
             isChecking ?
               'border-white/10 bg-white/[0.04] text-white/55'
             : 'border-transparent bg-transparent text-white/65 hover:border-white/10 hover:bg-white/[0.06] hover:text-white'
@@ -302,7 +302,7 @@ export const About: React.FC = () => {
               <span className='text-[11px] font-medium text-white/55'>License</span>
               <button
                 onClick={openLink('https://www.gnu.org/licenses/agpl-3.0.html')}
-                className='rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/55 transition-all hover:border-white/10 hover:bg-white/[0.06] hover:text-white/90 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
+                className='rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/55 transition-all hover:border-white/10 hover:bg-white/[0.06] hover:text-white/90 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
                 View GNU AGPL v3
               </button>
             </div>
@@ -311,7 +311,7 @@ export const About: React.FC = () => {
               <span className='text-[11px] font-medium text-white/55'>Source code</span>
               <button
                 onClick={openLink('https://github.com/facenox/facenox')}
-                className='rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/55 transition-all hover:border-white/10 hover:bg-white/[0.06] hover:text-white/90 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
+                className='rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/55 transition-all hover:border-white/10 hover:bg-white/[0.06] hover:text-white/90 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
                 View repository
               </button>
             </div>
@@ -320,7 +320,7 @@ export const About: React.FC = () => {
               <span className='text-[11px] font-medium text-white/55'>Privacy & data</span>
               <button
                 onClick={() => setShowPrivacyModal(true)}
-                className='rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/65 transition-all hover:border-cyan-500/10 hover:bg-cyan-500/10 hover:text-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
+                className='rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/65 transition-all hover:border-cyan-500/10 hover:bg-cyan-500/10 hover:text-cyan-400 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95'>
                 View privacy details
               </button>
             </div>
@@ -333,7 +333,7 @@ export const About: React.FC = () => {
               <button
                 disabled={isExporting}
                 onClick={handleExportHealth}
-                className='group flex items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/65 transition-all hover:border-white/10 hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95 disabled:opacity-50'>
+                className='group flex items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-white/65 transition-all hover:border-white/10 hover:bg-white/5 hover:text-white focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-95 disabled:opacity-50'>
                 {isExporting ?
                   <>
                     <Spinner size='xs' color='white' className='opacity-60' />
@@ -348,17 +348,17 @@ export const About: React.FC = () => {
             <div className='mb-4 flex items-center justify-center gap-6'>
               <button
                 onClick={openLink('https://github.com/facenox/facenox/releases')}
-                className='w-20 rounded px-1 text-center text-[11px] font-semibold text-white/65 transition-colors hover:text-white/90 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+                className='w-20 rounded px-1 text-center text-[11px] font-semibold text-white/65 transition-colors hover:text-white/90 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
                 Releases
               </button>
               <button
                 onClick={openLink('https://github.com/facenox/facenox/issues')}
-                className='w-20 rounded px-1 text-center text-[11px] font-semibold text-white/65 transition-colors hover:text-white/90 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+                className='w-20 rounded px-1 text-center text-[11px] font-semibold text-white/65 transition-colors hover:text-white/90 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
                 Support
               </button>
               <button
                 onClick={openLink('https://github.com/facenox/facenox#readme')}
-                className='w-20 rounded px-1 text-center text-[11px] font-semibold text-white/65 transition-colors hover:text-white/90 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+                className='w-20 rounded px-1 text-center text-[11px] font-semibold text-white/65 transition-colors hover:text-white/90 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
                 Docs
               </button>
             </div>

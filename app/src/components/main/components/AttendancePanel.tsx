@@ -148,15 +148,15 @@ const AttendanceRecordItem = memo(
               status: minutesLate > severeLateThreshold ? 'severe-late' : 'late',
               minutes: minutesLate,
               label: `${formatDuration(minutesLate)} LATE`,
-              color: minutesLate > severeLateThreshold ? 'text-red-400' : 'text-orange-400',
+              color: minutesLate > severeLateThreshold ? 'text-rose-400' : 'text-orange-400',
               pillColor:
                 minutesLate > severeLateThreshold ?
-                  'bg-red-500/10 text-red-400/90'
+                  'bg-rose-500/10 text-rose-400/90'
                 : 'bg-orange-500/10 text-orange-400/90',
-              borderColor: minutesLate > severeLateThreshold ? 'border-l-red-500' : 'border-l-orange-500',
+              borderColor: minutesLate > severeLateThreshold ? 'border-l-rose-500' : 'border-l-orange-500',
               avatarColor:
                 minutesLate > severeLateThreshold ?
-                  'bg-red-500/10 text-red-500/70'
+                  'bg-rose-500/10 text-rose-500/70'
                 : 'bg-orange-500/10 text-orange-500/70'
             }
           }
@@ -250,7 +250,7 @@ const AttendanceRecordItem = memo(
                         event.stopPropagation()
                         onVoidManual(record)
                       }}
-                      className='flex h-6 w-6 items-center justify-center rounded-full border-none bg-transparent p-0 text-red-500/50 shadow-none transition-all outline-none hover:bg-red-500/15 hover:text-red-400'
+                      className='flex h-6 w-6 items-center justify-center rounded-full border-none bg-transparent p-0 text-rose-500/50 shadow-none transition-all outline-none hover:bg-rose-500/15 hover:text-rose-400'
                       aria-label={`Void manual attendance for ${displayName}`}>
                       <Trash2 className='size-3' />
                     </button>

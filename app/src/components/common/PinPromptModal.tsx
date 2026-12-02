@@ -205,7 +205,7 @@ export function PinPromptModal() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 8 }}
                 transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className='relative z-10 flex w-full max-w-[340px] flex-col rounded-xl border border-white/10 bg-[#0f1011] p-5 shadow-2xl backdrop-blur-2xl'>
+                className='relative z-10 flex w-full max-w-[340px] flex-col rounded-xl border border-white/10 bg-[#101114] p-5 shadow-2xl backdrop-blur-2xl'>
                 <div className='flex items-start justify-between'>
                   <div>
                     <h3 className='text-base font-semibold tracking-tight text-white'>Emergency recovery</h3>
@@ -277,14 +277,14 @@ export function PinPromptModal() {
                   <button
                     type='button'
                     onClick={() => setShowEmergencyReset(false)}
-                    className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
+                    className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
                     Cancel
                   </button>
                   <button
                     type='button'
                     onClick={handleEmergencyResetSubmit}
                     disabled={resetConfirmInput.trim().length < 4}
-                    className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-5 py-2 text-[11px] font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-30'>
+                    className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-5 py-2 text-[11px] font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-30'>
                     Verify & reset
                   </button>
                 </div>
@@ -303,7 +303,7 @@ export function PinPromptModal() {
                   duration: isShaking ? 0.4 : 0.14,
                   ease: [0.16, 1, 0.3, 1]
                 }}
-                className='relative z-10 flex w-full max-w-[340px] flex-col rounded-xl border border-white/10 bg-[#0f1011] p-5 shadow-2xl backdrop-blur-2xl'>
+                className='relative z-10 flex w-full max-w-[340px] flex-col rounded-xl border border-white/10 bg-[#101114] p-5 shadow-2xl backdrop-blur-2xl'>
                 <div className='flex items-start justify-between'>
                   <div>
                     <h3

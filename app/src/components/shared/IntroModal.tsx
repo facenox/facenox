@@ -582,7 +582,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
               href='https://github.com/facenox/facenox'
               target='_blank'
               rel='noopener noreferrer'
-              className='rounded px-0.5 text-cyan-400/80 underline decoration-cyan-400/30 underline-offset-4 transition-colors hover:text-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-500/30 focus-visible:outline-none'>
+              className='rounded px-0.5 text-cyan-400/80 underline decoration-cyan-400/30 underline-offset-4 transition-colors hover:text-cyan-400 focus-visible:ring-1 focus-visible:ring-cyan-500/30 focus-visible:outline-none'>
               source code
             </a>{' '}
             is open and verifiable.
@@ -593,7 +593,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
               href='https://github.com/facenox/facenox/blob/main/docs/PRIVACY.md'
               target='_blank'
               rel='noopener noreferrer'
-              className='rounded px-0.5 text-[11px] text-white/55 underline decoration-white/10 underline-offset-2 transition-colors hover:text-white/65 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+              className='rounded px-0.5 text-[11px] text-white/55 underline decoration-white/10 underline-offset-2 transition-colors hover:text-white/65 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
               View full privacy manual
             </a>
           </div>
@@ -763,7 +763,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.22, ease: 'easeOut' }}
                     className='flex min-h-[180px] flex-col items-center justify-center gap-3 text-center'>
-                    <div className='flex size-9 items-center justify-center rounded-full bg-red-500/10 text-red-400'>
+                    <div className='flex size-9 items-center justify-center rounded-full bg-rose-500/10 text-rose-400'>
                       <AlertCircle className='size-4' />
                     </div>
                     <p className='max-w-xs text-xs text-white/70'>
@@ -827,7 +827,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
                         {renderResetDirectoryPrompt('center')}
                       </>
                     : <>
-                        <div className='flex size-9 items-center justify-center rounded-full bg-red-500/10 text-red-400'>
+                        <div className='flex size-9 items-center justify-center rounded-full bg-rose-500/10 text-rose-400'>
                           <AlertCircle className='size-4' />
                         </div>
                         <div className='max-w-sm text-[11px] break-words text-white/60'>
@@ -917,7 +917,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
             <button
               onClick={handleBack}
               disabled={step === 0}
-              className={`rounded-lg border-none! bg-transparent! px-0 py-1.5 text-xs font-medium shadow-none! transition-all focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none ${
+              className={`rounded-lg border-none! bg-transparent! px-0 py-1.5 text-xs font-medium shadow-none! transition-all focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none ${
                 step === 0 ? 'pointer-events-none opacity-0' : 'text-white/55 hover:text-white'
               }`}>
               Back
@@ -938,7 +938,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
               <button
                 type='button'
                 onClick={handleNext}
-                className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-7 py-2 text-xs font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
+                className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-7 py-2 text-xs font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
                 Next
               </button>
             )}

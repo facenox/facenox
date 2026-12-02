@@ -316,7 +316,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
             aria-expanded={isOpen && !disabled}
             className={`dropdown-trigger group/dropdown flex min-w-0 cursor-pointer items-center ${
               fit ? 'w-fit justify-start gap-2.5' : 'justify-between'
-            } ${fit ? 'w-fit' : 'w-full'} rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left text-sm text-white transition-colors hover:border-white/10 hover:bg-white/[0.08] focus:border-white/20 focus:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50 ${buttonClassName}`}>
+            } ${fit ? 'w-fit' : 'w-full'} rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left text-sm text-white transition-colors hover:border-white/10 hover:bg-white/[0.08] focus:border-white/20 focus:bg-white/[0.08] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50 ${buttonClassName}`}>
             <AnimatePresence initial={false} mode='wait'>
               <motion.span
                 key={String(value ?? 'placeholder')}
@@ -361,7 +361,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                     y: menuPosition?.opensUp ? 4 : -4
                   }}
                   transition={{ duration: 0.15, ease: 'easeOut' }}
-                  className='fixed z-9999 overflow-hidden rounded-lg border border-white/10 bg-[#141518] shadow-2xl backdrop-blur-md'
+                  className='fixed z-9999 overflow-hidden rounded-lg border border-white/10 bg-[#17181c] shadow-2xl backdrop-blur-md'
                   onMouseDown={(e) => e.stopPropagation()}
                   style={{
                     top:

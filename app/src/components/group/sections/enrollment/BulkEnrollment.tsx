@@ -67,7 +67,7 @@ export function BulkEnrollment({ group, members, onRefresh, onClose, className }
           <div className='absolute inset-0 z-40 bg-black/60' />
 
           <div className='absolute top-1/2 left-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 px-4'>
-            <div className='rounded-2xl border border-white/10 bg-[#0f1011] px-6 py-5'>
+            <div className='rounded-2xl border border-white/10 bg-[#101114] px-6 py-5'>
               {/* Header */}
               <div className='mb-1 flex items-center gap-2'>
                 <AlertTriangle className='size-3.5 text-amber-400' />
@@ -93,19 +93,19 @@ export function BulkEnrollment({ group, members, onRefresh, onClose, className }
               <div className='flex items-center justify-end gap-4'>
                 <button
                   onClick={() => void handleDismissDuplicates()}
-                  className='rounded px-1 text-[11px] font-medium text-white/40 transition-colors hover:text-white/70 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+                  className='rounded px-1 text-[11px] font-medium text-white/40 transition-colors hover:text-white/70 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
                   Cancel
                 </button>
                 {pendingDuplicates.newFiles.length > 0 && (
                   <button
                     onClick={() => void handleCancelDuplicates()}
-                    className='rounded px-1 text-[11px] font-medium text-white/55 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+                    className='rounded px-1 text-[11px] font-medium text-white/55 transition-colors hover:text-white focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
                     Skip duplicates
                   </button>
                 )}
                 <button
                   onClick={() => void handleConfirmDuplicates()}
-                  className='rounded px-1 text-[11px] font-semibold text-amber-400 transition-colors hover:text-amber-300 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none'>
+                  className='rounded px-1 text-[11px] font-semibold text-amber-400 transition-colors hover:text-amber-300 focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none'>
                   Add anyway
                 </button>
               </div>
@@ -191,7 +191,7 @@ export function BulkEnrollment({ group, members, onRefresh, onClose, className }
           <button
             onClick={handleBulkEnroll}
             disabled={isEnrolling}
-            className='flex w-full items-center justify-center gap-2.5 rounded-lg bg-cyan-400 py-2.5 text-[13px] font-semibold text-black shadow-sm transition-all hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/30 disabled:shadow-none'>
+            className='flex w-full items-center justify-center gap-2.5 rounded-lg bg-cyan-400 py-2.5 text-[13px] font-semibold text-black shadow-sm transition-all hover:bg-cyan-300 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/30 disabled:shadow-none'>
             {isEnrolling ?
               <>
                 <div className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-black/30 border-t-black' />

@@ -599,8 +599,8 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 10, scale: 0.95 }}
                           transition={{ duration: 0.22, ease: 'easeOut' }}
-                          className='pointer-events-auto absolute bottom-4 left-1/2 z-20 flex max-w-[85%] -translate-x-1/2 items-center gap-2 rounded-lg border border-red-500/30 bg-red-950/85 px-4 py-2.5 text-center text-[11px] font-medium text-red-200'>
-                          <AlertCircle className='size-4 shrink-0 text-red-400' />
+                          className='pointer-events-auto absolute bottom-4 left-1/2 z-20 flex max-w-[85%] -translate-x-1/2 items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-950/85 px-4 py-2.5 text-center text-[11px] font-medium text-rose-200'>
+                          <AlertCircle className='size-4 shrink-0 text-rose-400' />
                           <span>{error}</span>
                         </motion.div>
                       )}

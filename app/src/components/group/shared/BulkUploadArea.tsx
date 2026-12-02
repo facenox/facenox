@@ -33,7 +33,7 @@ export function BulkUploadArea({ uploadedCount, isDetecting, onFilesSelected, on
             <button
               onClick={onClear}
               disabled={isDetecting}
-              className='text-[11px] font-medium text-white/35 transition-colors hover:text-red-400 disabled:pointer-events-none disabled:opacity-40'>
+              className='text-[11px] font-medium text-white/35 transition-colors hover:text-rose-400 disabled:pointer-events-none disabled:opacity-40'>
               Clear
             </button>
           </Tooltip>

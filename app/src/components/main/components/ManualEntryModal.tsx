@@ -200,14 +200,14 @@ export const ManualEntryModal = ({
             <div className='flex justify-end gap-3 pt-2'>
               <button
                 type='button'
-                className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none active:scale-[0.97]'
+                className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none active:scale-[0.97]'
                 onClick={() => setConfirmingMember(null)}>
                 Cancel
               </button>
               <button
                 type='button'
                 disabled={isSubmitting}
-                className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-6 py-2 text-[11px] font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40'
+                className='rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-6 py-2 text-[11px] font-bold tracking-wider text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40'
                 onClick={submitManualEntry}>
                 {isSubmitting ? 'Marking present…' : 'Mark present'}
               </button>
@@ -235,7 +235,7 @@ export const ManualEntryModal = ({
                       handleClose()
                       onAddMember()
                     }}
-                    className='group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-l-none rounded-r-lg border border-l-0 border-white/5 bg-white/5 text-white/65 transition-all group-focus-within/bar:border-white/20 hover:border-white/10 hover:bg-white/[0.08] hover:text-white focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none'>
+                    className='group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-l-none rounded-r-lg border border-l-0 border-white/5 bg-white/5 text-white/65 transition-all group-focus-within/bar:border-white/20 hover:border-white/10 hover:bg-white/[0.08] hover:text-white focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none'>
                     <Plus className='size-3.5 transition-transform group-hover/add:scale-110' />
                   </button>
                 </Tooltip>
@@ -299,7 +299,7 @@ export const ManualEntryModal = ({
                                 handleManualEntry(member)
                               }
                             }}
-                            className={`group/item flex items-center justify-between rounded-lg px-3.5 py-2.5 transition-colors focus-visible:bg-white/5 focus-visible:ring-2 focus-visible:ring-cyan-500/30 focus-visible:outline-none ${
+                            className={`group/item flex items-center justify-between rounded-lg px-3.5 py-2.5 transition-colors focus-visible:bg-white/5 focus-visible:ring-1 focus-visible:ring-cyan-500/30 focus-visible:outline-none ${
                               isPresent ?
                                 'cursor-default bg-transparent'
                               : 'cursor-pointer hover:bg-white/5 active:scale-[0.995]'

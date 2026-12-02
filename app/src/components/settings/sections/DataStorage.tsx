@@ -673,11 +673,11 @@ export function DataStorage({
         layout='position'
         className='relative flex w-full flex-col items-center overflow-hidden pt-8 pb-2'>
         {/* Sleek fading gradient divider to match the centered design */}
-        <div className='absolute top-0 right-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-red-500/20 to-transparent' />
+        <div className='absolute top-0 right-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-rose-500/20 to-transparent' />
         {/* Sleek centered trigger */}
         <button
           onClick={() => setIsDangerZoneOpen(!isDangerZoneOpen)}
-          className='group flex items-center gap-2.5 rounded-md border-0 bg-transparent px-5 py-2 text-[11px] font-extrabold tracking-[0.2em] text-red-500/40 uppercase shadow-none transition-all duration-300 outline-none hover:bg-red-500/[0.04] hover:text-red-400 focus:outline-none active:scale-95'>
+          className='group flex items-center gap-2.5 rounded-md border-0 bg-transparent px-5 py-2 text-[11px] font-extrabold tracking-[0.2em] text-rose-500/40 uppercase shadow-none transition-all duration-300 outline-none hover:bg-rose-500/[0.04] hover:text-rose-400 focus:outline-none active:scale-95'>
           <AlertTriangle className='size-2.5 opacity-60 transition-transform group-hover:scale-110' />
           <span>Danger zone</span>
           <motion.span animate={{ rotate: isDangerZoneOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
@@ -693,11 +693,11 @@ export function DataStorage({
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
               className='w-full overflow-hidden'>
-              <div className='w-full divide-y divide-red-500/5 pt-4 pb-8'>
+              <div className='w-full divide-y divide-rose-500/5 pt-4 pb-8'>
                 {/* Action 1: Delete Group Directory */}
                 <div className='flex flex-col gap-6 py-6 md:flex-row md:items-center md:justify-between'>
                   <div className='min-w-0 flex-1 text-left'>
-                    <h4 className='text-[15px] font-semibold text-red-400/80'>Delete group directory</h4>
+                    <h4 className='text-[15px] font-semibold text-rose-400/80'>Delete group directory</h4>
                     <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
                       Delete all groups, member profiles, and enrolled face templates from this directory. Existing
                       attendance history is retained. Members must be added and enrolled again to use face recognition.
@@ -732,7 +732,7 @@ export function DataStorage({
                 {/* Action 2: Clear Face Data */}
                 <div className='flex flex-col gap-6 py-6 md:flex-row md:items-center md:justify-between'>
                   <div className='min-w-0 flex-1 text-left'>
-                    <h4 className='text-[15px] font-semibold text-red-400/80'>Clear face data</h4>
+                    <h4 className='text-[15px] font-semibold text-rose-400/80'>Clear face data</h4>
                     <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
                       Clear all enrolled face templates. Members will need to enroll again to use face recognition.
                       {isPaired &&
@@ -759,7 +759,7 @@ export function DataStorage({
                 {/* Action 3: Purge Attendance History */}
                 <div className='flex flex-col gap-6 py-6 md:flex-row md:items-center md:justify-between'>
                   <div className='min-w-0 flex-1 text-left'>
-                    <h4 className='text-[15px] font-semibold text-red-400/80'>Delete local attendance history</h4>
+                    <h4 className='text-[15px] font-semibold text-rose-400/80'>Delete local attendance history</h4>
                     <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
                       Delete records and sessions from this computer. Groups, member profiles, and face templates are
                       unchanged. This cannot be undone.

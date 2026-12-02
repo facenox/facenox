@@ -102,7 +102,7 @@ export const MemberRow = React.memo(
                         onDelete(member)
                       }}
                       aria-label='Remove member'
-                      className='flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-white/45 transition-all duration-150 hover:bg-red-500/10 hover:!text-red-400 focus:outline-none active:scale-95'>
+                      className='flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-white/45 transition-all duration-150 hover:bg-rose-500/10 hover:!text-rose-400 focus:outline-none active:scale-95'>
                       <Trash2 className='size-3.5' />
                     </button>
                   </Tooltip>

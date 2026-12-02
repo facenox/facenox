@@ -21,7 +21,7 @@ export function EnrollmentResults({ results, successCount, failedCount, onClose 
           <>
             <div className='h-10 w-px bg-white/8' />
             <div>
-              <div className='text-4xl font-light text-red-400 tabular-nums'>{failedCount}</div>
+              <div className='text-4xl font-light text-rose-400 tabular-nums'>{failedCount}</div>
               <div className='mt-0.5 text-[11px] font-medium text-white/35'>failed</div>
             </div>
           </>
@@ -35,14 +35,14 @@ export function EnrollmentResults({ results, successCount, failedCount, onClose 
             <div key={idx} className='flex items-start gap-3'>
               {/* Status dot */}
               <div
-                className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${result.success ? 'bg-cyan-400' : 'bg-red-400'}`}
+                className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${result.success ? 'bg-cyan-400' : 'bg-rose-400'}`}
               />
               <div className='min-w-0 flex-1'>
-                <div className={`text-[12px] font-semibold ${result.success ? 'text-white' : 'text-red-300'}`}>
+                <div className={`text-[12px] font-semibold ${result.success ? 'text-white' : 'text-rose-300'}`}>
                   {result.memberName || result.personId}
                 </div>
                 {result.error && (
-                  <div className='mt-0.5 text-[11px] leading-relaxed text-red-400/60'>{result.error}</div>
+                  <div className='mt-0.5 text-[11px] leading-relaxed text-rose-400/60'>{result.error}</div>
                 )}
                 {result.qualityWarning && (
                   <div className='mt-0.5 flex items-center gap-1.5 text-[11px] leading-relaxed text-amber-400/60'>

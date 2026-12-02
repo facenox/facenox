@@ -476,7 +476,7 @@ export function Members({
                               setSelectedIds(new Set())
                             }
                           }}
-                          className='flex items-center gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-red-400 transition-all hover:bg-red-500/20'>
+                          className='flex items-center gap-2 rounded-md border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-rose-400 transition-all hover:bg-rose-500/20'>
                           Remove
                         </motion.button>
                       )}

@@ -656,7 +656,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                 setIsBulkMode(false)
                 setConfirmDuplicate(false)
               }}
-              className={`relative rounded border-none bg-transparent pb-3 text-[12px] font-medium transition-colors outline-none focus-visible:text-white focus-visible:ring-2 focus-visible:ring-cyan-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
+              className={`relative rounded border-none bg-transparent pb-3 text-[12px] font-medium transition-colors outline-none focus-visible:text-white focus-visible:ring-1 focus-visible:ring-cyan-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
                 !isBulkMode ? 'text-cyan-400' : 'text-white/55 hover:text-white/80'
               }`}>
               Single
@@ -677,7 +677,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                 setNewMemberRole('')
                 setConfirmDuplicate(false)
               }}
-              className={`relative rounded border-none bg-transparent pb-3 text-[12px] font-medium transition-colors outline-none focus-visible:text-white focus-visible:ring-2 focus-visible:ring-cyan-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
+              className={`relative rounded border-none bg-transparent pb-3 text-[12px] font-medium transition-colors outline-none focus-visible:text-white focus-visible:ring-1 focus-visible:ring-cyan-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
                 isBulkMode ? 'text-cyan-400' : 'text-white/55 hover:text-white/80'
               }`}>
               Multiple
@@ -817,7 +817,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                             type='button'
                             disabled={loading}
                             onClick={skipFaceEnrollment}
-                            className='rounded px-2.5 py-1 text-[11px] font-medium text-red-400/80 transition-colors hover:bg-red-500/10 hover:text-red-300'>
+                            className='rounded px-2.5 py-1 text-[11px] font-medium text-rose-400/80 transition-colors hover:bg-rose-500/10 hover:text-rose-300'>
                             Remove
                           </button>
                         </div>
@@ -960,8 +960,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                                       className='z-10 flex flex-col items-center justify-center gap-2 p-4 text-center'>
                                       {cameraError ?
                                         <div role='alert' className='flex flex-col items-center gap-2'>
-                                          <AlertCircle className='size-5 text-red-400' />
-                                          <span className='max-w-[240px] text-[11px] font-medium text-red-200/80'>
+                                          <AlertCircle className='size-5 text-rose-400' />
+                                          <span className='max-w-[240px] text-[11px] font-medium text-rose-200/80'>
                                             {cameraError}
                                           </span>
                                           <button
@@ -1091,8 +1091,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -4 }}
                                 transition={{ duration: 0.15 }}
-                                className='flex items-center gap-2 rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-[11px] font-medium text-red-300'>
-                                <AlertCircle className='size-3.5 shrink-0 text-red-400' />
+                                className='flex items-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-[11px] font-medium text-rose-300'>
+                                <AlertCircle className='size-3.5 shrink-0 text-rose-400' />
                                 <span className='flex-1'>{faceError}</span>
                               </motion.div>
                             )}
@@ -1161,8 +1161,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                             <span className='text-[13px] font-semibold text-cyan-400'>Import complete</span>
                           </>
                         : <>
-                            <AlertTriangle className='size-3.5 text-red-400' />
-                            <span className='text-[13px] font-semibold text-red-300'>Import finished with errors</span>
+                            <AlertTriangle className='size-3.5 text-rose-400' />
+                            <span className='text-[13px] font-semibold text-rose-300'>Import finished with errors</span>
                           </>
                         }
                       </div>
@@ -1179,8 +1179,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                           {bulkResults.errors.map((err: string, idx: number) => (
                             <div
                               key={idx}
-                              className='flex items-start gap-1.5 text-[11px] leading-relaxed text-red-400/90'>
-                              <span className='mt-1 h-1 w-1 shrink-0 rounded-full bg-red-400/60' />
+                              className='flex items-start gap-1.5 text-[11px] leading-relaxed text-rose-400/90'>
+                              <span className='mt-1 h-1 w-1 shrink-0 rounded-full bg-rose-400/60' />
                               <span>{err}</span>
                             </div>
                           ))}
@@ -1204,7 +1204,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                 onClose()
               }}
               disabled={Boolean(savedMember) && loading}
-              className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:opacity-40'>
+              className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:opacity-40'>
               {savedMember ? 'Finish without face' : 'Cancel'}
             </button>
             <button
@@ -1219,10 +1219,10 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                 (isBulkMode && !bulkMembersText.trim()) ||
                 isProcessingFace
               }
-              className={`min-w-[120px] rounded-lg px-6 py-2 text-[11px] font-bold tracking-wider transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:opacity-30 ${
+              className={`min-w-[120px] rounded-lg px-6 py-2 text-[11px] font-bold tracking-wider transition-all duration-200 focus-visible:ring-1 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:opacity-30 ${
                 confirmDuplicate && !isBulkMode ?
                   'bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] hover:from-amber-300 hover:to-amber-400 focus-visible:ring-amber-400'
-                : 'bg-gradient-to-b from-cyan-400 to-cyan-500 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-cyan-400'
+                : 'bg-gradient-to-b from-cyan-400 to-cyan-500 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] hover:from-cyan-300 hover:to-cyan-400 focus-visible:ring-cyan-400/60'
               }`}>
               {loading || isProcessingBulk ?
                 bulkProgress ?

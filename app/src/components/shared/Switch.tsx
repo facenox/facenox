@@ -57,7 +57,7 @@ export function Switch({
       tabIndex={disabled ? -1 : 0}
       onClick={() => !disabled && onChange(!checked)}
       onKeyDown={handleKeyDown}
-      className={`premium-switch focus-visible:ring-offset-background group/toggle focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 focus-visible:outline-none ${
+      className={`premium-switch focus-visible:ring-offset-background group/toggle focus-visible:ring-1 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 focus-visible:outline-none ${
         checked ? 'premium-switch-on' : 'premium-switch-off'
       } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
       <div

@@ -254,7 +254,7 @@ export default function WindowBar() {
                     exit={{ opacity: 0, scale: 0.95, y: -4 }}
                     transition={{ duration: 0.12, ease: 'easeOut' }}
                     style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                    className='absolute top-[22px] left-0 z-90 w-48 rounded-lg border border-white/10 bg-[#141518]/95 p-1 shadow-xl backdrop-blur-md'>
+                    className='absolute top-[22px] left-0 z-90 w-48 rounded-lg border border-white/10 bg-[#17181c]/95 p-1 shadow-xl backdrop-blur-md'>
                     {syncConfig?.connected && (
                       <a
                         href={cloudDashboardUrl}
@@ -542,7 +542,7 @@ export default function WindowBar() {
 
         {(updateCheckState === 'error' || updateCheckState === 'offline') && (
           <div className='flex flex-col items-center justify-center gap-4 py-6 text-center'>
-            <AlertCircle className='size-10 text-red-400' />
+            <AlertCircle className='size-10 text-rose-400' />
             <div className='space-y-1'>
               <p className='text-sm font-semibold text-white'>Update check failed</p>
               <p className='text-xs text-white/50'>

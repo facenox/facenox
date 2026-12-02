@@ -13,15 +13,15 @@
   line-height: 1.5;
   font-weight: 400;
 
-  --gradient-primary: linear-gradient(135deg, #08090a 0%, #0f1011 100%);
-  --gradient-secondary: linear-gradient(45deg, #0f1011 0%, #141518 50%, #08090a 100%);
-  --gradient-accent: linear-gradient(90deg, #141518 0%, #1a1c20 50%, #141518 100%);
+  --gradient-primary: linear-gradient(135deg, #08090a 0%, #101114 100%);
+  --gradient-secondary: linear-gradient(45deg, #101114 0%, #17181c 50%, #08090a 100%);
+  --gradient-accent: linear-gradient(90deg, #17181c 0%, #1f2026 50%, #17181c 100%);
   --gradient-surface: linear-gradient(180deg, rgba(15, 16, 17, 0.96) 0%, rgba(8, 9, 10, 0.86) 100%);
 
   --bg-primary: #08090a;
-  --bg-secondary: #0f1011;
-  --bg-tertiary: #141518;
-  --bg-hover: #1a1c20;
+  --bg-secondary: #101114;
+  --bg-tertiary: #17181c;
+  --bg-hover: #1f2026;
   --bg-canvas: #08090a;
   --surface-primary: rgba(8, 9, 10, 0.96);
   --surface-secondary: rgba(15, 16, 17, 0.88);
@@ -32,7 +32,7 @@
   --card-border-width: 1px;
   --card-bg: var(--bg-secondary);
   --card-border: rgba(255, 255, 255, 0.08);
-  --card-hover-bg: #141518;
+  --card-hover-bg: #17181c;
   --card-hover-border: rgba(255, 255, 255, 0.16);
 
   --border-primary: rgba(255, 255, 255, 0.08);

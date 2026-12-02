@@ -34,7 +34,7 @@ export function DeleteConfirmationModal({
         cancelDeleteGroup()
       }}
       title={groupSnapshot ? `Delete ${groupSnapshot.name}` : 'Delete group'}
-      icon={<AlertTriangle className='size-4 text-red-400' />}
+      icon={<AlertTriangle className='size-4 text-rose-400' />}
       maxWidth='sm'>
       {!groupSnapshot ? null : (
         <>
@@ -67,7 +67,7 @@ export function DeleteConfirmationModal({
                 setConfirmationInput('')
                 cancelDeleteGroup()
               }}
-              className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
+              className='rounded-lg px-4 py-2 text-[11px] font-medium text-white/55 transition-all duration-200 hover:bg-white/5 hover:text-white/80 focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97]'>
               Cancel
             </button>
             <button
@@ -77,7 +77,7 @@ export function DeleteConfirmationModal({
                 confirmDeleteGroup()
               }}
               disabled={!isConfirmationMatch}
-              className='rounded-lg bg-rose-600 px-6 py-2 text-[11px] font-bold tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-30'>
+              className='rounded-lg bg-rose-600 px-6 py-2 text-[11px] font-bold tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-rose-500 focus-visible:ring-1 focus-visible:ring-rose-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-30'>
               Delete group
             </button>
           </div>

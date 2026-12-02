@@ -38,7 +38,7 @@ export function Groups({
       group.id.toLowerCase().includes(query.trim().toLowerCase())
   )
   const actionClass =
-    'flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-white/45 shadow-none transition-all duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400 active:scale-95 disabled:opacity-40'
+    'flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-white/45 shadow-none transition-all duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60 active:scale-95 disabled:opacity-40'
   return (
     <div className='flex min-h-0 w-full flex-1 flex-col overflow-hidden px-10 pt-8 pb-10'>
       {groups.length > 0 && (
@@ -128,7 +128,7 @@ export function Groups({
                       <Tooltip content='Delete group'>
                         <button
                           aria-label={`Delete ${group.name}`}
-                          className={`${actionClass} hover:bg-red-500/10 hover:!text-red-400`}
+                          className={`${actionClass} hover:bg-rose-500/10 hover:!text-rose-400`}
                           disabled={!canManage || deletingGroup === group.id}
                           onClick={() => handleDeleteGroup(group.id)}>
                           <Trash2 aria-hidden='true' className='size-3.5' />

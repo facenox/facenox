@@ -228,9 +228,9 @@ it('pins Name and the correction column above scrolling data, with headers above
   expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('left-0', 'z-30')
   expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass('right-0', 'z-30')
   expect(screen.getByRole('columnheader', { name: 'Date' })).toHaveClass('z-20')
-  expect(button).toHaveClass('size-8', 'text-white/55', 'focus-visible:outline-2')
+  expect(button).toHaveClass('size-8', 'text-white/55', 'focus-visible:ring-1')
   expect(button).not.toHaveClass('opacity-0')
-  expect(button.closest('tr')).toHaveClass('bg-[#0f1011]', 'focus-within:bg-[#101719]')
+  expect(button.closest('tr')).toHaveClass('bg-[#101114]', 'focus-within:bg-[#101719]')
 })
 
 it('opens correction for the intended row using the keyboard and identifies its visit', async () => {
@@ -331,7 +331,7 @@ it('uses a shared 13px neutral body style and 12px headers across all columns', 
 it.each([
   ['present', 'Present', 'text-cyan-400'],
   ['late', 'Late', 'text-orange-400'],
-  ['absent', 'Absent', 'text-red-400'],
+  ['absent', 'Absent', 'text-rose-400'],
   ['no_records', 'N/A', 'text-white/55']
 ] as const)('preserves semantic coloring for %s status without shrinking its text', (status, label, color) => {
   const cell = renderRow({ status })

@@ -30,7 +30,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
   ) => {
     let focusStyles: string
     if (focusColor.includes('red')) {
-      focusStyles = 'focus:border-red-500/50'
+      focusStyles = 'focus:border-rose-500/50'
     } else if (focusColor.includes('amber')) {
       focusStyles = 'focus:border-amber-400/80'
     } else if (focusColor.includes('cyan')) {
