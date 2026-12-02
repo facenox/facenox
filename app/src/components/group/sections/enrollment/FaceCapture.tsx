@@ -372,14 +372,14 @@ export function FaceCapture({
                         <button
                           type='button'
                           onClick={() => void startCamera()}
-                          className='shrink-0 rounded px-2 py-1 text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2'>
+                          className='focus-ring shrink-0 rounded px-2 py-1 text-white hover:bg-white/10 focus-visible:outline'>
                           Retry camera
                         </button>
                       : <button
                           type='button'
                           aria-label='Dismiss error'
                           onClick={() => setGlobalError(null)}
-                          className='shrink-0 rounded p-1 hover:bg-white/10 focus-visible:outline focus-visible:outline-2'>
+                          className='focus-ring shrink-0 rounded p-1 hover:bg-white/10 focus-visible:outline'>
                           <X className='size-4' aria-hidden='true' />
                         </button>
                       }

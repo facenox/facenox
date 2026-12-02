@@ -57,7 +57,7 @@ export function CameraFeed({
             emptyMessage='No cameras available'
             disabled={false}
             maxHeight={256}
-            buttonClassName='text-[11px] px-3 py-1.5 bg-[#17181c] border border-white/10 hover:bg-[#1f2026] transition-all font-medium'
+            buttonClassName='text-[11px] px-3 py-1.5 bg-surface-popover border border-white/10 hover:bg-surface-hover transition-all font-medium'
             showPlaceholderOption={false}
             allowClear={false}
           />

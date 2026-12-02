@@ -15,7 +15,7 @@ export function ErrorText({ message, summary }: ErrorTextProps) {
     <div className='min-w-0'>
       <p>{summary || 'Facenox could not complete the request.'}</p>
       <details className='mt-1 text-left text-xs'>
-        <summary className='cursor-pointer rounded underline underline-offset-2 focus-visible:outline focus-visible:outline-2'>
+        <summary className='focus-ring cursor-pointer rounded underline underline-offset-2 focus-visible:outline'>
           Technical details
         </summary>
         <pre className='mt-2 max-h-40 overflow-auto font-mono text-[11px] break-words whitespace-pre-wrap'>

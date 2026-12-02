@@ -43,7 +43,8 @@ export function ControlBar({
     if (!readiness.canStart) {
       return {
         label: readiness.reason === 'loading' ? 'Preparing…' : 'Start scan',
-        className: 'bg-[#17181c] border border-white/10 text-white/50 hover:bg-[#17181c] hover:text-white/50',
+        className:
+          'bg-surface-popover border border-white/10 text-white/50 hover:bg-surface-popover hover:text-white/50',
         tooltip: readiness.tooltip,
         enabled: false
       }

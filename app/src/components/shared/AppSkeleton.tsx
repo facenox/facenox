@@ -22,13 +22,13 @@ export const AppSkeleton = memo(function AppSkeleton() {
           <div>
             <div className='flex min-h-16 items-center justify-between gap-4 rounded-lg p-3 pt-0'>
               <div className='h-9 w-48 rounded-lg border border-white/5 bg-white/5' />
-              <div className='h-10 min-w-28 rounded-lg border border-white/10 bg-[#17181c]' />
+              <div className='bg-surface-popover h-10 min-w-28 rounded-lg border border-white/10' />
             </div>
           </div>
         </div>
 
         <div
-          className='relative z-50 flex h-full flex-col overflow-hidden border-l border-white/10 bg-[#101114]'
+          className='bg-surface-elevated relative z-50 flex h-full flex-col overflow-hidden border-l border-white/10'
           style={{
             width: `${currentWidth}px`,
             minWidth: `${currentWidth}px`,

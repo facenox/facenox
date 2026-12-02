@@ -30,7 +30,7 @@ export function ResultView({ frames, onRetake, onEnroll, isEnrolling, framesRead
               className={`min-w-[100px] rounded-lg px-2 py-2 text-xs transition-all active:scale-95 ${
                 hasError ?
                   'bg-rose-600 font-semibold text-white shadow-sm hover:bg-rose-500'
-                : 'border border-white/10 bg-[#17181c] font-medium text-white/70 hover:bg-[#1f2026] hover:text-white'
+                : 'bg-surface-popover hover:bg-surface-hover border border-white/10 font-medium text-white/70 hover:text-white'
               }`}>
               Retake
             </button>
@@ -39,7 +39,7 @@ export function ResultView({ frames, onRetake, onEnroll, isEnrolling, framesRead
               <button
                 onClick={onEnroll}
                 disabled={!framesReady || isEnrolling}
-                className='flex min-w-[100px] items-center justify-center gap-2 rounded-lg bg-cyan-400 px-3 py-2 text-xs font-semibold text-black shadow-sm transition-all hover:bg-cyan-300 active:scale-95 disabled:cursor-not-allowed disabled:border disabled:border-white/10 disabled:bg-[#17181c] disabled:text-white/40 disabled:shadow-none'>
+                className='disabled:bg-surface-popover flex min-w-[100px] items-center justify-center gap-2 rounded-lg bg-cyan-400 px-3 py-2 text-xs font-semibold text-black shadow-sm transition-all hover:bg-cyan-300 active:scale-95 disabled:cursor-not-allowed disabled:border disabled:border-white/10 disabled:text-white/40 disabled:shadow-none'>
                 {isEnrolling ?
                   <>
                     <div className='h-3 w-3 animate-spin rounded-full border-2 border-black/30 border-t-black' />

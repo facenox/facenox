@@ -18,11 +18,16 @@
   --gradient-accent: linear-gradient(90deg, #17181c 0%, #1f2026 50%, #17181c 100%);
   --gradient-surface: linear-gradient(180deg, rgba(15, 16, 17, 0.96) 0%, rgba(8, 9, 10, 0.86) 100%);
 
-  --bg-primary: #08090a;
-  --bg-secondary: #101114;
-  --bg-tertiary: #17181c;
-  --bg-hover: #1f2026;
-  --bg-canvas: #08090a;
+  --surface-base: #08090a;
+  --surface-elevated: #101114;
+  --surface-popover: #17181c;
+  --surface-hover: #1f2026;
+
+  --bg-primary: var(--surface-base);
+  --bg-secondary: var(--surface-elevated);
+  --bg-tertiary: var(--surface-popover);
+  --bg-hover: var(--surface-hover);
+  --bg-canvas: var(--surface-base);
   --surface-primary: rgba(8, 9, 10, 0.96);
   --surface-secondary: rgba(15, 16, 17, 0.88);
   --surface-tertiary: rgba(20, 21, 24, 0.72);

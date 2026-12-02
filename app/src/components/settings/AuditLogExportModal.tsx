@@ -302,7 +302,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
         </AnimatePresence>
 
         {/* Action Buttons */}
-        <div className='sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-white/5 bg-[#101114]/95 pt-4 pb-1 backdrop-blur-md'>
+        <div className='bg-surface-elevated/95 sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-white/5 pt-4 pb-1 backdrop-blur-md'>
           <button
             type='button'
             onClick={handleClose}

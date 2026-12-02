@@ -254,7 +254,7 @@ export default function WindowBar() {
                     exit={{ opacity: 0, scale: 0.95, y: -4 }}
                     transition={{ duration: 0.12, ease: 'easeOut' }}
                     style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                    className='absolute top-[22px] left-0 z-90 w-48 rounded-lg border border-white/10 bg-[#17181c]/95 p-1 shadow-xl backdrop-blur-md'>
+                    className='bg-surface-popover/95 absolute top-[22px] left-0 z-90 w-48 rounded-lg border border-white/10 p-1 shadow-xl backdrop-blur-md'>
                     {syncConfig?.connected && (
                       <a
                         href={cloudDashboardUrl}
@@ -575,7 +575,7 @@ export default function WindowBar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-            className='fixed inset-0 z-[9999] flex items-center justify-center bg-[#08090a]/85 backdrop-blur-md'>
+            className='bg-surface-base/85 fixed inset-0 z-[9999] flex items-center justify-center backdrop-blur-md'>
             <Spinner size='lg' color='cyan' />
           </motion.div>
         )}

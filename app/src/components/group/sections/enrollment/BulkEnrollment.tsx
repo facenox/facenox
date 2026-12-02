@@ -67,7 +67,7 @@ export function BulkEnrollment({ group, members, onRefresh, onClose, className }
           <div className='absolute inset-0 z-40 bg-black/60' />
 
           <div className='absolute top-1/2 left-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 px-4'>
-            <div className='rounded-2xl border border-white/10 bg-[#101114] px-6 py-5'>
+            <div className='bg-surface-elevated rounded-2xl border border-white/10 px-6 py-5'>
               {/* Header */}
               <div className='mb-1 flex items-center gap-2'>
                 <AlertTriangle className='size-3.5 text-amber-400' />

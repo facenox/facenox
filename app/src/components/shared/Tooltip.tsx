@@ -368,7 +368,7 @@ export function Tooltip({
                 visibility: coords ? 'visible' : 'hidden'
               }}>
               <div
-                className={`relative max-w-[260px] rounded-md border border-white/10 bg-[#17181c] px-2.5 py-1 text-[10px] leading-snug font-medium [overflow-wrap:anywhere] break-words whitespace-normal text-white/90 ${className}`}>
+                className={`bg-surface-popover relative max-w-[260px] rounded-md border border-white/10 px-2.5 py-1 text-[10px] leading-snug font-medium [overflow-wrap:anywhere] break-words whitespace-normal text-white/90 ${className}`}>
                 {content}
                 {coords && <div style={coords.arrowStyle} />}
               </div>

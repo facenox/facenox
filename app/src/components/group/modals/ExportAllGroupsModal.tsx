@@ -88,7 +88,7 @@ export function ExportAllGroupsModal({
                 aria-pressed={isSelected}
                 onClick={() => setSelectedFormat(opt.id)}
                 disabled={isExporting}
-                className={`flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`focus-ring flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   isSelected ?
                     'border-white/20 bg-white/[0.06]'
                   : 'border-white/8 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]'

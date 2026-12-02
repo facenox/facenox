@@ -105,7 +105,7 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={snappyTransition}
             style={{ willChange: 'transform, opacity' }}
-            className={`relative z-10 w-full overflow-hidden rounded-xl border border-white/10 bg-[#101114] shadow-2xl backdrop-blur-xl ${maxWidthClass}`}
+            className={`bg-surface-elevated relative z-10 w-full overflow-hidden rounded-xl border border-white/10 shadow-2xl backdrop-blur-xl ${maxWidthClass}`}
             onClick={(e) => e.stopPropagation()}>
             <div className='p-5'>
               {(title || !hideCloseButton || headerActions) && (

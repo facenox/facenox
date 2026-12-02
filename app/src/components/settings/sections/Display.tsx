@@ -202,7 +202,7 @@ export function Display({
               />
             : <div className='relative flex h-full w-full items-center justify-center overflow-hidden bg-black'>
                 <div
-                  className={`relative flex items-center justify-center bg-[#101114] transition-all duration-300 ${
+                  className={`bg-surface-elevated relative flex items-center justify-center transition-all duration-300 ${
                     quickSettings.cameraFitCover ? 'h-full w-full scale-105' : 'h-full w-[78%] scale-100'
                   }`}>
                   <div
@@ -266,7 +266,7 @@ export function Display({
           </div>
 
           {/* Sidebar preview */}
-          <div className='flex h-full w-[100px] shrink-0 flex-col border-l border-white/10 bg-[#101114] select-none'>
+          <div className='bg-surface-elevated flex h-full w-[100px] shrink-0 flex-col border-l border-white/10 select-none'>
             {/* Attendance list */}
             <div className='flex min-h-0 flex-1 flex-col overflow-hidden p-2 transition-all duration-200'>
               <div className='mb-2.5 flex h-4.5 items-center justify-between rounded border border-white/[0.08] bg-white/[0.02] px-1.5'>
@@ -294,7 +294,7 @@ export function Display({
                   animate={{ opacity: 1, flex: '1 1 0%' }}
                   exit={{ opacity: 0, flex: '0 0 0px' }}
                   transition={{ duration: 0.22, ease: 'easeInOut' }}
-                  className='flex min-h-0 flex-col overflow-hidden border-t border-white/10 bg-[#08090a] p-2'>
+                  className='bg-surface-base flex min-h-0 flex-col overflow-hidden border-t border-white/10 p-2'>
                   <div className='flex items-center justify-between rounded-md bg-gradient-to-r from-cyan-500/20 to-transparent px-2.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.15)]'>
                     <div className='h-1.5 w-11 rounded-full bg-cyan-100/80' />
                     <Check className='size-2.5 stroke-[2.5] text-cyan-400' />

@@ -204,7 +204,7 @@ export const Sidebar = memo(function Sidebar({
     <>
       <div
         ref={sidebarRef}
-        className={`relative z-50 flex h-full flex-col overflow-hidden border-l border-white/10 bg-[#101114] ${isInitialized ? 'transition-all duration-300 ease-in-out' : ''}`}
+        className={`bg-surface-elevated relative z-50 flex h-full flex-col overflow-hidden border-l border-white/10 ${isInitialized ? 'transition-all duration-300 ease-in-out' : ''}`}
         style={{
           width: `${currentWidth}px`,
           minWidth: `${currentWidth}px`,
@@ -299,7 +299,7 @@ export const Sidebar = memo(function Sidebar({
           </div>
 
           {quickSettings?.showDetectionPanel !== false && (
-            <div className='hover-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/10 bg-[#08090a]'>
+            <div className='hover-scrollbar bg-surface-base flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/10'>
               <DetectionPanel
                 currentDetections={currentDetections}
                 currentRecognitionResults={currentRecognitionResults}

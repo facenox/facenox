@@ -258,7 +258,7 @@ export const VideoCanvas = memo(function VideoCanvas({
           <button
             type='button'
             onClick={() => requestOpenSettings('group', 'settings')}
-            className='animate-in fade-in zoom-in-95 group absolute right-4 bottom-4 z-50 flex cursor-pointer items-center gap-3.5 rounded-lg border border-white/10 bg-[#101114]/85 px-3.5 py-1.5 shadow-2xl shadow-black/40 backdrop-blur-md transition-all hover:border-white/20 hover:bg-[#17181c]/95 active:scale-95'>
+            className='animate-in fade-in zoom-in-95 group bg-surface-elevated/85 hover:bg-surface-popover/95 absolute right-4 bottom-4 z-50 flex cursor-pointer items-center gap-3.5 rounded-lg border border-white/10 px-3.5 py-1.5 shadow-2xl shadow-black/40 backdrop-blur-md transition-all hover:border-white/20 active:scale-95'>
             <div className='flex flex-col items-start text-left'>
               <span className='text-[9px] font-bold tracking-wider text-white/45 uppercase transition-colors group-hover:text-white/65'>
                 Start time
@@ -355,7 +355,7 @@ export const VideoCanvas = memo(function VideoCanvas({
                   exit={{ opacity: 0, y: 4, scale: 0.96 }}
                   transition={{ duration: 0.12, ease: 'easeOut' }}
                   className='absolute top-full right-0 z-50 pt-2'>
-                  <div className='rounded-xl border border-white/10 bg-[#121316]/95 p-3 shadow-2xl ring-1 ring-white/5 backdrop-blur-xl'>
+                  <div className='bg-surface-popover/95 rounded-xl border border-white/10 p-3 shadow-2xl ring-1 ring-white/5 backdrop-blur-xl'>
                     {tooltipContent}
                   </div>
                 </motion.div>

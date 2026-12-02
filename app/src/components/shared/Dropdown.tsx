@@ -361,7 +361,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                     y: menuPosition?.opensUp ? 4 : -4
                   }}
                   transition={{ duration: 0.15, ease: 'easeOut' }}
-                  className='fixed z-9999 overflow-hidden rounded-lg border border-white/10 bg-[#17181c] shadow-2xl backdrop-blur-md'
+                  className='bg-surface-popover fixed z-9999 overflow-hidden rounded-lg border border-white/10 shadow-2xl backdrop-blur-md'
                   onMouseDown={(e) => e.stopPropagation()}
                   style={{
                     top:

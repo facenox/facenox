@@ -663,7 +663,7 @@ export function Members({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className='absolute inset-0 z-50 flex flex-col bg-[#08090a]'>
+            className='bg-surface-base absolute inset-0 z-50 flex flex-col'>
             {mode === 'bulk' && source === 'upload' && (
               <BulkEnrollment
                 group={group}

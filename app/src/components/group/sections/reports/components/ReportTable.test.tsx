@@ -230,7 +230,7 @@ it('pins Name and the correction column above scrolling data, with headers above
   expect(screen.getByRole('columnheader', { name: 'Date' })).toHaveClass('z-20')
   expect(button).toHaveClass('size-8', 'text-white/55', 'focus-visible:ring-1')
   expect(button).not.toHaveClass('opacity-0')
-  expect(button.closest('tr')).toHaveClass('bg-[#101114]', 'focus-within:bg-[#101719]')
+  expect(button.closest('tr')).toHaveClass('bg-surface-elevated', 'focus-within:bg-[#101719]')
 })
 
 it('opens correction for the intended row using the keyboard and identifies its visit', async () => {

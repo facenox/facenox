@@ -99,7 +99,7 @@ function ReportName({ name }: { name: string }) {
   const text = (
     <span
       tabIndex={isTruncated ? 0 : undefined}
-      className='block truncate font-semibold text-white/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60'>
+      className='block truncate font-semibold text-white/90 focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:outline-none'>
       {name}
     </span>
   )
@@ -330,7 +330,7 @@ function TablePagination({
   if (totalItems <= pageSize) return null
 
   return (
-    <div className='flex shrink-0 items-center justify-between border-t border-white/6 bg-[#101114] px-6 py-3'>
+    <div className='bg-surface-elevated flex shrink-0 items-center justify-between border-t border-white/6 px-6 py-3'>
       <div className='flex items-center gap-2 text-[11px] text-white/55'>
         <span className='flex h-7 items-center'>{totalItems} records</span>
         <Dropdown
@@ -493,7 +493,7 @@ export function ReportTable({
                     {visibleColDefs.map((c) => (
                       <th
                         key={c.key}
-                        className={`sticky top-0 border-b border-white/6 bg-[#101114] px-4 py-3 text-xs font-medium text-white/55 ${alignClass(c.align)} ${COL_WIDTHS[c.key] || ''} ${c.key === 'name' ? 'left-0 z-30 shadow-[1px_0_0_0_rgba(255,255,255,0.06)]' : 'z-20'}`}>
+                        className={`bg-surface-elevated sticky top-0 border-b border-white/6 px-4 py-3 text-xs font-medium text-white/55 ${alignClass(c.align)} ${COL_WIDTHS[c.key] || ''} ${c.key === 'name' ? 'left-0 z-30 shadow-[1px_0_0_0_rgba(255,255,255,0.06)]' : 'z-20'}`}>
                         {c.key === 'departure_status' ?
                           <Tooltip content="Compares time-out with the session's recorded schedule at minute precision. This does not measure total hours worked.">
                             <span tabIndex={0} className='cursor-help'>
@@ -506,7 +506,7 @@ export function ReportTable({
                     {onEditRow && (
                       <th
                         scope='col'
-                        className='sticky top-0 right-0 z-30 w-14 border-b border-white/6 bg-[#101114] shadow-[-1px_0_0_0_rgba(255,255,255,0.06)]'>
+                        className='bg-surface-elevated sticky top-0 right-0 z-30 w-14 border-b border-white/6 shadow-[-1px_0_0_0_rgba(255,255,255,0.06)]'>
                         <span className='sr-only'>Actions</span>
                       </th>
                     )}
@@ -541,7 +541,7 @@ export function ReportTable({
                     return (
                       <tr
                         key={item.key}
-                        className='group cursor-default bg-[#101114] transition-colors duration-200 focus-within:bg-[#101719] hover:bg-[#101719]'>
+                        className='group bg-surface-elevated cursor-default transition-colors duration-200 focus-within:bg-[#101719] hover:bg-[#101719]'>
                         {visibleColDefs.map((c, cIdx) => (
                           <td
                             key={c.key}
@@ -564,7 +564,7 @@ export function ReportTable({
                                 type='button'
                                 aria-label={correctionLabel}
                                 onClick={() => onEditRow(row)}
-                                className='inline-flex size-8 items-center justify-center rounded-md text-white/55 transition-colors hover:bg-white/8 hover:text-white focus-visible:bg-white/8 focus-visible:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60'>
+                                className='inline-flex size-8 items-center justify-center rounded-md text-white/55 transition-colors hover:bg-white/8 hover:text-white focus-visible:bg-white/8 focus-visible:text-white focus-visible:ring-1 focus-visible:ring-cyan-400/60 focus-visible:outline-none'>
                                 <Pencil className='size-3.5' aria-hidden='true' />
                               </button>
                             </Tooltip>

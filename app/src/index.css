@@ -9,3 +9,14 @@
 @import './styles/menu.css';
 @import './styles/animations.css';
 @import './styles/utilities.css';
+
+@theme inline {
+  --color-surface-base: var(--surface-base);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-popover: var(--surface-popover);
+  --color-surface-hover: var(--surface-hover);
+}
+
+@utility focus-ring {
+  @apply outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60;
+}
