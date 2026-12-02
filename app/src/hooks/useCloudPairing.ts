@@ -228,6 +228,7 @@ export function useCloudPairing({
     let isCancelled = false
     let timer: ReturnType<typeof setTimeout> | null = null
     let lastPollAt = 0
+    let pendingImmediatePoll = false
 
     const scheduleNext = (delayMs: number) => {
       if (isCancelled) return
@@ -284,6 +285,7 @@ export function useCloudPairing({
           return
         }
         if (res.slowDown) {
+          pendingImmediatePoll = false
           currentIntervalMs = Math.min(15_000, currentIntervalMs + 3_000)
           const retryMs = res.retryAfterSeconds ? res.retryAfterSeconds * 1000 : 0
           nextDelayMs = Math.min(60_000, Math.max(currentIntervalMs, retryMs))
@@ -296,11 +298,22 @@ export function useCloudPairing({
       } finally {
         isPollingRef.current = false
       }
+      if (pendingImmediatePoll) {
+        pendingImmediatePoll = false
+        if (!isCancelled && !manualPairingInFlightRef.current) {
+          void poll()
+          return
+        }
+      }
       scheduleNext(nextDelayMs)
     }
 
     const triggerImmediatePoll = () => {
-      if (isCancelled || isPollingRef.current || manualPairingInFlightRef.current) return
+      if (isCancelled || manualPairingInFlightRef.current) return
+      if (isPollingRef.current) {
+        pendingImmediatePoll = true
+        return
+      }
       if (Date.now() - lastPollAt < 600) return
       if (timer) {
         clearTimeout(timer)
