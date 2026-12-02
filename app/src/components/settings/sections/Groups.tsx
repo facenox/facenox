@@ -70,13 +70,11 @@ export function Groups({
               className='h-9 w-full rounded-lg border border-white/5 bg-white/5 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none placeholder:text-white/35 focus:border-white/20 focus:bg-white/[0.08]'
             />
           </div>
-        </div>
-      )}
-      {groups.length > 0 && filtered.length > 0 && (
-        <div className='mt-4 shrink-0 text-xs text-white/55'>
-          {filtered.length !== groups.length ?
-            `${filtered.length} of ${groups.length} group${groups.length !== 1 ? 's' : ''}`
-          : `${groups.length} group${groups.length !== 1 ? 's' : ''}`}
+          {filtered.length !== groups.length && (
+            <span className='font-mono text-xs tabular-nums text-white/55'>
+              {filtered.length} of {groups.length}
+            </span>
+          )}
         </div>
       )}
       {canManage === false && (
