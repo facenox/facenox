@@ -438,7 +438,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                 </div>
 
                 {config.connected && (
-                  <div className='flex items-center justify-between gap-4 border-t border-white/5 pt-4'>
+                  <div className='flex items-center justify-between gap-4 pt-4'>
                     <div className='space-y-0.5'>
                       <div className='text-xs font-medium text-white/85'>Unpair device</div>
                       <p className='text-[11px] text-white/45'>
@@ -468,7 +468,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
             This computer will stop syncing with {workspaceLabel}. You&apos;ll need to pair again to resume sync.
           </p>
 
-          <label className='flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.02] p-3 transition-colors hover:border-white/20'>
+          <label className='flex cursor-pointer items-start gap-2.5 pt-1'>
             <input
               type='checkbox'
               checked={clearLocalDataOnUnpair}
@@ -476,12 +476,10 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
               className='mt-0.5 size-3.5 rounded border-white/20 bg-transparent accent-rose-500'
             />
             <span className='space-y-0.5'>
-              <span className='block text-xs font-medium text-white/90'>
-                Also clear local attendance data to connect to another organization
-              </span>
+              <span className='block text-xs font-medium text-white/90'>Delete all local data on this computer</span>
               <span className='block text-[11px] leading-relaxed text-white/50'>
-                Deletes people, groups, faces, and attendance logs stored on this device so you can pair with a
-                different Cloud account or server.
+                Removes local people, faces, groups, and logs so you can pair another organization. Cloud data is not
+                affected.
               </span>
             </span>
           </label>

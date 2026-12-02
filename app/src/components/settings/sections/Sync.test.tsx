@@ -280,7 +280,7 @@ describe('Sync', () => {
     expect(await screen.findByText('Unpair device?')).toBeInTheDocument()
 
     const checkbox = screen.getByRole('checkbox', {
-      name: /Also clear local attendance data to connect to another organization/i
+      name: /Delete all local data on this computer/i
     })
     expect(checkbox).not.toBeChecked()
     await user.click(checkbox)
