@@ -392,7 +392,7 @@ export function DataStorage({
                     <button
                       type='button'
                       onClick={() => window.open(billingUrl, '_blank', 'noopener,noreferrer')}
-                      className='inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-amber-300 transition-colors hover:text-amber-200'>
+                      className='inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-cyan-400 transition-colors hover:text-cyan-300'>
                       <span>{isPaired ? 'Upgrade plan' : 'View Cloud plans'}</span>
                       <ArrowRight className='size-3' />
                     </button>
