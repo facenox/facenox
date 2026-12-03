@@ -32,8 +32,8 @@ export function exportReportToCSV(
         const row = cols.map((c) => {
           const v = r[c.key]
 
-          if (c.key === 'total_hours' && typeof v === 'number') {
-            return formatDuration(Math.round(v * 60))
+          if (c.key === 'total_hours') {
+            return typeof v === 'number' && Number.isFinite(v) ? formatDuration(Math.round(v * 60)) : ''
           }
 
           if (c.key === 'departure_status') {
@@ -51,7 +51,7 @@ export function exportReportToCSV(
           }
 
           if (typeof v === 'boolean') return v ? 'true' : 'false'
-          if (typeof v === 'number') return String(v)
+          if (typeof v === 'number') return Number.isFinite(v) ? String(v) : ''
           if (v instanceof Date) return formatDateOnly(v)
           return v ?? ''
         })
@@ -262,7 +262,7 @@ async function fetchAllGroupsProcessedData(
           }
 
           let totalHoursStr = ''
-          if (typeof exportSession?.total_hours === 'number') {
+          if (typeof exportSession?.total_hours === 'number' && Number.isFinite(exportSession.total_hours)) {
             totalHoursStr = formatDuration(Math.round(exportSession.total_hours * 60))
           }
 

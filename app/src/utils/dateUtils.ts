@@ -32,8 +32,10 @@ export const generateDateRange = (startDate: Date | string, endDate: Date | stri
  * Formats a duration in minutes into a human-readable string (e.g., "8h 25m" or "45m").
  */
 export const formatDuration = (totalMinutes: number): string => {
-  if (totalMinutes < 60) return `${totalMinutes}m`
-  const h = Math.floor(totalMinutes / 60)
-  const m = totalMinutes % 60
+  if (!Number.isFinite(totalMinutes) || totalMinutes < 0) return '0m'
+  const rounded = Math.round(totalMinutes)
+  if (rounded < 60) return `${rounded}m`
+  const h = Math.floor(rounded / 60)
+  const m = rounded % 60
   return m === 0 ? `${h}h` : `${h}h ${m}m`
 }

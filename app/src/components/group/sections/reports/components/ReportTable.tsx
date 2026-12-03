@@ -175,7 +175,7 @@ function CellContent({
   }
 
   if (columnKey === 'total_hours') {
-    if (row.total_hours == null) return <MissingValue />
+    if (typeof row.total_hours !== 'number' || !Number.isFinite(row.total_hours)) return <MissingValue />
     const totalMins = Math.round(row.total_hours * 60)
     return <span className='whitespace-nowrap tabular-nums'>{formatDuration(totalMins)}</span>
   }

@@ -310,7 +310,7 @@ export class AutoExportManager {
             }
 
             let totalHoursStr = ''
-            if (typeof session?.total_hours === 'number') {
+            if (typeof session?.total_hours === 'number' && Number.isFinite(session.total_hours)) {
               totalHoursStr = formatDuration(Math.round(session.total_hours * 60))
             }
 
