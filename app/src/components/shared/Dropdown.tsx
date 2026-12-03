@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, forwardRef, useLayoutEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronDown, Search } from 'lucide-react'
+import { Check, ChevronDown, Search } from 'lucide-react'
 import { Tooltip } from '@/components/shared/Tooltip'
 
 export interface DropdownOption<T = string> {
@@ -361,7 +361,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                     y: menuPosition?.opensUp ? 4 : -4
                   }}
                   transition={{ duration: 0.15, ease: 'easeOut' }}
-                  className='bg-surface-popover fixed z-9999 overflow-hidden rounded-lg border border-white/10 shadow-2xl backdrop-blur-md'
+                  className='bg-surface-popover/98 fixed z-9999 overflow-hidden rounded-xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md'
                   onMouseDown={(e) => e.stopPropagation()}
                   style={{
                     top:
@@ -459,7 +459,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                   <div
                     role={searchable ? 'listbox' : undefined}
                     aria-label={searchable ? ariaLabel : undefined}
-                    className='custom-scroll overflow-y-auto'
+                    className='custom-scroll overflow-y-auto p-1.5'
                     style={{ maxHeight: `${menuPosition?.maxContentHeight ?? maxHeight}px` }}>
                     <AnimatePresence mode='popLayout' initial={false}>
                       {visibleOptions.length === 0 ?
@@ -477,7 +477,8 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          transition={{ duration: 0.12, ease: 'easeOut' }}>
+                          transition={{ duration: 0.12, ease: 'easeOut' }}
+                          className='space-y-0.5'>
                           {showPlaceholderOption && allowClear && (
                             <>
                               <button
@@ -486,14 +487,15 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                                   onChange(null)
                                   setIsOpen(false)
                                 }}
-                                className={`w-full rounded-none px-3 py-1.5 text-left text-xs transition-colors ${
+                                className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors ${
                                   !value ?
-                                    'bg-cyan-500/10 font-semibold text-cyan-400'
-                                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+                                    'bg-surface-hover font-medium text-white'
+                                  : 'hover:bg-surface-hover/70 text-white/75 hover:text-white'
                                 } ${optionClassName}`}>
-                                {placeholder}
+                                <span className='truncate'>{placeholder}</span>
+                                {!value && <Check className='size-3.5 shrink-0 text-cyan-400' />}
                               </button>
-                              {options.length > 0 && <div className='mx-2 h-px bg-white/5'></div>}
+                              {options.length > 0 && <div className='mx-1 my-1 h-px bg-white/5'></div>}
                             </>
                           )}
 
@@ -512,11 +514,11 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                                 onClick={() => handleSelect(option.value)}
                                 onMouseEnter={() => !option.disabled && setHighlightedIndex(idx)}
                                 disabled={option.disabled}
-                                className={`flex w-full items-center gap-2 truncate rounded-none px-3 py-1.5 text-left text-xs transition-colors ${
-                                  value === option.value ? 'bg-cyan-500/10 font-semibold text-cyan-400'
-                                  : option.disabled ? 'pointer-events-none cursor-not-allowed text-white/55'
-                                  : highlightedIndex === idx ? 'bg-white/[0.08] text-white'
-                                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+                                className={`flex w-full items-center gap-2 truncate rounded-md px-2.5 py-1.5 text-left text-xs transition-colors ${
+                                  value === option.value ? 'bg-surface-hover font-medium text-white'
+                                  : option.disabled ? 'pointer-events-none cursor-not-allowed text-white/45'
+                                  : highlightedIndex === idx ? 'bg-surface-hover text-white'
+                                  : 'hover:bg-surface-hover/70 text-white/75 hover:text-white'
                                 } ${optionClassName}`}>
                                 {option.icon && (
                                   <span className='flex h-3.5 w-3.5 shrink-0 items-center justify-center text-xs opacity-75'>
@@ -526,6 +528,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
                                 <span className='block flex-1 truncate'>
                                   {renderOption?.(option, value === option.value) ?? option.label}
                                 </span>
+                                {value === option.value && <Check className='size-3.5 shrink-0 text-cyan-400' />}
                               </button>
                             )
 
