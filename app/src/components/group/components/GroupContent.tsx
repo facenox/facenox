@@ -57,7 +57,7 @@ function GroupContentComponent({
           title={hasGroups ? 'Select a group to continue' : 'No groups created'}
           description={
             hasGroups ?
-              'Choose a group from the sidebar to view overview, reports, members, and schedule settings.'
+              'Choose a group from the sidebar to view overview, reports, members, and group settings.'
             : 'Create a group to start organizing members and recording attendance.'
           }
           action={

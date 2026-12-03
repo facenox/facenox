@@ -361,7 +361,7 @@ export function Attendance({
                       'Turning this on starts with a 90-day local cutoff.',
                       'Turning this off preserves local attendance records until you delete them.',
                       ...(isPaired && cloudCeiling ?
-                        [`Cloud history is separate. Your plan provides access to ${cloudCeiling} days online.`]
+                        [`Cloud history is separate. Your plan provides access to ${cloudCeiling} ${cloudCeiling === 1 ? 'day' : 'days'} online.`]
                       : [])
                     ]}
                     side='right'

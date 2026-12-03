@@ -257,7 +257,7 @@ export const ManualEntryModal = ({
                   </span>
                   <InfoPopover
                     title='Not enrolled'
-                    description="Members marked 'not enrolled' do not have enrolled face data. They must complete face enrollment in group settings to be recognized by the camera."
+                    description="Members marked 'not enrolled' do not have enrolled face data. They must complete face enrollment in the Members tab to be recognized by the camera."
                     side='top'
                   />
                 </div>

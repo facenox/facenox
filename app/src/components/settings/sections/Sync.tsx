@@ -239,7 +239,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
               <div className='space-y-1 text-xs'>
                 <div className='font-medium text-white/70'>Device not paired</div>
                 <p className='text-[11px] text-white/45'>
-                  Reload or open Cloud onboarding to link this computer with an organization.
+                  Reload or open Cloud setup to link this computer with an organization.
                 </p>
               </div>
             : <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
@@ -479,8 +479,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
             <span className='space-y-0.5'>
               <span className='block text-xs font-medium text-white/90'>Delete all local data on this computer</span>
               <span className='block text-[11px] leading-relaxed text-white/50'>
-                Removes local people, faces, groups, and logs so you can pair another organization. Cloud data is not
-                affected.
+                Removes local members, faces, groups, and attendance records so you can pair another organization. Cloud data is
+                not affected.
               </span>
             </span>
           </label>
@@ -534,8 +534,8 @@ function DataBoundariesModal({ isOpen, onClose, onNavigateToDB }: DataBoundaries
             <div className='text-[13px] font-semibold text-white/90'>Shared with Facenox Cloud</div>
             <p className='text-[11px] leading-relaxed text-white/50'>
               Organization, location, device name and ID, app version, member directory, attendance policies, records,
-              sessions, and sync activity are sent to Facenox Cloud for reporting, management and sync encrypted face
-              templates. Sync includes updates and removals, so keep separate backup files for recovery.
+              sessions, and sync activity are sent to Facenox Cloud for reporting, management, and syncing encrypted
+              face templates. Sync includes updates and removals, so keep separate backup files for recovery.
             </p>
           </div>
 

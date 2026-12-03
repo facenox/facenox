@@ -38,7 +38,7 @@ const STATUS_OPTIONS = [
 
 const GROUP_OPTIONS = [
   { value: 'none', label: 'None' },
-  { value: 'person', label: 'Person' },
+  { value: 'person', label: 'Member' },
   { value: 'date', label: 'Date' }
 ] as const
 
@@ -351,7 +351,7 @@ export function ReportToolbar({
                     </div>
                     {isLimitedWindow && (
                       <p className='mt-2 text-[10px] leading-relaxed text-white/50'>
-                        Kiosk shows the last {maxReportDays} days on this plan.{' '}
+                        Kiosk shows the last {maxReportDays} {maxReportDays === 1 ? 'day' : 'days'} on this plan.{' '}
                         {billingUrl ?
                           <button
                             type='button'
@@ -533,7 +533,7 @@ export function ReportToolbar({
                 </div>
                 <p className='px-2.5 pb-2.5 text-[10px] leading-4 text-white/45'>
                   {groupBy === 'person' ?
-                    'Names A-Z, newest dates within each person.'
+                    'Names A-Z, newest dates within each member.'
                   : 'Newest dates first, names A-Z within each date.'}
                   {allColumns.some((column) => column.key === 'visit_number') && ' Visits follow visit number.'}
                 </p>

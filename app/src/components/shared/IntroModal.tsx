@@ -168,7 +168,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
   }, [isMismatchPromptVisible])
 
   const formatSummaryText = () => {
-    if (!directorySummary) return 'existing people, groups, and attendance logs'
+    if (!directorySummary) return 'existing members, groups, and attendance records'
     const parts: string[] = []
     if (directorySummary.members > 0) {
       parts.push(`${directorySummary.members} ${directorySummary.members === 1 ? 'member' : 'members'}`)
