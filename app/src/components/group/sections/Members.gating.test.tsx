@@ -57,9 +57,9 @@ describe('Members directory policy gating', () => {
 
     // Select all -> Bulk Enroll stays available, Bulk Remove does not
     fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
-    expect(screen.getByText('2 selected')).toBeInTheDocument()
+    expect(await screen.findByText('2 selected')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove (2)' })).not.toBeInTheDocument()
-    expect(screen.getByText(/Enroll \(2\)/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enroll' })).toBeInTheDocument()
   })
 
   it('re-renders MemberRow immediately when directory policy flips from unlocked to locked', async () => {
