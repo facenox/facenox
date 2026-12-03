@@ -482,7 +482,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
 
   return (
     <>
-      <div className='flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-secondary)]'>
+      <div className='bg-surface-base flex min-w-0 flex-1 flex-col overflow-hidden'>
         <SectionHeader>
           <SectionHeader.Breadcrumbs>
             {headerProps.isGroupSection ?
@@ -640,7 +640,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
         </SectionHeader>
 
         {/* Section Content */}
-        <div className='relative flex min-h-0 flex-1 flex-col overflow-hidden'>
+        <div className='bg-surface-elevated relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-tl-xl'>
           <AnimatePresence mode='wait'>
             {activeSection === 'group' && (
               <motion.div

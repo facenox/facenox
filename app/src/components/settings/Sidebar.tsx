@@ -56,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [])
 
   return (
-    <div className='settings-sidebar flex w-[200px] shrink-0 flex-col border-r border-white/5 bg-[var(--bg-primary)] sm:w-[220px] lg:w-[240px]'>
+    <div className='settings-sidebar bg-surface-base flex w-[200px] shrink-0 flex-col sm:w-[220px] lg:w-[240px]'>
       {/* Workspace Switcher Header */}
       <div className='pt-6 pr-[16px] pb-2 pl-[16px]'>
         <div className='flex items-center gap-1'>

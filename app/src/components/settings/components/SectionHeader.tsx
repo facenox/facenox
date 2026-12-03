@@ -7,7 +7,7 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ children }: SectionHeaderProps) {
   return (
-    <div className='bg-surface-base sticky top-0 z-20 flex h-[57px] items-center border-b border-white/[0.04] pr-16 pl-10'>
+    <div className='bg-surface-base sticky top-0 z-20 flex h-[57px] items-center pr-16 pl-10'>
       <div className='flex w-full min-w-0 items-center justify-between gap-4'>{children}</div>
     </div>
   )
