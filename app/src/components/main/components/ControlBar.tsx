@@ -68,7 +68,7 @@ export function ControlBar({
       <div className='flex min-h-16 items-center justify-between gap-4 rounded-lg p-3 pt-0'>
         <div className='flex items-center space-x-6'>
           {cameraDevices.length === 1 ?
-            <div className='flex items-center rounded-lg border border-white/5 bg-white/5 px-4 py-2 text-sm font-medium text-white/90'>
+            <div className='bg-surface-elevated flex items-center rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/90'>
               <span className='max-w-[200px] truncate'>{formatCameraDevices(cameraDevices)[0]?.label || 'Camera'}</span>
             </div>
           : cameraDevices.length > 1 ?
@@ -87,7 +87,7 @@ export function ControlBar({
                   emptyMessage='No cameras available'
                   disabled={isStreaming}
                   maxHeight={256}
-                  buttonClassName='px-4 font-medium'
+                  buttonClassName='px-4 font-medium !bg-surface-elevated hover:!bg-surface-popover focus:!bg-surface-popover !border-white/10'
                   showPlaceholderOption={false}
                   allowClear={false}
                 />

@@ -229,7 +229,7 @@ export const Sidebar = memo(function Sidebar({
           </Tooltip>
         )}
         <div
-          className={`border-b border-white/10 px-2 py-1 transition-opacity duration-200 ${isCollapsed ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+          className={`border-b border-white/[0.06] px-2 py-1 transition-opacity duration-200 ${isCollapsed ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
           style={{ minWidth: isResizing ? undefined : sidebarWidth }}>
           <div className='flex items-center justify-between gap-2'>
             <Tooltip content={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} position='right' offset={-10}>
@@ -299,7 +299,7 @@ export const Sidebar = memo(function Sidebar({
           </div>
 
           {quickSettings?.showDetectionPanel !== false && (
-            <div className='hover-scrollbar bg-surface-base flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/10'>
+            <div className='hover-scrollbar bg-surface-elevated flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.06]'>
               <DetectionPanel
                 currentDetections={currentDetections}
                 currentRecognitionResults={currentRecognitionResults}

@@ -31,7 +31,7 @@ interface AttendancePanelProps {
 }
 
 const sidebarActionButtonClassName =
-  'flex h-9 w-9 shrink-0 items-center justify-center border border-white/5 bg-white/5 text-white/65 transition-all duration-200 hover:bg-white/[0.08] hover:text-white focus:border-white/20 focus:text-white focus:outline-none active:scale-95'
+  'bg-surface-popover hover:bg-surface-hover flex h-9 w-9 shrink-0 items-center justify-center border border-white/10 text-white/65 transition-all duration-200 hover:text-white focus:border-white/20 focus:text-white focus:outline-none active:scale-95'
 
 const ScrollCenteredEmptyState = memo(function ScrollCenteredEmptyState({
   children,
@@ -474,7 +474,7 @@ export const AttendancePanel = memo(function AttendancePanel({
                 placeholder='Select group…'
                 emptyMessage='No groups available'
                 maxHeight={256}
-                buttonClassName='text-xs h-9 !bg-white/5 hover:!bg-white/[0.08] !border-white/5 border-r-0 rounded-r-none focus:ring-0! focus:border-white/20!'
+                buttonClassName='text-xs h-9 !bg-surface-popover hover:!bg-surface-hover !border-white/10 border-r-0 rounded-r-none focus:ring-0! focus:border-white/20!'
                 optionClassName='text-xs py-1.5'
                 allowClear={false}
                 showPlaceholderOption={false}
@@ -565,7 +565,7 @@ export const AttendancePanel = memo(function AttendancePanel({
                 placeholder='Search name…'
                 value={searchQuery}
                 onChange={handleSearchChange}
-                className='h-9 w-full rounded-l-lg rounded-r-none border border-r-0 border-white/5 bg-white/5 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none group-focus-within/bar:border-white/20 placeholder:text-white/35 focus:bg-white/[0.08]'
+                className='bg-surface-popover focus:bg-surface-hover h-9 w-full rounded-l-lg rounded-r-none border border-r-0 border-white/10 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none group-focus-within/bar:border-white/20 placeholder:text-white/35'
               />
             </div>
 
@@ -596,7 +596,7 @@ export const AttendancePanel = memo(function AttendancePanel({
                     </span>
                   }
                   menuWidth={120}
-                  buttonClassName={`h-9 w-full !border-white/5 !bg-white/5 group-focus-within/bar:!border-white/20 border border-l-0 rounded-l-none rounded-r-lg !px-0 text-white/65 transition-colors duration-200 hover:!bg-white/[0.08] hover:text-white focus:!border-white/20 focus:text-white focus:outline-none`}
+                  buttonClassName={`h-9 w-full !border-white/10 !bg-surface-popover hover:!bg-surface-hover group-focus-within/bar:!border-white/20 border border-l-0 rounded-l-none rounded-r-lg !px-0 text-white/65 transition-colors duration-200 hover:text-white focus:!border-white/20 focus:text-white focus:outline-none`}
                   optionClassName='text-xs py-1.5'
                   showPlaceholderOption={false}
                   allowClear={false}
@@ -680,7 +680,7 @@ export const AttendancePanel = memo(function AttendancePanel({
                     <div className='py-2'>
                       <button
                         onClick={handleLoadMore}
-                        className='w-full rounded-lg border border-white/5 bg-white/5 py-2 text-xs font-semibold text-white/80 transition-all hover:border-white/10 hover:bg-white/[0.08] active:scale-[0.99]'>
+                        className='bg-surface-popover hover:bg-surface-hover w-full rounded-lg border border-white/10 py-2 text-xs font-semibold text-white/80 transition-all active:scale-[0.99]'>
                         Load more ({processedRecords.length - displayLimit} remaining)
                       </button>
                     </div>
