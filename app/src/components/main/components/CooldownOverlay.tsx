@@ -63,9 +63,9 @@ export function CooldownOverlay({ persistentCooldowns }: CooldownOverlayProps) {
               layout: { duration: 0.2 }
             }}
             className='group relative'>
-            <div className='relative flex items-center gap-2 rounded-full border border-white/[0.04] bg-black/60 px-3 py-1.5 pr-4 shadow-[0_8px_30px_rgba(0,0,0,0.5)]'>
-              <Check className='size-3.5 shrink-0 stroke-[2.5] text-cyan-400' />
-              <h4 className='max-w-[140px] truncate text-xs font-medium text-white/95'>
+            <div className='bg-surface-base/85 relative flex items-center gap-2.5 rounded-full border border-cyan-500/25 px-3.5 py-2 pr-4 shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-md'>
+              <Check className='size-4 shrink-0 stroke-[2.5] text-cyan-400' />
+              <h4 className='max-w-[220px] truncate text-sm font-semibold text-white'>
                 {info.memberName || 'Authorized'}
               </h4>
             </div>

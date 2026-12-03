@@ -171,6 +171,27 @@ export function useVideoStream(options: UseVideoStreamOptions) {
           } else {
             useCameraStore.setState({ isStreaming: false, cameraActive: false })
           }
+          return
+        }
+      }
+
+      if (refreshedDevices.length > 0) {
+        const hasValidSelection = Boolean(activeCameraId && refreshedDevices.some((d) => d.deviceId === activeCameraId))
+        if (!hasValidSelection) {
+          const firstValid = refreshedDevices.find((d) => d.deviceId && d.deviceId.trim() !== '')
+          if (firstValid) {
+            setSelectedCamera(firstValid.deviceId)
+          }
+        }
+
+        const currentError = useUIStore.getState().error
+        if (
+          currentError &&
+          (currentError.includes('camera disconnected') ||
+            currentError.includes('No camera detected') ||
+            currentError.includes('Unable to detect cameras'))
+        ) {
+          setError(null)
         }
       }
     }
@@ -179,7 +200,7 @@ export function useVideoStream(options: UseVideoStreamOptions) {
     return () => {
       navigator.mediaDevices.removeEventListener('devicechange', handleDeviceChange)
     }
-  }, [getCameraDevices, onDeviceDisconnected, setError])
+  }, [getCameraDevices, onDeviceDisconnected, setError, setSelectedCamera])
 
   return {
     cameraDevices,
