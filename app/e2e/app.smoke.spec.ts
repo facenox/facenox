@@ -450,9 +450,9 @@ test.describe('renderer smoke', () => {
       .click()
     await expect(page.getByText('Alice')).toBeVisible()
 
-    // Clicking member row selects Alice and exposes the Re-enroll (1) action button
+    // Clicking member row selects Alice and exposes the Re-enroll action button
     await page.getByText('Alice').click()
-    const reenrollButton = page.getByRole('button', { name: 'Re-enroll (1)' })
+    const reenrollButton = page.getByRole('button', { name: 'Re-enroll', exact: true })
     await expect(reenrollButton).toBeVisible()
     await reenrollButton.click()
 
