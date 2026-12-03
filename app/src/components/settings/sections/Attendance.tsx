@@ -361,7 +361,9 @@ export function Attendance({
                       'Turning this on starts with a 90-day local cutoff.',
                       'Turning this off preserves local attendance records until you delete them.',
                       ...(isPaired && cloudCeiling ?
-                        [`Cloud history is separate. Your plan provides access to ${cloudCeiling} ${cloudCeiling === 1 ? 'day' : 'days'} online.`]
+                        [
+                          `Cloud history is separate. Your plan provides access to ${cloudCeiling} ${cloudCeiling === 1 ? 'day' : 'days'} online.`
+                        ]
                       : [])
                     ]}
                     side='right'
@@ -476,7 +478,9 @@ export function Attendance({
                             : 'border-white/10 focus:border-white/20'
                           }`}
                         />
-                        <span className='text-[11px] font-medium text-white/55'>days</span>
+                        <span className='text-[11px] font-medium text-white/55'>
+                          {effectiveDays === 1 ? 'day' : 'days'}
+                        </span>
                       </motion.div>
                     </div>
                   </div>

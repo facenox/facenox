@@ -64,7 +64,7 @@ it.each(['reject', 'false'])('restores saved values and shows an error on a %s s
   else vi.mocked(attendanceManager.updateGroup).mockResolvedValueOnce(false)
   render(<GroupSettings group={createAttendanceGroup({ settings: { late_threshold_enabled: false } })} />)
   fireEvent.click(screen.getByRole('switch', { name: 'Late tracking' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Last saved settings restored')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Last saved rules restored')
   expect(screen.getByRole('switch', { name: 'Late tracking' })).toHaveAttribute('aria-checked', 'false')
 })
 

@@ -239,7 +239,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
               <div className='space-y-1 text-xs'>
                 <div className='font-medium text-white/70'>Device not paired</div>
                 <p className='text-[11px] text-white/45'>
-                  Reload or open Cloud setup to link this computer with an organization.
+                  Reload the application to connect this computer to Facenox Cloud.
                 </p>
               </div>
             : <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
@@ -479,8 +479,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
             <span className='space-y-0.5'>
               <span className='block text-xs font-medium text-white/90'>Delete all local data on this computer</span>
               <span className='block text-[11px] leading-relaxed text-white/50'>
-                Removes local members, faces, groups, and attendance records so you can pair another organization. Cloud data is
-                not affected.
+                Removes local members, faces, groups, and attendance records so you can pair another organization. Cloud
+                data is not affected.
               </span>
             </span>
           </label>

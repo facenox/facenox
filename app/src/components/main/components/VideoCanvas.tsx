@@ -188,7 +188,9 @@ export const VideoCanvas = memo(function VideoCanvas({
           <div className='flex items-center justify-between gap-4 py-0.5'>
             <span className='text-white/60'>Face limit</span>
             <span className='text-right font-mono text-[10.5px] font-medium text-white/85'>
-              {maxRecognitionFacesPerFrame > 0 ? `${maxRecognitionFacesPerFrame} faces` : 'Unlimited'}
+              {maxRecognitionFacesPerFrame > 0 ?
+                `${maxRecognitionFacesPerFrame} ${maxRecognitionFacesPerFrame === 1 ? 'face' : 'faces'}`
+              : 'Unlimited'}
             </span>
           </div>
 

@@ -76,7 +76,7 @@ const DetectionCard = memo(
                   transition={{ duration: 0.18, ease: 'easeOut' }}
                   className='flex items-center gap-2 text-[13px] font-medium text-white/45'>
                   <span className='inline-block h-2 w-[3px] shrink-0 animate-pulse rounded-[1px] bg-cyan-500/50' />
-                  Searching...
+                  Searching…
                 </motion.span>
               }
             </AnimatePresence>

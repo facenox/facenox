@@ -59,7 +59,7 @@ type DateFilter = 'today' | 'yesterday' | 'week'
 const DATE_FILTER_LABELS: Record<DateFilter, string> = {
   today: 'Today',
   yesterday: 'Yesterday',
-  week: 'This Week'
+  week: 'This week'
 }
 
 const getDateRange = (filter: DateFilter, timeZone?: string | null): { start: string; end: string } => {

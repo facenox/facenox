@@ -68,7 +68,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps<string | number
       fit = false,
       ariaLabel,
       searchable = false,
-      searchPlaceholder = 'Search options...',
+      searchPlaceholder = 'Search options…',
       searchAriaLabel = 'Search options',
       getOptionSearchText,
       maxVisibleOptions,

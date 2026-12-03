@@ -47,10 +47,10 @@ type DatePreset = 'today' | 'yesterday' | 'week' | '7days' | 'month' | '30days'
 const DATE_PRESETS: { id: DatePreset; label: string }[] = [
   { id: 'today', label: 'Today' },
   { id: 'yesterday', label: 'Yesterday' },
-  { id: 'week', label: 'This Week' },
-  { id: '7days', label: 'Last 7 Days' },
-  { id: 'month', label: 'This Month' },
-  { id: '30days', label: 'Last 30 Days' }
+  { id: 'week', label: 'This week' },
+  { id: '7days', label: 'Last 7 days' },
+  { id: 'month', label: 'This month' },
+  { id: '30days', label: 'Last 30 days' }
 ]
 
 function getPresetRange(preset: DatePreset, timeZone?: string | null): { start: string; end: string } {
@@ -374,7 +374,7 @@ export function ReportToolbar({
                         }
                       }}
                       className='mt-2 w-full rounded bg-white/10 py-1.5 text-center text-[11px] font-semibold text-white transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40'>
-                      Apply Range
+                      Apply range
                     </button>
                   </div>
                 </motion.div>

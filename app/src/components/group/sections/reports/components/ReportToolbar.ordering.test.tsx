@@ -33,7 +33,7 @@ it.each([
   fireEvent.click(screen.getByRole('button', { name: 'Report options' }))
   const orderDescription =
     groupBy === 'person' ?
-      'Names A-Z, newest dates within each person.'
+      'Names A-Z, newest dates within each member.'
     : 'Newest dates first, names A-Z within each date.'
   expect(screen.getByText(orderDescription + (visits ? ' Visits follow visit number.' : ''))).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /sort/i })).not.toBeInTheDocument()
@@ -67,7 +67,7 @@ it('disables date presets older than maxReportDays and marks them Starter+', () 
       />
     )
     fireEvent.click(screen.getByRole('button', { name: /Today/i }))
-    expect(screen.getByRole('button', { name: 'Last 7 Days' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Last 7 days' })).toBeEnabled()
     expect(screen.getByRole('button', { name: /This Month/i })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Last 30 Days/i })).toBeDisabled()
   } finally {

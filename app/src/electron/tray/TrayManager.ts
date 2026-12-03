@@ -41,7 +41,7 @@ export class TrayManager {
 
     if (version) {
       items.push({
-        label: `Update v${version} Available`,
+        label: `Update v${version} available`,
         click: () => {
           void openReleasePage().catch((error) => {
             console.warn('Could not open the Facenox download page.', error)

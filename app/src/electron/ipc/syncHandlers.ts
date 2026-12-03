@@ -750,7 +750,7 @@ export function registerSyncHandlers() {
           }
           if (payload?.error === 'access_denied') {
             reversePairingSession.invalidate({ deviceCode })
-            return { status: 'denied', error: 'Device pairing was denied by admin.' }
+            return { status: 'denied', error: 'Device pairing was denied by the administrator.' }
           }
           reversePairingSession.invalidate({ deviceCode })
           return {

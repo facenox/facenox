@@ -91,7 +91,7 @@ export function AttendanceTimezonePicker({
       }}
       disabled={disabled}
       searchable
-      searchPlaceholder='Search city or timezone...'
+      searchPlaceholder='Search city or timezone…'
       searchAriaLabel='Search attendance timezones'
       maxVisibleOptions={50}
       getOptionSearchText={(option) => {

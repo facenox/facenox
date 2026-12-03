@@ -127,7 +127,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
           const saved = await attendanceManager.updateGroup(context.groupId, {
             settings: newSettings
           })
-          if (saved === false) throw new Error('Group settings were not saved.')
+          if (saved === false) throw new Error('Group rules were not saved.')
           context.confirmed = { ...context.confirmed, settings: newSettings }
           if (isCurrent()) {
             setSelectedGroup(context.confirmed)
@@ -139,7 +139,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
             applySettings(context.confirmed)
             setSelectedGroup(context.confirmed)
             onGroupsChanged?.(context.confirmed)
-            setSaveError('Could not save group settings. Last saved settings restored. Try again.')
+            setSaveError('Could not save group rules. Last saved rules restored. Try again.')
           }
         }
       }

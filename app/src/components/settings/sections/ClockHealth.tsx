@@ -91,8 +91,7 @@ export function ClockHealth({
                   'Reports, exports, and manual corrections use this timezone.',
                   cloudConfigStatus !== 'ready' ?
                     'Cloud management status must load before this setting can be changed.'
-                  : isPaired ?
-                    'Your Cloud location manages this setting. Change it in Facenox Cloud under Manage > Locations.'
+                  : isPaired ? 'Your Cloud location manages this setting. Change it in Facenox Cloud → Locations.'
                   : 'Change this only when the attendance location moves to another timezone.'
                 ]}
                 side='right'

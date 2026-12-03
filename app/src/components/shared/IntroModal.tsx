@@ -178,7 +178,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
     }
     const logCount = directorySummary.records + directorySummary.sessions
     if (logCount > 0) {
-      parts.push(`${logCount} ${logCount === 1 ? 'attendance log' : 'attendance logs'}`)
+      parts.push(`${logCount} ${logCount === 1 ? 'attendance record' : 'attendance records'}`)
     }
     return parts.length > 0 ? parts.join(', ') : 'existing local directory data'
   }
@@ -319,7 +319,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
               onChange={(e) => setMigrateConfirmed(e.target.checked)}
               className='mt-0.5 accent-cyan-400'
             />
-            <span>I confirm these local members and logs belong to this new Cloud location.</span>
+            <span>I confirm these local members and attendance records belong to this new Cloud location.</span>
           </label>
           <div className={`flex items-center gap-2 ${align === 'center' ? 'justify-center' : ''}`}>
             <button

@@ -332,7 +332,9 @@ function TablePagination({
   return (
     <div className='bg-surface-elevated flex shrink-0 items-center justify-between border-t border-white/6 px-6 py-3'>
       <div className='flex items-center gap-2 text-[11px] text-white/55'>
-        <span className='flex h-7 items-center'>{totalItems} records</span>
+        <span className='flex h-7 items-center'>
+          {totalItems} {totalItems === 1 ? 'record' : 'records'}
+        </span>
         <Dropdown
           options={PAGE_SIZES.map((s) => ({ value: s, label: `${s} / page` }))}
           value={pageSize}

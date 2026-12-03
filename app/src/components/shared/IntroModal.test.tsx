@@ -330,7 +330,7 @@ describe('IntroModal', () => {
     render(<IntroModal initialStep={2} />)
 
     await waitFor(() => expect(api.getLocalDirectorySummary).toHaveBeenCalled(), { timeout: 5000 })
-    expect(await screen.findByText(/42 members, 3 groups, 180 attendance logs/i)).toBeInTheDocument()
+    expect(await screen.findByText(/42 members, 3 groups, 180 attendance records/i)).toBeInTheDocument()
 
     // Test backup export flow
     fireEvent.click(screen.getByRole('button', { name: 'Export backup' }))
@@ -348,7 +348,7 @@ describe('IntroModal', () => {
 
     fireEvent.click(
       screen.getByRole('checkbox', {
-        name: /I confirm these local members and logs belong to this new Cloud location/i
+        name: /I confirm these local members and attendance records belong to this new Cloud location/i
       })
     )
     expect(confirmMigrateBtn).toBeEnabled()
@@ -393,7 +393,7 @@ describe('IntroModal', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Migrate local data' }, { timeout: 5000 }))
     fireEvent.click(
       screen.getByRole('checkbox', {
-        name: /I confirm these local members and logs belong to this new Cloud location/i
+        name: /I confirm these local members and attendance records belong to this new Cloud location/i
       })
     )
     fireEvent.click(screen.getByRole('button', { name: /Yes, migrate & pair/i }))

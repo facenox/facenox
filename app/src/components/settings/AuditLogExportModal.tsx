@@ -318,7 +318,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
             {isExporting ?
               <>
                 <Loader2 className='size-3.5 animate-spin' />
-                Exporting...
+                Exporting…
               </>
             : <>Export CSV</>}
           </button>
