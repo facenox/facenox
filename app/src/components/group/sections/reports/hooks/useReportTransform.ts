@@ -178,7 +178,7 @@ export function useReportTransform(
       reason:
         column.key === 'visit_number' ? 'Only available in Visits mode.'
         : column.key === 'departure_status' ? 'Only available in Time in & time out mode.'
-        : 'Not recorded in Mode.'
+        : 'Not recorded in Attendance mode.'
     }))
   }, [finalColumns])
 
