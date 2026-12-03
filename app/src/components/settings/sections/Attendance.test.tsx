@@ -37,7 +37,7 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
     expect(screen.queryByText('Cloud Data Retention')).not.toBeInTheDocument()
 
     // Cloud plan ceiling badge is displayed inline
-    expect(screen.getByText(/Cloud plan: 30d window/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Cloud plan:/i)).not.toBeInTheDocument()
 
     // Local input is NOT disabled
     const input = screen.getByDisplayValue('14') as HTMLInputElement
@@ -92,10 +92,6 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
       screen.getByText('Automatic cleanup is off. Local attendance records are kept until you delete them.')
     ).toBeInTheDocument()
 
-    if (cloudRetentionDays === 0) {
-      expect(screen.getByText(/Cloud plan: History unavailable/i)).toBeInTheDocument()
-    }
-
     fireEvent.click(switchEl)
     expect(onDataRetentionChange).toHaveBeenCalledWith(90)
   })
@@ -131,7 +127,6 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
       />
     )
 
-    expect(screen.getByText(/Cloud plan: Unlimited/i)).toBeInTheDocument()
     const switchEl = screen.getByRole('switch', { name: 'Retention policy' })
     expect(switchEl).toHaveAttribute('aria-checked', 'false')
 

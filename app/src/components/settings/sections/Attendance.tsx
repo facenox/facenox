@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Cloud, Check, X, RotateCw, Eye, EyeOff, Copy } from 'lucide-react'
+import { Check, X, RotateCw, Eye, EyeOff, Copy } from 'lucide-react'
 import type { AttendanceSettings } from '@/components/settings/types'
 import { InfoPopover, Switch, Tooltip } from '@/components/shared'
 import { useUIStore } from '@/components/main/stores'
@@ -160,11 +160,6 @@ export function Attendance({
   const cloudCeiling =
     isPaired && typeof attendanceSettings.cloudRetentionDays === 'number' && attendanceSettings.cloudRetentionDays > 0 ?
       attendanceSettings.cloudRetentionDays
-    : null
-  const cloudHistoryLabel =
-    cloudCeiling ? `${cloudCeiling}d window`
-    : isPaired && attendanceSettings.cloudRetentionDays === -1 ? 'Unlimited'
-    : isPaired && attendanceSettings.cloudRetentionDays === 0 ? 'History unavailable'
     : null
 
   const rawLocalDays = attendanceSettings.dataRetentionDays ?? 0
@@ -358,11 +353,6 @@ export function Attendance({
               <div className='min-w-0 flex-1'>
                 <div className='flex items-center gap-1.5'>
                   <div className='text-sm font-medium text-white/90'>Retention policy</div>
-                  {cloudHistoryLabel && (
-                    <span className='inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400'>
-                      <Cloud className='size-2.5' /> Cloud plan: {cloudHistoryLabel}
-                    </span>
-                  )}
                   <InfoPopover
                     title='Retention policy'
                     description='Choose how many days of local attendance records to keep.'
