@@ -34,7 +34,7 @@ const SECTIONS: SectionConfig[] = [
   },
   {
     id: 'settings',
-    label: 'Group rules',
+    label: 'Rules',
     shortcut: '4'
   }
 ]

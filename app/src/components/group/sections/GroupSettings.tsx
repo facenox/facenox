@@ -245,7 +245,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
         {saveError && <ErrorMessage message={saveError} />}
         <div className='overflow-hidden'>
           <div className='pt-6 pb-2'>
-            <h3 className='text-[10px] font-extrabold tracking-[0.2em] text-white/55 uppercase'>Group rules</h3>
+            <h3 className='text-[10px] font-extrabold tracking-[0.2em] text-white/55 uppercase'>Rules</h3>
           </div>
 
           <div className='py-2'>

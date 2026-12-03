@@ -45,7 +45,7 @@ describe('GroupSettings Component (Two-Tiered Group Scope)', () => {
 
     render(<GroupSettings group={group} />)
 
-    expect(screen.getByText(/Group rules/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Rules$/i)).toBeInTheDocument()
     expect(screen.getByText('Late tracking')).toBeInTheDocument()
     expect(screen.getAllByText('Time in & time out').length).toBeGreaterThan(0)
     expect(screen.getByText('Exact')).toBeInTheDocument()

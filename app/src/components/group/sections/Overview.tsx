@@ -281,7 +281,7 @@ export function Overview({ group, members, onAddMember }: OverviewProps) {
               disabledTooltipText={
                 <span>
                   Late tracking is disabled for this group. Enable it in{' '}
-                  <span className='font-medium text-cyan-400'>Group rules</span> to flag and count late arrivals.
+                  <span className='font-medium text-cyan-400'>Rules</span> to flag and count late arrivals.
                 </span>
               }
             />
