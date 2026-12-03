@@ -28,13 +28,13 @@ export function formatAttendanceTime(value: AttendanceTimeValue, timeZone?: stri
   if (Number.isNaN(date.getTime())) return '—'
 
   try {
-    return date.toLocaleTimeString([], {
+    return date.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       ...(timeZone ? { timeZone } : {})
     })
   } catch {
-    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   }
 }
 
@@ -80,6 +80,30 @@ export function formatAttendanceDate(value: AttendanceTimeValue, timeZone?: stri
       month: 'short',
       day: 'numeric',
       year: 'numeric'
+    })
+  }
+}
+
+export function formatAttendanceDateTime(value: AttendanceTimeValue, timeZone?: string | null): string {
+  if (!value) return '—'
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  try {
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      ...(timeZone ? { timeZone } : {})
+    })
+  } catch {
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
     })
   }
 }

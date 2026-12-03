@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { Modal } from '@/components/common'
+import { formatAttendanceDateTime } from '@/utils/attendanceTime'
 import type { DesktopAuditLog } from '@/services/AttendanceManager'
 
 interface AuditLogExportModalProps {
@@ -231,7 +232,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
                       </div>
                     </div>
                     <time className='shrink-0 text-[10px] text-white/35'>
-                      {log.timestamp ? new Date(log.timestamp).toLocaleString() : 'Unknown time'}
+                      {log.timestamp ? formatAttendanceDateTime(log.timestamp) : 'Unknown time'}
                     </time>
                   </motion.div>
                 ))

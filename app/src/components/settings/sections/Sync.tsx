@@ -10,6 +10,7 @@ import { DEFAULT_REMOTE_BASE_URL, DEFAULT_SYNC_INTERVAL_MINUTES, isOfficialCloud
 import { parseSyncError } from './syncErrorUtils.js'
 import { refreshCloudSyncConfig, useCloudSyncConfig, type RemoteSyncConfig } from '@/services/cloudSyncState'
 import { getEffectiveRemoteUrl } from '@/hooks/useCloudPairing'
+import { formatAttendanceDateTime } from '@/utils/attendanceTime'
 
 export type { RemoteSyncConfig } from '@/services/cloudSyncState'
 
@@ -273,7 +274,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                               )}
                               <span>
                                 {config.lastSyncedAt ?
-                                  `Last synced ${new Date(config.lastSyncedAt).toLocaleString()}`
+                                  `Last synced ${formatAttendanceDateTime(config.lastSyncedAt)}`
                                 : 'No completed sync yet'}
                               </span>
                             </div>
@@ -296,7 +297,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                             )}
                             <span>
                               {config.lastSyncedAt ?
-                                `Last synced ${new Date(config.lastSyncedAt).toLocaleString()}`
+                                `Last synced ${formatAttendanceDateTime(config.lastSyncedAt)}`
                               : 'No completed sync yet'}
                             </span>
                           </div>
@@ -354,7 +355,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                       }
                       <div className='text-[11px] text-white/40'>
                         {config.lastSyncedAt ?
-                          `Last synced ${new Date(config.lastSyncedAt).toLocaleString()}`
+                          `Last synced ${formatAttendanceDateTime(config.lastSyncedAt)}`
                         : 'Ready to sync'}
                       </div>
                     </div>

@@ -1,4 +1,5 @@
 import type { AttendanceRecord } from '@/components/main/types'
+import { addAttendanceDays, getAttendanceDateString, getAttendanceWeekStart } from '@/utils/attendanceTime'
 
 export type AttendanceSortField = 'time' | 'name'
 export type AttendanceSortOrder = 'asc' | 'desc'
@@ -12,6 +13,7 @@ interface ProcessAttendanceRecordsOptions {
   sortField: AttendanceSortField
   sortOrder: AttendanceSortOrder
   today?: Date
+  timeZone?: string | null
 }
 
 export function processAttendanceRecords({
@@ -21,7 +23,8 @@ export function processAttendanceRecords({
   searchQuery,
   sortField,
   sortOrder,
-  today = new Date()
+  today = new Date(),
+  timeZone
 }: ProcessAttendanceRecordsOptions): AttendanceRecord[] {
   if (!recentAttendance.length) {
     return []
@@ -30,25 +33,22 @@ export function processAttendanceRecords({
   let filtered = [...recentAttendance]
 
   if (recordScope === 'today') {
-    const todayString = today.toDateString()
-    filtered = filtered.filter((record) => record.timestamp.toDateString() === todayString)
+    const todayString = getAttendanceDateString(today, timeZone)
+    filtered = filtered.filter(
+      (record) => getAttendanceDateString(record.timestamp, record.timestamp_timezone || timeZone) === todayString
+    )
   } else if (recordScope === 'yesterday') {
-    const yesterday = new Date(today)
-    yesterday.setDate(yesterday.getDate() - 1)
-    const yesterdayString = yesterday.toDateString()
-    filtered = filtered.filter((record) => record.timestamp.toDateString() === yesterdayString)
+    const todayString = getAttendanceDateString(today, timeZone)
+    const yesterdayString = addAttendanceDays(todayString, -1)
+    filtered = filtered.filter(
+      (record) => getAttendanceDateString(record.timestamp, record.timestamp_timezone || timeZone) === yesterdayString
+    )
   } else if (recordScope === 'week') {
-    // This week: Monday to today
-    const monday = new Date(today)
-    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
-    monday.setHours(0, 0, 0, 0)
-
-    const endOfWeek = new Date(today)
-    endOfWeek.setHours(23, 59, 59, 999)
-
+    const todayString = getAttendanceDateString(today, timeZone)
+    const weekStartString = getAttendanceWeekStart(todayString)
     filtered = filtered.filter((record) => {
-      const recordTime = record.timestamp.getTime()
-      return recordTime >= monday.getTime() && recordTime <= endOfWeek.getTime()
+      const recordDate = getAttendanceDateString(record.timestamp, record.timestamp_timezone || timeZone)
+      return recordDate >= weekStartString && recordDate <= todayString
     })
   }
 
@@ -93,7 +93,10 @@ export function limitAttendanceRecords(processedRecords: AttendanceRecord[], dis
   return processedRecords.slice(0, displayLimit)
 }
 
-export function buildRecordCheckInStatusMap(processedRecords: AttendanceRecord[]): Map<string, boolean> {
+export function buildRecordCheckInStatusMap(
+  processedRecords: AttendanceRecord[],
+  timeZone?: string | null
+): Map<string, boolean> {
   const checkedInSet = new Set<string>()
   const chronologicalRecords = [...processedRecords].sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
 
@@ -101,7 +104,7 @@ export function buildRecordCheckInStatusMap(processedRecords: AttendanceRecord[]
 
   chronologicalRecords.forEach((record) => {
     const personId = record.person_id
-    const dateString = record.timestamp.toDateString()
+    const dateString = getAttendanceDateString(record.timestamp, record.timestamp_timezone || timeZone)
     const key = `${personId}_${dateString}`
 
     if (!checkedInSet.has(key)) {

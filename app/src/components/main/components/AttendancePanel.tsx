@@ -404,9 +404,10 @@ export const AttendancePanel = memo(function AttendancePanel({
       recordScope: effectiveRecordScope,
       searchQuery,
       sortField: 'time',
-      sortOrder: 'desc'
+      sortOrder: 'desc',
+      timeZone: attendanceTimezone
     })
-  }, [recentAttendance, displayNameMap, effectiveRecordScope, searchQuery])
+  }, [recentAttendance, displayNameMap, effectiveRecordScope, searchQuery, attendanceTimezone])
 
   const visibleRecords = useMemo(() => {
     return limitAttendanceRecords(processedRecords, displayLimit)
@@ -633,7 +634,7 @@ export const AttendancePanel = memo(function AttendancePanel({
                   transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                   className='space-y-0.5'>
                   {(() => {
-                    const recordCheckInStatus = buildRecordCheckInStatusMap(processedRecords)
+                    const recordCheckInStatus = buildRecordCheckInStatusMap(processedRecords, attendanceTimezone)
 
                     return visibleRecords.map((record, idx) => {
                       const member = memberMap.get(record.person_id)
