@@ -103,7 +103,7 @@ export function Groups({
               {filtered.map((group) => (
                 <div
                   key={group.id}
-                  className='group/row flex w-full items-center justify-between gap-4 border-b border-l-2 border-b-white/[0.03] border-l-transparent px-6 py-2.5 transition-all duration-200 hover:border-l-cyan-400/70 hover:bg-white/[0.02]'>
+                  className='group/row flex w-full items-center justify-between gap-4 border-b border-l-2 border-b-white/[0.03] border-l-transparent px-6 py-2.5 transition-all duration-200 last:border-b-0 hover:border-l-cyan-400/70 hover:bg-white/[0.02]'>
                   <button
                     aria-label={`Open ${group.name} members`}
                     className='min-w-0 flex-1 text-left text-white/85 transition-colors hover:text-white'

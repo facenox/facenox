@@ -629,7 +629,7 @@ export function Members({
                     paddingBottom: `${paddingBottom}px`
                   }}>
                   {visibleMembers.map((member, idx) => (
-                    <div key={member.person_id || `member-${idx}`} data-member-row>
+                    <div key={member.person_id || `member-${idx}`} data-member-row className='group/member-wrap'>
                       <MemberRow
                         member={member}
                         isSelected={selectedIds.has(member.person_id)}

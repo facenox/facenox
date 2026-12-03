@@ -29,7 +29,7 @@ export const MemberRow = React.memo(
     return (
       <div
         onClick={() => onToggleSelect?.(member.person_id)}
-        className={`group flex w-full items-center justify-between gap-4 border-b border-l-2 px-6 py-2.5 transition-all duration-200 ${
+        className={`group flex w-full items-center justify-between gap-4 border-b border-l-2 px-6 py-2.5 transition-all duration-200 group-last/member-wrap:border-b-0 ${
           onToggleSelect ? 'cursor-pointer' : ''
         } ${
           isSelected ?
