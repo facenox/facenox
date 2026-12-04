@@ -74,6 +74,7 @@ export function useBulkEnrollment(
             resolve(imageDataUrl)
           }
         }
+        img.onerror = () => resolve(imageDataUrl)
         img.src = imageDataUrl
       })
     },
