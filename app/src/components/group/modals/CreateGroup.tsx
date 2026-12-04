@@ -76,7 +76,7 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
   }
 
   const handleCreate = async () => {
-    if (!name.trim()) return
+    if (!name.trim() || loading) return
 
     // First click when duplicate: surface warning and switch to "Create Anyway" mode
     if (isDuplicate && !confirmDuplicate) {
