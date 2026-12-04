@@ -315,8 +315,10 @@ export default function Main() {
   })
 
   useEffect(() => {
+    stopCameraRef.current = stopCamera
     globalStopCamera = stopCamera
     return () => {
+      stopCameraRef.current = null
       globalStopCamera = null
     }
   }, [stopCamera])
