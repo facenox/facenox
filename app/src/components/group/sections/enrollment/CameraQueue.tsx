@@ -1,7 +1,8 @@
 import { Tooltip } from '@/components/shared'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, FastForward, Users } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, FastForward, Users, X } from 'lucide-react'
+import { ErrorText } from '@/components/common/ErrorText'
 import { attendanceManager, backendService } from '@/services'
 import { generateDisplayNames } from '@/utils'
 import type { AttendanceGroup, AttendanceMember } from '@/types/recognition'
@@ -65,6 +66,7 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
   const cameraContainerRef = useRef<HTMLDivElement | null>(null)
 
   const currentMember = memberQueue[currentIndex]
+  const visibleError = error || cameraError
   const totalMembers = memberQueue.length
   const isQueueFinished = useMemo(() => {
     return (
@@ -231,11 +233,6 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
       return
     }
 
-    // Update status
-    setMemberQueue((prev) =>
-      prev.map((m, idx) => (idx === currentIndex ? { ...m, status: 'capturing' as CaptureStatus } : m))
-    )
-
     canvas.width = width
     canvas.height = height
     const ctx = canvas.getContext('2d')
@@ -243,6 +240,11 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
       setError('Could not capture a photo. Try again.')
       return
     }
+
+    // Update status
+    setMemberQueue((prev) =>
+      prev.map((m, idx) => (idx === currentIndex ? { ...m, status: 'capturing' as CaptureStatus } : m))
+    )
 
     // Mirror the capture to match preview
     ctx.scale(-1, 1)
@@ -396,18 +398,21 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
   // Automatically start camera in queue mode if queue is started and not already streaming
   useEffect(() => {
     let active = true
-    if (currentMember && !isStreaming && !showCompletion && !isQueueFinished) {
+    if (currentMember && !isStreaming && !cameraError && !showCompletion && !isQueueFinished) {
       const timer = setTimeout(() => {
         if (active) {
           startCamera()
         }
       }, 100)
-      return () => clearTimeout(timer)
+      return () => {
+        active = false
+        clearTimeout(timer)
+      }
     }
     return () => {
       active = false
     }
-  }, [currentMember, isStreaming, showCompletion, startCamera, isQueueFinished])
+  }, [currentMember, isStreaming, cameraError, showCompletion, startCamera, isQueueFinished])
 
   useEffect(() => () => stopCamera(), [stopCamera])
 
@@ -593,15 +598,31 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
 
                     {/* Sleek, non-blocking glassmorphic warning toast at the bottom center of viewport */}
                     <AnimatePresence>
-                      {error && (
+                      {visibleError && (
                         <motion.div
+                          role='alert'
                           initial={{ opacity: 0, y: 10, scale: 0.95 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 10, scale: 0.95 }}
                           transition={{ duration: 0.22, ease: 'easeOut' }}
                           className='pointer-events-auto absolute bottom-4 left-1/2 z-20 flex max-w-[85%] -translate-x-1/2 items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-950/85 px-4 py-2.5 text-center text-[11px] font-medium text-rose-200'>
                           <AlertCircle className='size-4 shrink-0 text-rose-400' />
-                          <span>{error}</span>
+                          <ErrorText message={visibleError} />
+                          {!error && cameraError ?
+                            <button
+                              type='button'
+                              onClick={() => void startCamera()}
+                              className='focus-ring shrink-0 rounded px-2 py-1 text-white hover:bg-white/10 focus-visible:outline'>
+                              Retry camera
+                            </button>
+                          : <button
+                              type='button'
+                              aria-label='Dismiss error'
+                              onClick={() => setError(null)}
+                              className='focus-ring shrink-0 rounded p-1 hover:bg-white/10 focus-visible:outline'>
+                              <X className='size-4' aria-hidden='true' />
+                            </button>
+                          }
                         </motion.div>
                       )}
                     </AnimatePresence>
