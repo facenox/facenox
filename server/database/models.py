@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Optional, List
 from sqlalchemy import (
     String,
@@ -23,6 +23,13 @@ from config.models import FACE_DETECTOR_CONFIG
 
 class Base(AsyncAttrs, DeclarativeBase):
     pass
+
+
+def authoritative_utc_now() -> datetime:
+    """Return naive UTC from the monotonic time authority so sync cursors stay ordered."""
+    from services.time_authority_service import get_time_authority
+
+    return get_time_authority().current_time_utc().replace(tzinfo=None)
 
 
 class SyncMixin(AsyncAttrs):
@@ -174,8 +181,8 @@ class AttendanceRecord(Base, SyncMixin):
     modified_at_utc: Mapped[Optional[datetime]] = mapped_column(
         DateTime,
         nullable=True,
-        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
-        onupdate=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        default=authoritative_utc_now,
+        onupdate=authoritative_utc_now,
     )
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     location: Mapped[Optional[str]] = mapped_column(String, nullable=True)
@@ -245,8 +252,8 @@ class AttendanceSession(Base, SyncMixin):
     modified_at_utc: Mapped[Optional[datetime]] = mapped_column(
         DateTime,
         nullable=True,
-        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
-        onupdate=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        default=authoritative_utc_now,
+        onupdate=authoritative_utc_now,
     )
     total_hours: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     status: Mapped[str] = mapped_column(String, nullable=False, default="absent")
@@ -318,7 +325,7 @@ class AttendanceSessionDeletion(Base):
         DateTime,
         nullable=False,
         index=True,
-        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        default=authoritative_utc_now,
         server_default=func.current_timestamp(),
     )
 

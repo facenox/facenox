@@ -21,6 +21,7 @@ from database.models import (
     AttendanceSettings,
     AuditLog,
     Face,
+    authoritative_utc_now,
 )
 from time_utils import (
     get_local_timezone,
@@ -621,7 +622,7 @@ class AttendanceRepository:
 
         member.person_id = new_person_id
         modified_at_local = to_storage_local(local_now())
-        modified_at_utc = ensure_utc_aware(modified_at_local)
+        modified_at_utc = authoritative_utc_now()
         await self.session.execute(
             update(AttendanceRecord)
             .where(AttendanceRecord.member_id == member.id)
@@ -927,7 +928,7 @@ class AttendanceRepository:
         from sqlalchemy import func
 
         dynamic_set["last_modified_at"] = func.current_timestamp()
-        dynamic_set["modified_at_utc"] = func.current_timestamp()
+        dynamic_set["modified_at_utc"] = authoritative_utc_now()
 
         upsert_stmt = stmt.on_conflict_do_update(
             index_elements=["member_id", "date", "visit_number"],
