@@ -90,6 +90,8 @@ export interface MockElectronAPI extends BackendServiceAPI {
     triggerNow: Mock
     triggerDebouncedSync: Mock
     onDataChanged: Mock
+    onDirectoryChanged: Mock
+    onPolicyChanged: Mock
   }
   autoExport: {
     getConfig: Mock
@@ -279,7 +281,9 @@ export function createElectronAPIMock(): MockElectronAPI {
       restartManager: vi.fn().mockResolvedValue({ success: true, config: defaultSyncConfig }),
       triggerNow: vi.fn().mockResolvedValue({ success: true, message: 'Synced now' }),
       triggerDebouncedSync: vi.fn().mockResolvedValue(undefined),
-      onDataChanged: vi.fn().mockReturnValue(() => undefined)
+      onDataChanged: vi.fn().mockReturnValue(() => undefined),
+      onDirectoryChanged: vi.fn().mockReturnValue(() => undefined),
+      onPolicyChanged: vi.fn().mockReturnValue(() => undefined)
     },
     autoExport: {
       getConfig: vi.fn().mockResolvedValue({

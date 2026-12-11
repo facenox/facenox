@@ -74,7 +74,7 @@ export function useDatabaseManagement(
             const members = await attendanceManager.getGroupMembers(group.id)
             return { ...group, members, isLoading: false }
           } catch (error) {
-            console.error(`Error loading members for group ${group.id}:`, error)
+            console.error('Error loading members for a group:', error)
             return { ...group, members: [], isLoading: false }
           }
         })

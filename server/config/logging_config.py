@@ -3,6 +3,13 @@ import os
 import re
 
 _TOKEN_QUERY = re.compile(r"([?&]token=)[^&#\s\"']+", re.IGNORECASE)
+_IDENTIFIER_FIELD = re.compile(
+    r"(?i)(\b(?:site|organization|org|tenant|client|group|person|member|device|user|"
+    r"record|session|attendance|command|audit|face|embedding)"
+    r"[\s_-]*id\s*[=:]\s*)[^\s&\"']+"
+)
+_OPAQUE_IDENTIFIER = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9_-]{20,}(?![A-Za-z0-9])")
+_WEBSOCKET_LOG = re.compile(r'WebSocket (?P<path>[^"]+)"\s+\[(?P<status>[^]]+)\]')
 
 
 class RedactLocalToken(logging.Filter):
@@ -15,6 +22,41 @@ class RedactLocalToken(logging.Filter):
             record.msg = redacted
             record.args = ()
         return True
+
+
+class CompactConsoleFormatter(logging.Formatter):
+    """Keep console output compact while preserving useful request details."""
+
+    _ACCESS_LOG = re.compile(
+        r'"(?P<method>\S+)\s+(?P<path>\S+)\s+HTTP/[^\"]+"\s+'
+        r"(?P<status>\d{3})(?:\s|$)"
+    )
+
+    def format(self, record: logging.LogRecord) -> str:
+        message = record.getMessage()
+        if record.name == "uvicorn.access":
+            match = self._ACCESS_LOG.search(message)
+            if match:
+                path = match.group("path").split("?", maxsplit=1)[0]
+                message = f"{match.group('method')} {path} {match.group('status')}"
+        elif record.name == "uvicorn.error":
+            match = _WEBSOCKET_LOG.search(message)
+            if match:
+                path = match.group("path").split("?", maxsplit=1)[0]
+                message = f"WebSocket {path} [{match.group('status')}]"
+
+        message = _IDENTIFIER_FIELD.sub(r"\1[id]", message)
+        message = _OPAQUE_IDENTIFIER.sub("[id]", message)
+
+        timestamp = self.formatTime(record, "%H:%M:%S")
+        formatted = f"{timestamp} {record.levelname} {message}"
+        if record.exc_info:
+            formatted += "\n" + self.formatException(record.exc_info)
+        elif record.exc_text:
+            formatted += "\n" + record.exc_text
+        if record.stack_info:
+            formatted += "\n" + self.formatStack(record.stack_info)
+        return formatted
 
 
 class AccessLogFilter(logging.Filter):
@@ -64,12 +106,15 @@ def get_logging_config():
             "default": {
                 "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
             },
+            "console": {
+                "()": CompactConsoleFormatter,
+            },
         },
         "handlers": {
             "console": {
                 "class": "logging.StreamHandler",
                 "level": "INFO",
-                "formatter": "default",
+                "formatter": "console",
                 "filters": ["redact_local_token"],
                 "stream": "ext://sys.stdout",
             },

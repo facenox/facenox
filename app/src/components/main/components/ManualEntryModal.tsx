@@ -49,18 +49,24 @@ export const ManualEntryModal = ({
   }, [searchQuery])
 
   useEffect(() => {
-    if (!currentGroup?.id) return
+    if (!isOpen || !currentGroup?.id) return
+    let isActive = true
     const fetchPersons =
       currentGroup.id === 'all' ? attendanceManager.getMembers() : attendanceManager.getGroupPersons(currentGroup.id)
 
     fetchPersons
       .then((persons: AttendanceMember[]) => {
+        if (!isActive) return
         const map = new Map<string, boolean>()
         persons.forEach((p) => map.set(p.person_id, p.has_face_data ?? false))
         setFaceDataMap(map)
       })
       .catch(() => {})
-  }, [currentGroup?.id])
+
+    return () => {
+      isActive = false
+    }
+  }, [isOpen, currentGroup?.id])
 
   const sortedAllMembers = useMemo(() => {
     const query = searchQuery.toLowerCase().trim()

@@ -67,6 +67,39 @@ describe('preload bridge', () => {
     expect(mockSend).toHaveBeenCalledWith('app:ready')
   })
 
+  it('exposes focused sync policy and directory listeners', async () => {
+    await import('@/electron/preload')
+
+    const exposedEntries = Object.fromEntries(mockExposeInMainWorld.mock.calls) as Record<
+      string,
+      Record<string, unknown>
+    >
+    const electronAPI = exposedEntries.electronAPI as {
+      sync: {
+        onDirectoryChanged: (callback: () => void) => () => void
+        onPolicyChanged: (callback: () => void) => () => void
+      }
+    }
+    const directoryChanged = vi.fn()
+    const policyChanged = vi.fn()
+    const unsubscribeDirectory = electronAPI.sync.onDirectoryChanged(directoryChanged)
+    const unsubscribePolicy = electronAPI.sync.onPolicyChanged(policyChanged)
+    const directoryListener = mockOn.mock.calls.find(([channel]) => channel === 'sync:directory-changed')?.[1]
+    const policyListener = mockOn.mock.calls.find(([channel]) => channel === 'sync:policy-changed')?.[1]
+
+    expect(directoryListener).toBeTypeOf('function')
+    expect(policyListener).toBeTypeOf('function')
+    directoryListener?.()
+    policyListener?.()
+    expect(directoryChanged).toHaveBeenCalledOnce()
+    expect(policyChanged).toHaveBeenCalledOnce()
+
+    unsubscribeDirectory()
+    unsubscribePolicy()
+    expect(mockRemoveListener).toHaveBeenCalledWith('sync:directory-changed', directoryListener)
+    expect(mockRemoveListener).toHaveBeenCalledWith('sync:policy-changed', policyListener)
+  })
+
   it('returns unsubscribe functions for listener-based APIs and removes the same handler', async () => {
     await import('@/electron/preload')
 

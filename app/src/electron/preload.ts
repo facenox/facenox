@@ -162,6 +162,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
       const listener = () => callback()
       ipcRenderer.on('sync:data-changed', listener)
       return () => ipcRenderer.removeListener('sync:data-changed', listener)
+    },
+    onDirectoryChanged: (callback: () => void) => {
+      const listener = () => callback()
+      ipcRenderer.on('sync:directory-changed', listener)
+      return () => ipcRenderer.removeListener('sync:directory-changed', listener)
+    },
+    onPolicyChanged: (callback: () => void) => {
+      const listener = () => callback()
+      ipcRenderer.on('sync:policy-changed', listener)
+      return () => ipcRenderer.removeListener('sync:policy-changed', listener)
     }
   },
 

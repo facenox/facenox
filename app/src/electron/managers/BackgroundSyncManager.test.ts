@@ -148,6 +148,29 @@ describe('BackgroundSyncManager', () => {
     expect(mockStore['sync.policy.forceLiveness']).toBe(false)
   })
 
+  it('applies a repeated policy only once within a sync run', async () => {
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const manager = new BackgroundSyncManager() as unknown as {
+      createPolicyApplier(): (policy?: Record<string, unknown> | null) => Promise<void>
+    }
+    vi.mocked(fetch).mockResolvedValue(new Response('{}'))
+    const applyPolicy = manager.createPolicyApplier()
+    const policy = { forceLiveness: true, timezone: 'Asia/Manila' }
+
+    await applyPolicy(policy)
+    await applyPolicy({ timezone: 'Asia/Manila', forceLiveness: true })
+
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledWith(
+      'http://127.0.0.1:8000/attendance/settings',
+      expect.objectContaining({ body: JSON.stringify({ attendance_timezone: 'Asia/Manila' }) })
+    )
+    expect(fetch).toHaveBeenCalledWith(
+      'http://127.0.0.1:8000/attendance/settings/cloud-liveness',
+      expect.objectContaining({ body: JSON.stringify({ force_liveness_detection: true }) })
+    )
+  })
+
   it('does not publish enforced liveness when the backend rejects the policy', async () => {
     const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
     const manager = new BackgroundSyncManager() as unknown as {

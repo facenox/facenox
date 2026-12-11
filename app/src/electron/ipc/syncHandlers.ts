@@ -886,6 +886,8 @@ export function registerSyncHandlers() {
     )
     syncManager.stop()
 
+    if (clearLocalData) state.mainWindow?.webContents.send('sync:directory-changed')
+    state.mainWindow?.webContents.send('sync:policy-changed')
     state.mainWindow?.webContents.send('sync:data-changed')
 
     return {
@@ -939,6 +941,8 @@ export function registerSyncHandlers() {
       return null
     })
 
+    state.mainWindow?.webContents.send('sync:directory-changed')
+    state.mainWindow?.webContents.send('sync:policy-changed')
     state.mainWindow?.webContents.send('sync:data-changed')
 
     return {
@@ -1138,6 +1142,8 @@ export function registerSyncHandlers() {
       }
 
       const result = (await importRes.json()) as { message?: string }
+      state.mainWindow?.webContents.send('sync:directory-changed')
+      state.mainWindow?.webContents.send('sync:policy-changed')
       syncManager.triggerDebouncedSync(1000)
       return { success: true, message: result.message }
     } catch (error) {

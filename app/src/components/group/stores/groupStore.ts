@@ -24,7 +24,13 @@ interface GroupState {
 
   fetchGroups: () => Promise<void>
   fetchGroupDetails: (groupId: string) => Promise<void>
-  fetchOverviewData: (groupId: string, start: string, end: string, forceLoading?: boolean) => Promise<void>
+  fetchOverviewData: (
+    groupId: string,
+    start: string,
+    end: string,
+    forceLoading?: boolean,
+    options?: { skipIfCached?: boolean }
+  ) => Promise<void>
   deleteGroup: (groupId: string) => Promise<void>
   exportData: () => Promise<void>
 
@@ -119,7 +125,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
     }
   },
 
-  fetchOverviewData: async (groupId: string, start: string, end: string, forceLoading = false) => {
+  fetchOverviewData: async (groupId: string, start: string, end: string, forceLoading = false, options) => {
     const cacheKey = `${start}_${end}`
     const requestKey = `${groupId}:${cacheKey}`
     const pendingRequest = overviewDataRequests.get(requestKey)
@@ -127,6 +133,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
 
     const hasCachedStats = !!get().overviewStats[groupId]
     const hasCachedRecords = !!get().overviewRecords[groupId]?.[cacheKey]
+    if (options?.skipIfCached && hasCachedStats && hasCachedRecords) return
     if (forceLoading || !hasCachedStats || !hasCachedRecords) {
       set({ loading: true, error: null })
     }

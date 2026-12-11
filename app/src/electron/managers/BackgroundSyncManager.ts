@@ -420,8 +420,20 @@ export class BackgroundSyncManager {
       }
     }
 
-    // Broadcast the updated policy immediately so the UI reflects locks without delay
+    // Keep sync-status consumers and local policy consumers on separate refresh channels.
+    state.mainWindow?.webContents.send('sync:policy-changed')
     state.mainWindow?.webContents.send('sync:data-changed')
+  }
+
+  private createPolicyApplier() {
+    const appliedPolicies = new Set<string>()
+    return async (policy?: Record<string, unknown> | null) => {
+      if (!policy || typeof policy !== 'object') return
+      const signature = JSON.stringify(Object.entries(policy).sort(([a], [b]) => a.localeCompare(b)))
+      if (appliedPolicies.has(signature)) return
+      await this.applyRemotePolicy(policy)
+      appliedPolicies.add(signature)
+    }
   }
 
   private initRealtimeListener() {
@@ -434,7 +446,7 @@ export class BackgroundSyncManager {
 
     try {
       const cleanBaseUrl = remoteBaseUrl.replace(/\/+$/, '')
-      console.log(`[Ably] Initializing realtime sync connection for site:${siteId}...`)
+      console.log('[Ably] Initializing realtime sync connection...')
 
       this.ablyClient = new Ably.Realtime({
         authCallback: async (_data, callback) => {
@@ -468,7 +480,7 @@ export class BackgroundSyncManager {
         this.ablyWasDisconnected = false
         this.ablyRetryAttempt = 0
         this.clearAblyRetryTimer()
-        console.log(`[Ably] Realtime connected. Listening on site:${siteId} for instant cloud sync.`)
+        console.log('[Ably] Realtime connected; listening for instant cloud sync.')
         const pending = persistentStore.get('sync.pendingUpload') as { rejected?: boolean } | null
         const lastStatus = persistentStore.get('sync.lastSyncStatus')
         const hasRecoverableWork = !pending?.rejected && (lastStatus === 'error' || Boolean(pending))
@@ -514,7 +526,7 @@ export class BackgroundSyncManager {
         if (payload?.deviceId && payload.deviceId !== currentDeviceId) {
           return
         }
-        console.log('[Ably] Instant remote command notification received from cloud:', message.data)
+        console.log('[Ably] Remote command notification received from cloud.')
         void this.pollCommands()
       })
 
@@ -526,7 +538,7 @@ export class BackgroundSyncManager {
         if (payload?.source === 'device_push' && payload?.deviceId && payload.deviceId === currentDeviceId) {
           return
         }
-        console.log('[Ably] Realtime sync notification received from cloud:', message.data)
+        console.log('[Ably] Realtime sync notification received from cloud.')
         // Remote notifications only download. They must not broadcast another push.
         void this.performSync(true)
       })
@@ -726,7 +738,7 @@ export class BackgroundSyncManager {
   }
 
   private async executeCommand(cmd: DeviceCommand) {
-    console.log(`[RemoteMgmt] Executing command: ${cmd.command} (${cmd.id})`)
+    console.log(`[RemoteMgmt] Executing command: ${cmd.command}.`)
     const receiptKey = `sync.commandReceipts.${cmd.id}`
     const previous = persistentStore.get(receiptKey) as { status: string; result: CommandResult } | undefined
     const retryableWipe = cmd.command === 'WIPE' && previous?.status !== 'completed'
@@ -817,6 +829,8 @@ export class BackgroundSyncManager {
               localCleanupWarning = error instanceof Error ? error.message : String(error)
             }
 
+            state.mainWindow?.webContents.send('sync:directory-changed')
+            state.mainWindow?.webContents.send('sync:policy-changed')
             if (localCleanupWarning) {
               console.error('[RemoteMgmt] Local directory cleanup failed after confirmed wipe:', localCleanupWarning)
               result = {
@@ -970,7 +984,8 @@ export class BackgroundSyncManager {
   }
 
   private async pullMetadata(
-    acknowledged: SyncAcknowledgements = emptyAcknowledgements()
+    acknowledged: SyncAcknowledgements = emptyAcknowledgements(),
+    applyPolicy: (policy?: Record<string, unknown> | null) => Promise<void> = (policy) => this.applyRemotePolicy(policy)
   ): Promise<{ success: boolean; message: string; retryable?: boolean }> {
     const { remoteBaseUrl, deviceToken, encryptionKey } = this.getSyncConfig()
     if (!remoteBaseUrl || !deviceToken) {
@@ -1035,7 +1050,7 @@ export class BackgroundSyncManager {
         if (pullPayload.schema_version !== 2)
           throw new Error('Cloud must be updated before this desktop can sync safely.')
         if (pullPayload.policy && pageCount === 1) {
-          await this.applyRemotePolicy(pullPayload.policy)
+          await applyPolicy(pullPayload.policy)
         }
 
         const importResponse = await fetch(`${backendService.getUrl()}/attendance/import-metadata`, {
@@ -1100,7 +1115,7 @@ export class BackgroundSyncManager {
               })
             } catch (err) {
               totalDecryptFailures++
-              console.warn(`[Sync] Failed to decrypt embedding for ${fe.person_id}:`, err)
+              console.warn('[Sync] Failed to decrypt a face embedding:', err)
             }
           }
 
@@ -1147,6 +1162,7 @@ export class BackgroundSyncManager {
       }
 
       console.log(`[Sync] Automatic metadata pull completed (${pageCount} page${pageCount > 1 ? 's' : ''}).${pullMsg}`)
+      state.mainWindow?.webContents.send('sync:directory-changed')
       state.mainWindow?.webContents.send('sync:data-changed')
 
       return {
@@ -1180,6 +1196,7 @@ export class BackgroundSyncManager {
     if (!remoteBaseUrl || !siteId || !deviceId || !deviceToken)
       return { success: false, message: 'Device connection is incomplete.' }
     this.isSyncing = true
+    const applyPolicy = this.createPolicyApplier()
     this.abortController = new AbortController()
     this.idlePromise = new Promise((resolve) => {
       this.finishSync = resolve
@@ -1434,7 +1451,7 @@ export class BackgroundSyncManager {
             pending.next = i + 1
             pending.acknowledged = acknowledged
             persistentStore.set('sync.pendingUpload', pending)
-            await this.applyRemotePolicy(result.policy)
+            await applyPolicy(result.policy)
           }
           const storedDeferred = persistentStore.get('sync.deferredMemberIds')
           const previouslyDeferred =
@@ -1496,7 +1513,7 @@ export class BackgroundSyncManager {
       }
       // Downloads must remain available during quota/validation/upload failures.
       if (this.suspended) return { success: false, message: 'Sync cancelled for disconnect.' }
-      const pull = await this.pullMetadata(acknowledged)
+      const pull = await this.pullMetadata(acknowledged, applyPolicy)
       const success = !pushError && !keyError && pull.success
       const message = [
         pushError ? `Upload failed: ${pushError}.`

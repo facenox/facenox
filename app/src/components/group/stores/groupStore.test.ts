@@ -122,6 +122,19 @@ describe('groupStore', () => {
     })
   })
 
+  it('reuses a completed overview snapshot when the caller allows cached data', async () => {
+    const store = await loadStore()
+    store.setState({
+      overviewStats: { 'group-1': { present: 1 } as never },
+      overviewRecords: { 'group-1': { '2026-12-12_2026-12-12': [] } }
+    })
+
+    await store.getState().fetchOverviewData('group-1', '2026-12-12', '2026-12-12', false, { skipIfCached: true })
+
+    expect(mockAttendanceManager.getGroupStats).not.toHaveBeenCalled()
+    expect(mockAttendanceManager.getRecords).not.toHaveBeenCalled()
+  })
+
   it('shares an in-flight overview request for the same group and date range', async () => {
     const store = await loadStore()
     const stats = deferred<Record<string, unknown>>()

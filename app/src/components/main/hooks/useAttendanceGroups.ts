@@ -103,6 +103,7 @@ async function loadSelectedGroupData(
   options: {
     preserveExisting?: boolean
     delaySkeleton?: boolean
+    skipCachedOverview?: boolean
     onResolvedData?: (members: AttendanceMember[], records: AttendanceRecord[]) => void
   } = {}
 ): Promise<void> {
@@ -173,7 +174,7 @@ async function loadSelectedGroupData(
       const today = getAttendanceDateString(new Date(), useAttendanceStore.getState().attendanceTimezone)
       useGroupStore
         .getState()
-        .fetchOverviewData(groupId, today, today)
+        .fetchOverviewData(groupId, today, today, false, { skipIfCached: options.skipCachedOverview })
         .catch(() => {})
     }
 
@@ -532,6 +533,7 @@ export function useAttendanceGroups(
     }
 
     loadSelectedGroupData(currentGroup.id, {
+      skipCachedOverview: true,
       onResolvedData: (members, records) => cachePanelData(currentGroup.id, members, records)
     }).catch((error) => {
       console.error('Failed to load initial group data:', error)
@@ -539,8 +541,12 @@ export function useAttendanceGroups(
   }, [cachePanelData, isShellReady, currentGroup?.id])
 
   useEffect(() => {
-    if (!window.electronAPI?.sync?.onDataChanged) return
+    const sync = window.electronAPI?.sync
+    if (!sync?.onPolicyChanged && !sync?.onDirectoryChanged) return
     let active = true
+    let settingsRefreshTimer: ReturnType<typeof setTimeout> | null = null
+    let directoryRefreshTimer: ReturnType<typeof setTimeout> | null = null
+
     const refreshSettings = async () => {
       const requestId = ++settingsRefreshRequestRef.current
       try {
@@ -554,19 +560,28 @@ export function useAttendanceGroups(
         console.error('Failed to refresh attendance settings:', error)
       }
     }
-    let refreshTimer: ReturnType<typeof setTimeout> | null = null
-    const cleanup = window.electronAPI.sync.onDataChanged(() => {
-      if (refreshTimer !== null) clearTimeout(refreshTimer)
-      refreshTimer = setTimeout(() => {
-        refreshTimer = null
+
+    const cleanupPolicy = sync.onPolicyChanged?.(() => {
+      if (settingsRefreshTimer !== null) clearTimeout(settingsRefreshTimer)
+      settingsRefreshTimer = setTimeout(() => {
+        settingsRefreshTimer = null
         void refreshSettings()
+      }, 300)
+    })
+    const cleanupDirectory = sync.onDirectoryChanged?.(() => {
+      if (directoryRefreshTimer !== null) clearTimeout(directoryRefreshTimer)
+      directoryRefreshTimer = setTimeout(() => {
+        directoryRefreshTimer = null
         void refreshAttendanceData()
       }, 300)
     })
+
     return () => {
       active = false
-      if (refreshTimer !== null) clearTimeout(refreshTimer)
-      cleanup()
+      if (settingsRefreshTimer !== null) clearTimeout(settingsRefreshTimer)
+      if (directoryRefreshTimer !== null) clearTimeout(directoryRefreshTimer)
+      cleanupPolicy?.()
+      cleanupDirectory?.()
     }
   }, [refreshAttendanceData])
 

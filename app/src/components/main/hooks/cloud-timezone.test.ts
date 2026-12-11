@@ -59,36 +59,50 @@ function mountSyncListener() {
     isPanelSwitchPending: false,
     panelDataError: null
   })
-  let dataChanged!: () => void
-  vi.mocked(window.electronAPI!.sync.onDataChanged).mockImplementation((callback) => {
-    dataChanged = callback
+  let policyChanged!: () => void
+  let directoryChanged!: () => void
+  vi.mocked(window.electronAPI!.sync.onPolicyChanged).mockImplementation((callback) => {
+    policyChanged = callback
+    return () => {}
+  })
+  vi.mocked(window.electronAPI!.sync.onDirectoryChanged).mockImplementation((callback) => {
+    directoryChanged = callback
     return () => {}
   })
   const hook = renderHook(useAttendanceGroups)
-  return { ...hook, dataChanged: () => dataChanged() }
+  return {
+    ...hook,
+    policyChanged: () => policyChanged(),
+    directoryChanged: () => directoryChanged()
+  }
 }
 
-it("refreshes the renderer's timezone from the backend after a Cloud policy change", async () => {
-  const { dataChanged } = mountSyncListener()
-  // The main process broadcasts this after persisting a new site timezone in the backend.
-  act(() => dataChanged())
+it('refreshes timezone on policy changes without reloading the directory', async () => {
+  const { policyChanged, directoryChanged } = mountSyncListener()
+  // A policy update changes settings, but not groups or their members.
+  act(() => policyChanged())
+  await flushSyncRefresh()
+  expect(manager.getSettings).toHaveBeenCalledWith({ forceRefresh: true })
+  expect(manager.getGroups).not.toHaveBeenCalled()
+  expect(manager.getGroupMembers).not.toHaveBeenCalled()
+  expect(useAttendanceStore.getState().attendanceTimezone).toBe('Australia/Sydney')
+
+  act(() => directoryChanged())
   await flushSyncRefresh()
   expect(manager.getGroups).toHaveBeenCalled()
   expect(manager.getGroupMembers).toHaveBeenCalled()
-  expect(manager.getSettings).toHaveBeenCalledWith({ forceRefresh: true })
-  expect(useAttendanceStore.getState().attendanceTimezone).toBe('Australia/Sydney')
 })
 
 it('preserves the displayed timezone if the refresh fails', async () => {
-  const { dataChanged } = mountSyncListener()
+  const { policyChanged } = mountSyncListener()
   manager.getSettings.mockRejectedValueOnce(new Error('Backend offline'))
-  act(() => dataChanged())
+  act(() => policyChanged())
   await flushSyncRefresh()
   expect(useAttendanceStore.getState().attendanceTimezone).toBe('Asia/Manila')
 })
 
 it('ignores older timezone responses and responses after unmount', async () => {
-  const { dataChanged, unmount } = mountSyncListener()
+  const { policyChanged, unmount } = mountSyncListener()
   let resolveOld!: (settings: { attendance_timezone: string }) => void
   manager.getSettings.mockReturnValueOnce(
     new Promise((resolve) => {
@@ -96,11 +110,11 @@ it('ignores older timezone responses and responses after unmount', async () => {
     })
   )
 
-  act(() => dataChanged())
+  act(() => policyChanged())
   await flushSyncRefresh()
   expect(manager.getSettings).toHaveBeenCalledTimes(1)
 
-  act(() => dataChanged())
+  act(() => policyChanged())
   await flushSyncRefresh()
   expect(useAttendanceStore.getState().attendanceTimezone).toBe('Australia/Sydney')
   await act(async () => {
@@ -115,7 +129,7 @@ it('ignores older timezone responses and responses after unmount', async () => {
       resolveLast = resolve
     })
   )
-  act(() => dataChanged())
+  act(() => policyChanged())
   await flushSyncRefresh()
   unmount()
   await act(async () => {

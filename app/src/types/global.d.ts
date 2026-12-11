@@ -390,6 +390,8 @@ declare global {
     }>
     triggerDebouncedSync: () => Promise<void>
     onDataChanged: (callback: () => void) => () => void
+    onDirectoryChanged: (callback: () => void) => () => void
+    onPolicyChanged: (callback: () => void) => () => void
   }
 
   interface AutoExportAPI {
