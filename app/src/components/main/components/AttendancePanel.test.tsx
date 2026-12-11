@@ -4,7 +4,7 @@ import { AttendancePanel } from '@/components/main/components/AttendancePanel'
 import { useAttendanceStore, useUIStore } from '@/components/main/stores'
 import { createAttendanceGroup, createAttendanceMember, createAttendanceRecord } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/utils/renderWithProviders'
-import { attendanceDateTimeToDate } from '@/utils/attendanceTime'
+import { attendanceDateTimeToDate, getAttendanceDateString } from '@/utils/attendanceTime'
 
 vi.mock('@/components/shared', () => ({
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -189,7 +189,7 @@ describe('AttendancePanel', () => {
   it('shows captured attendance time after the computer timezone changes', () => {
     const group = createAttendanceGroup()
     const now = new Date()
-    const attendanceDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const attendanceDate = getAttendanceDateString(now, 'Asia/Manila')
     useAttendanceStore.setState({
       attendanceTimezone: 'Asia/Manila',
       attendanceGroups: [group],
