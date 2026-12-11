@@ -46,6 +46,7 @@ const getInitialState = () => {
 }
 
 let groupDetailsRequestId = 0
+const overviewDataRequests = new Map<string, Promise<void>>()
 
 export const useGroupStore = create<GroupState>((set, get) => ({
   ...getInitialState(),
@@ -119,45 +120,59 @@ export const useGroupStore = create<GroupState>((set, get) => ({
   },
 
   fetchOverviewData: async (groupId: string, start: string, end: string, forceLoading = false) => {
-    const hasCachedStats = !!get().overviewStats[groupId]
-    const hasCachedRecords = !!get().overviewRecords[groupId]?.[`${start}_${end}`]
     const cacheKey = `${start}_${end}`
+    const requestKey = `${groupId}:${cacheKey}`
+    const pendingRequest = overviewDataRequests.get(requestKey)
+    if (pendingRequest) return pendingRequest
 
+    const hasCachedStats = !!get().overviewStats[groupId]
+    const hasCachedRecords = !!get().overviewRecords[groupId]?.[cacheKey]
     if (forceLoading || !hasCachedStats || !hasCachedRecords) {
       set({ loading: true, error: null })
     }
 
-    try {
-      const [groupStats, records] = await Promise.all([
-        attendanceManager.getGroupStats(groupId, new Date()),
-        attendanceManager.getRecords({
-          group_id: groupId,
-          start_date: start,
-          end_date: end,
-          limit: 100
-        })
-      ])
+    const request = (async () => {
+      try {
+        const [groupStats, records] = await Promise.all([
+          attendanceManager.getGroupStats(groupId, new Date()),
+          attendanceManager.getRecords({
+            group_id: groupId,
+            start_date: start,
+            end_date: end,
+            limit: 100
+          })
+        ])
 
-      set((state) => ({
-        overviewStats: {
-          ...state.overviewStats,
-          [groupId]: groupStats
-        },
-        overviewRecords: {
-          ...state.overviewRecords,
-          [groupId]: {
-            ...(state.overviewRecords[groupId] || {}),
-            [`${cacheKey}`]: records
+        set((state) => ({
+          overviewStats: {
+            ...state.overviewStats,
+            [groupId]: groupStats
+          },
+          overviewRecords: {
+            ...state.overviewRecords,
+            [groupId]: {
+              ...(state.overviewRecords[groupId] || {}),
+              [cacheKey]: records
+            }
           }
-        }
-      }))
-    } catch (err) {
-      console.error('[GroupStore] Error in fetchOverviewData:', err)
-      set({
-        error: err instanceof Error ? err.message : 'Failed to load overview data'
-      })
+        }))
+      } catch (err) {
+        console.error('[GroupStore] Error in fetchOverviewData:', err)
+        set({
+          error: err instanceof Error ? err.message : 'Failed to load overview data'
+        })
+      } finally {
+        set({ loading: false })
+      }
+    })()
+
+    overviewDataRequests.set(requestKey, request)
+    try {
+      await request
     } finally {
-      set({ loading: false })
+      if (overviewDataRequests.get(requestKey) === request) {
+        overviewDataRequests.delete(requestKey)
+      }
     }
   },
 

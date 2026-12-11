@@ -201,11 +201,17 @@ export const useSettings = ({
     if (activeSection !== 'attendance') return
     void refreshTimeHealth(false)
     const interval = setInterval(() => void refreshTimeHealth(false), 10_000)
+    let syncRefreshTimer: ReturnType<typeof setTimeout> | null = null
     const unsubscribe = window.electronAPI?.sync?.onDataChanged?.(() => {
-      void refreshTimeHealth(false)
+      if (syncRefreshTimer !== null) clearTimeout(syncRefreshTimer)
+      syncRefreshTimer = setTimeout(() => {
+        syncRefreshTimer = null
+        void refreshTimeHealth(false)
+      }, 300)
     })
     return () => {
       clearInterval(interval)
+      if (syncRefreshTimer !== null) clearTimeout(syncRefreshTimer)
       unsubscribe?.()
       timeHealthRequest.current += 1
       onlineTimeRequest.current = null

@@ -553,8 +553,10 @@ export default function Main() {
       }, 500)
     }
 
-    // Initial load
-    void loadTimeHealth()
+    // Shell bootstrap already loads this snapshot; only fetch here if it was unavailable.
+    if (!useAttendanceStore.getState().timeHealth) {
+      void loadTimeHealth()
+    }
 
     const interval = window.setInterval(
       () => {

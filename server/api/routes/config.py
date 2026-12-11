@@ -36,8 +36,11 @@ async def apply_cloud_liveness_policy(
     settings = await repo.get_settings()
     changed = bool(settings.cloud_force_liveness) != policy.force_liveness_detection
     settings.cloud_force_liveness = policy.force_liveness_detection
-    await repo.session.commit()
-    await repo.session.refresh(settings)
+    if settings in repo.session.new or repo.session.is_modified(
+        settings, include_collections=False
+    ):
+        await repo.session.commit()
+        await repo.session.refresh(settings)
     from services.live_stream_service import LiveStreamService
 
     LiveStreamService.apply_liveness_policy(

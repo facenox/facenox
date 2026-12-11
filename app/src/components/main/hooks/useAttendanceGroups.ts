@@ -554,12 +554,18 @@ export function useAttendanceGroups(
         console.error('Failed to refresh attendance settings:', error)
       }
     }
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
     const cleanup = window.electronAPI.sync.onDataChanged(() => {
-      void refreshSettings()
-      void refreshAttendanceData()
+      if (refreshTimer !== null) clearTimeout(refreshTimer)
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null
+        void refreshSettings()
+        void refreshAttendanceData()
+      }, 300)
     })
     return () => {
       active = false
+      if (refreshTimer !== null) clearTimeout(refreshTimer)
       cleanup()
     }
   }, [refreshAttendanceData])

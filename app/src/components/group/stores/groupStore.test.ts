@@ -8,6 +8,8 @@ const mockPersistentSettings = {
 const mockAttendanceManager = {
   getGroups: vi.fn(),
   getGroupMembers: vi.fn(),
+  getGroupStats: vi.fn(),
+  getRecords: vi.fn(),
   deleteGroup: vi.fn().mockResolvedValue(true),
   exportData: vi.fn().mockResolvedValue('{"ok":true}')
 }
@@ -118,6 +120,27 @@ describe('groupStore', () => {
     expect(mockPersistentSettings.setUIState).toHaveBeenCalledWith({
       selectedGroupId: null
     })
+  })
+
+  it('shares an in-flight overview request for the same group and date range', async () => {
+    const store = await loadStore()
+    const stats = deferred<Record<string, unknown>>()
+    const records = deferred<unknown[]>()
+    mockAttendanceManager.getGroupStats.mockReturnValue(stats.promise)
+    mockAttendanceManager.getRecords.mockReturnValue(records.promise)
+
+    const first = store.getState().fetchOverviewData('group-1', '2026-12-12', '2026-12-12')
+    const second = store.getState().fetchOverviewData('group-1', '2026-12-12', '2026-12-12')
+
+    expect(mockAttendanceManager.getGroupStats).toHaveBeenCalledTimes(1)
+    expect(mockAttendanceManager.getRecords).toHaveBeenCalledTimes(1)
+
+    stats.resolve({ present: 1 })
+    records.resolve([])
+    await Promise.all([first, second])
+
+    expect(store.getState().overviewStats['group-1']).toEqual({ present: 1 })
+    expect(store.getState().overviewRecords['group-1']?.['2026-12-12_2026-12-12']).toEqual([])
   })
 
   it('fetchGroups preserves an existing selected group when it still exists', async () => {

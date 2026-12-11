@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useAttendanceGroups } from './useAttendanceGroups'
 import { useAttendanceStore } from '../stores'
 import { useGroupStore } from '@/components/group/stores'
@@ -24,10 +24,23 @@ vi.mock('@/services/PersistentSettingsService', () => ({
 }))
 
 beforeEach(() => {
+  vi.useFakeTimers()
   vi.clearAllMocks()
   manager.getSettings.mockResolvedValue({ attendance_timezone: 'Australia/Sydney' })
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+async function flushSyncRefresh() {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(300)
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
 
 function mountSyncListener() {
   const group = createAttendanceGroup({ id: 'timezone-audit' })
@@ -58,10 +71,8 @@ function mountSyncListener() {
 it("refreshes the renderer's timezone from the backend after a Cloud policy change", async () => {
   const { dataChanged } = mountSyncListener()
   // The main process broadcasts this after persisting a new site timezone in the backend.
-  await act(async () => {
-    dataChanged()
-    await Promise.resolve()
-  })
+  act(() => dataChanged())
+  await flushSyncRefresh()
   expect(manager.getGroups).toHaveBeenCalled()
   expect(manager.getGroupMembers).toHaveBeenCalled()
   expect(manager.getSettings).toHaveBeenCalledWith({ forceRefresh: true })
@@ -71,10 +82,8 @@ it("refreshes the renderer's timezone from the backend after a Cloud policy chan
 it('preserves the displayed timezone if the refresh fails', async () => {
   const { dataChanged } = mountSyncListener()
   manager.getSettings.mockRejectedValueOnce(new Error('Backend offline'))
-  await act(async () => {
-    dataChanged()
-    await Promise.resolve()
-  })
+  act(() => dataChanged())
+  await flushSyncRefresh()
   expect(useAttendanceStore.getState().attendanceTimezone).toBe('Asia/Manila')
 })
 
@@ -86,26 +95,28 @@ it('ignores older timezone responses and responses after unmount', async () => {
       resolveOld = resolve
     })
   )
-  await act(async () => {
-    dataChanged()
-    dataChanged()
-    await Promise.resolve()
-  })
+
+  act(() => dataChanged())
+  await flushSyncRefresh()
+  expect(manager.getSettings).toHaveBeenCalledTimes(1)
+
+  act(() => dataChanged())
+  await flushSyncRefresh()
   expect(useAttendanceStore.getState().attendanceTimezone).toBe('Australia/Sydney')
   await act(async () => {
     resolveOld({ attendance_timezone: 'America/Toronto' })
     await Promise.resolve()
   })
   expect(useAttendanceStore.getState().attendanceTimezone).toBe('Australia/Sydney')
+
   let resolveLast!: (settings: { attendance_timezone: string }) => void
   manager.getSettings.mockReturnValueOnce(
     new Promise((resolve) => {
       resolveLast = resolve
     })
   )
-  act(() => {
-    dataChanged()
-  })
+  act(() => dataChanged())
+  await flushSyncRefresh()
   unmount()
   await act(async () => {
     resolveLast({ attendance_timezone: 'Asia/Manila' })

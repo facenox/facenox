@@ -32,6 +32,37 @@ def test_releasing_a_requirement_preserves_an_enabled_local_preference():
         LiveStreamService.unregister_config(other)
 
 
+def test_reapplying_the_same_cloud_policy_skips_a_database_commit(
+    test_client, set_api_token, monkeypatch
+):
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    client, _ = test_client
+    set_api_token("liveness-idempotent")
+    headers = {"X-Facenox-Token": "liveness-idempotent"}
+    original_commit = AsyncSession.commit
+    commit_count = 0
+
+    async def track_commit(session):
+        nonlocal commit_count
+        commit_count += 1
+        await original_commit(session)
+
+    monkeypatch.setattr(AsyncSession, "commit", track_commit)
+    payload = {"force_liveness_detection": True}
+    first = client.put(
+        "/attendance/settings/cloud-liveness", headers=headers, json=payload
+    )
+    assert first.status_code == 200, first.text
+    first_commit_count = commit_count
+
+    second = client.put(
+        "/attendance/settings/cloud-liveness", headers=headers, json=payload
+    )
+    assert second.status_code == 200, second.text
+    assert commit_count == first_commit_count
+
+
 def test_policy_is_persisted_separately_from_the_local_preference(
     test_client, set_api_token
 ):
