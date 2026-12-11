@@ -72,6 +72,33 @@ def test_console_websocket_handshake_hides_client_and_query_ids():
     assert "WebSocket /ws/detect/[id] [accepted]" in formatted
 
 
+def test_console_masks_labeled_organization_ids_but_preserves_none():
+    formatter = CompactConsoleFormatter()
+    record = logging.LogRecord(
+        name="services.live_stream_service",
+        level=logging.INFO,
+        pathname="",
+        lineno=0,
+        msg="Invalidated active live stream contexts for organization: "
+        "1wghfzBkQGhN0Q4mDzqoe3RORhoVW7ZA (v1)",
+        args=(),
+        exc_info=None,
+    )
+
+    formatted = formatter.format(record)
+    startup_record = logging.makeLogRecord(
+        {
+            "name": "services.live_stream_service",
+            "level": logging.INFO,
+            "msg": "Invalidated active live stream contexts for organization: None (v1)",
+        }
+    )
+
+    assert "1wghfzBkQGhN0Q4mDzqoe3RORhoVW7ZA" not in formatted
+    assert "organization: [id]" in formatted
+    assert "organization: None" in formatter.format(startup_record)
+
+
 def test_console_keeps_long_non_identifier_names_readable():
     record = logging.LogRecord(
         name="alembic.runtime.plugins",

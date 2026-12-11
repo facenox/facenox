@@ -8,6 +8,11 @@ _IDENTIFIER_FIELD = re.compile(
     r"record|session|attendance|command|audit|face|embedding)"
     r"[\s_-]*id\s*[=:]\s*)[^\s&\"']+"
 )
+_LABELED_IDENTIFIER_VALUE = re.compile(
+    r"(?i)(\b(?:site|organization|org|tenant|client|group|person|member|device|user|"
+    r"record|session|attendance|command|audit|face|embedding)\s*:\s*)"
+    r"[A-Za-z0-9_-]{20,}(?![A-Za-z0-9])"
+)
 _CLIENT_IDENTIFIER = re.compile(r"(?i)\bclient_[0-9a-f-]{36}\b")
 _UUID = re.compile(
     r"(?i)(?<![A-Za-z0-9])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![A-Za-z0-9])"
@@ -50,6 +55,7 @@ class CompactConsoleFormatter(logging.Formatter):
                 message = f"WebSocket {path} [{match.group('status')}]"
 
         message = _IDENTIFIER_FIELD.sub(r"\1[id]", message)
+        message = _LABELED_IDENTIFIER_VALUE.sub(r"\1[id]", message)
         message = _CLIENT_IDENTIFIER.sub("[id]", message)
         message = _UUID.sub("[id]", message)
         message = _ULID.sub("[id]", message)

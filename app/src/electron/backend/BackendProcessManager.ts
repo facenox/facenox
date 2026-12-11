@@ -187,7 +187,7 @@ export class BackendProcessManager {
       this.writeToBackendLog(`[STDOUT] ${line}\n`)
       this.handleStdoutLine(line)
       if (isDev() && line.trim() && !this.isStartupProgressLine(line)) {
-        console.log(`[Backend] ${line.trim()}`)
+        console.log(`[Server] ${line.trim()}`)
       }
     }
   }
@@ -331,9 +331,9 @@ export class BackendProcessManager {
         this.startupErrorBuffer = (this.startupErrorBuffer + msg).slice(-4000)
         this.writeToBackendLog(`[STDERR] ${msg}`)
         if (/(\bERROR\b|\bCRITICAL\b|Traceback|Exception)/.test(msg)) {
-          console.error(`[Backend Error] ${msg.trim()}`)
+          console.error(`[Server Error] ${msg.trim()}`)
         } else {
-          console.log(`[Backend] ${msg.trim()}`)
+          console.log(`[Server] ${msg.trim()}`)
         }
       })
 
