@@ -480,7 +480,7 @@ export class BackgroundSyncManager {
         this.ablyWasDisconnected = false
         this.ablyRetryAttempt = 0
         this.clearAblyRetryTimer()
-        console.log('[Ably] Realtime connected; listening for instant cloud sync.')
+        console.log('[Ably] Connected.')
         const pending = persistentStore.get('sync.pendingUpload') as { rejected?: boolean } | null
         const lastStatus = persistentStore.get('sync.lastSyncStatus')
         const hasRecoverableWork = !pending?.rejected && (lastStatus === 'error' || Boolean(pending))
@@ -495,7 +495,7 @@ export class BackgroundSyncManager {
 
       this.ablyClient.connection.on('disconnected', () => {
         this.ablyWasDisconnected = true
-        console.log('[Ably] Realtime disconnected. Reconnecting automatically...')
+        console.log('[Ably] Disconnected. Reconnecting automatically...')
       })
 
       this.ablyClient.connection.on('suspended', () => {
@@ -504,7 +504,7 @@ export class BackgroundSyncManager {
 
       this.ablyClient.connection.on('failed', (stateChange) => {
         this.ablyWasDisconnected = true
-        console.warn('[Ably] Realtime connection failed:', stateChange.reason)
+        console.warn('[Ably] Connection failed:', stateChange.reason)
         this.teardownRealtimeListener()
         this.scheduleAblyRecovery()
       })
