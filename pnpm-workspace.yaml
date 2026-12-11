@@ -6,4 +6,4 @@ allowBuilds:
   electron-winstaller: true
   esbuild: true
 minimumReleaseAgeExclude:
-  - electron@42.4.1
+  - electron@42.4.1 || 46.0.0-beta.3
