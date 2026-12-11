@@ -1,4 +1,4 @@
-import { execSync } from 'child_process'
+import { execFileSync, execSync } from 'child_process'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -13,7 +13,11 @@ try {
   if (hasElectronBuilder) {
     console.log('Running electron-builder install-app-deps...')
     // Rebuild native dependencies against current Electron headers.
-    execSync('npx electron-builder install-app-deps', { cwd: appRoot, stdio: 'inherit' })
+    execFileSync(
+      process.execPath,
+      [path.join(appRoot, 'node_modules', 'electron-builder', 'cli.js'), 'install-app-deps'],
+      { cwd: appRoot, stdio: 'inherit' }
+    )
   } else {
     console.log('electron-builder not found, skipping native dependency installation.')
   }

@@ -183,13 +183,13 @@ jobs:
         run: |
           cd app
           if [ "${{ matrix.os }}" == "ubuntu-24.04" ]; then
-            npx electron-builder --linux deb AppImage --publish never
+            pnpm exec electron-builder --linux deb AppImage --publish never
           elif [ "${{ matrix.os }}" == "macos-latest" ]; then
-            npx electron-builder --mac --arm64 --publish never
+            pnpm exec electron-builder --mac --arm64 --publish never
           elif [ "${{ matrix.os }}" == "macos-26-intel" ]; then
-            npx electron-builder --mac --x64 --publish never
+            pnpm exec electron-builder --mac --x64 --publish never
           else
-            npx electron-builder --win --x64 --publish never
+            pnpm exec electron-builder --win --x64 --publish never
           fi
         shell: bash
         env:
