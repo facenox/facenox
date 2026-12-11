@@ -8,7 +8,11 @@ _IDENTIFIER_FIELD = re.compile(
     r"record|session|attendance|command|audit|face|embedding)"
     r"[\s_-]*id\s*[=:]\s*)[^\s&\"']+"
 )
-_OPAQUE_IDENTIFIER = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9_-]{20,}(?![A-Za-z0-9])")
+_CLIENT_IDENTIFIER = re.compile(r"(?i)\bclient_[0-9a-f-]{36}\b")
+_UUID = re.compile(
+    r"(?i)(?<![A-Za-z0-9])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![A-Za-z0-9])"
+)
+_ULID = re.compile(r"(?i)(?<![A-Za-z0-9])[0-9a-hjkmnp-tv-z]{26}(?![A-Za-z0-9])")
 _WEBSOCKET_LOG = re.compile(r'WebSocket (?P<path>[^"]+)"\s+\[(?P<status>[^]]+)\]')
 
 
@@ -46,7 +50,9 @@ class CompactConsoleFormatter(logging.Formatter):
                 message = f"WebSocket {path} [{match.group('status')}]"
 
         message = _IDENTIFIER_FIELD.sub(r"\1[id]", message)
-        message = _OPAQUE_IDENTIFIER.sub("[id]", message)
+        message = _CLIENT_IDENTIFIER.sub("[id]", message)
+        message = _UUID.sub("[id]", message)
+        message = _ULID.sub("[id]", message)
 
         timestamp = self.formatTime(record, "%H:%M:%S")
         formatted = f"{timestamp} {record.levelname} {message}"

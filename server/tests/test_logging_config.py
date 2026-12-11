@@ -72,6 +72,23 @@ def test_console_websocket_handshake_hides_client_and_query_ids():
     assert "WebSocket /ws/detect/[id] [accepted]" in formatted
 
 
+def test_console_keeps_long_non_identifier_names_readable():
+    record = logging.LogRecord(
+        name="alembic.runtime.plugins",
+        level=logging.INFO,
+        pathname="",
+        lineno=0,
+        msg="setup plugin alembic.ext.checkconstraint_byname",
+        args=(),
+        exc_info=None,
+    )
+
+    formatted = CompactConsoleFormatter().format(record)
+
+    assert "alembic.ext.checkconstraint_byname" in formatted
+    assert "[id]" not in formatted
+
+
 def test_console_regular_log_omits_logger_name_and_full_date():
     record = logging.LogRecord(
         name="core.lifespan",
