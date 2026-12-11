@@ -1,22 +1,23 @@
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional
+
 from sqlalchemy import (
-    String,
     Boolean,
-    Integer,
+    DateTime,
     Float,
     ForeignKey,
-    DateTime,
-    Text,
-    func,
     Index,
+    Integer,
     LargeBinary,
-    text,
+    String,
+    Text,
     event,
+    func,
     inspect,
+    text,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
 from sqlalchemy.ext.asyncio import AsyncAttrs
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
 from config.models import FACE_DETECTOR_CONFIG
 
@@ -37,10 +38,10 @@ class SyncMixin(AsyncAttrs):
     Mixin to add synchronization metadata and multi-tenancy.
     """
 
-    organization_id: Mapped[Optional[str]] = mapped_column(
+    organization_id: Mapped[str | None] = mapped_column(
         String, nullable=True, index=True
     )
-    remote_id: Mapped[Optional[str]] = mapped_column(
+    remote_id: Mapped[str | None] = mapped_column(
         "cloud_id", String, nullable=True, index=True
     )
     version: Mapped[int] = mapped_column(Integer, default=1)
@@ -67,30 +68,28 @@ class AttendanceGroup(Base, SyncMixin, DirectorySyncState):
         DateTime, server_default=func.current_timestamp()
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    late_threshold_minutes: Mapped[Optional[int]] = mapped_column(
-        Integer, nullable=True
-    )
+    late_threshold_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     late_threshold_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     # Default to current time in HH:MM format
     class_start_time: Mapped[str] = mapped_column(
         String, default=lambda: datetime.now().strftime("%H:%M")
     )
-    class_end_time: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    class_end_time: Mapped[str | None] = mapped_column(String, nullable=True)
     attendance_mode: Mapped[str] = mapped_column(
         String, default="attendance", server_default="attendance", nullable=False
     )
     track_checkout: Mapped[bool] = mapped_column(Boolean, default=False)
-    min_checkout_delay_minutes: Mapped[Optional[int]] = mapped_column(
+    min_checkout_delay_minutes: Mapped[int | None] = mapped_column(
         Integer, nullable=True, default=15
     )
     scan_behavior: Mapped[str] = mapped_column(
         String, default="automatic", server_default="automatic", nullable=False
     )
 
-    members: Mapped[List["AttendanceMember"]] = relationship(back_populates="group")
-    records: Mapped[List["AttendanceRecord"]] = relationship(back_populates="group")
-    sessions: Mapped[List["AttendanceSession"]] = relationship(back_populates="group")
-    rule_history: Mapped[List["AttendanceGroupRule"]] = relationship(
+    members: Mapped[list["AttendanceMember"]] = relationship(back_populates="group")
+    records: Mapped[list["AttendanceRecord"]] = relationship(back_populates="group")
+    sessions: Mapped[list["AttendanceSession"]] = relationship(back_populates="group")
+    rule_history: Mapped[list["AttendanceGroupRule"]] = relationship(
         back_populates="group", order_by="AttendanceGroupRule.effective_from"
     )
 
@@ -121,24 +120,22 @@ class AttendanceMember(Base, SyncMixin, DirectorySyncState):
         String, ForeignKey("attendance_groups.id"), nullable=False
     )
     name: Mapped[str] = mapped_column(String, nullable=False)
-    role: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    email: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    role: Mapped[str | None] = mapped_column(String, nullable=True)
+    email: Mapped[str | None] = mapped_column(String, nullable=True)
     joined_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.current_timestamp()
     )
-    joined_at_utc: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    joined_at_timezone: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    joined_at_offset_seconds: Mapped[Optional[int]] = mapped_column(
-        Integer, nullable=True
-    )
+    joined_at_utc: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    joined_at_timezone: Mapped[str | None] = mapped_column(String, nullable=True)
+    joined_at_offset_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    cloud_deferred_since_utc: Mapped[Optional[datetime]] = mapped_column(
+    cloud_deferred_since_utc: Mapped[datetime | None] = mapped_column(
         DateTime, nullable=True
     )
 
     group: Mapped["AttendanceGroup"] = relationship(back_populates="members")
-    records: Mapped[List["AttendanceRecord"]] = relationship(back_populates="member")
-    sessions: Mapped[List["AttendanceSession"]] = relationship(back_populates="member")
+    records: Mapped[list["AttendanceRecord"]] = relationship(back_populates="member")
+    sessions: Mapped[list["AttendanceSession"]] = relationship(back_populates="member")
 
     __table_args__ = (
         Index("ix_member_group_id", "group_id"),
@@ -163,7 +160,7 @@ class AttendanceRecord(Base, SyncMixin):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     person_id: Mapped[str] = mapped_column(String, nullable=False)
-    member_id: Mapped[Optional[str]] = mapped_column(
+    member_id: Mapped[str | None] = mapped_column(
         String, ForeignKey("attendance_members.id"), nullable=True
     )
     group_id: Mapped[str] = mapped_column(
@@ -171,30 +168,28 @@ class AttendanceRecord(Base, SyncMixin):
     )
     timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     # Nullable companions: legacy rows are deliberately not guessed/backfilled.
-    timestamp_utc: Mapped[Optional[datetime]] = mapped_column(
+    timestamp_utc: Mapped[datetime | None] = mapped_column(
         DateTime, nullable=True, index=True
     )
-    timestamp_timezone: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    timestamp_offset_seconds: Mapped[Optional[int]] = mapped_column(
-        Integer, nullable=True
-    )
-    modified_at_utc: Mapped[Optional[datetime]] = mapped_column(
+    timestamp_timezone: Mapped[str | None] = mapped_column(String, nullable=True)
+    timestamp_offset_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    modified_at_utc: Mapped[datetime | None] = mapped_column(
         DateTime,
         nullable=True,
         default=authoritative_utc_now,
         onupdate=authoritative_utc_now,
     )
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
-    location: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    device_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    event_type: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    notes: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    location: Mapped[str | None] = mapped_column(String, nullable=True)
+    device_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    event_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    notes: Mapped[str | None] = mapped_column(String, nullable=True)
     is_manual: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_by: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    created_by: Mapped[str | None] = mapped_column(String, nullable=True)
     is_voided: Mapped[bool] = mapped_column(Boolean, default=False)
-    voided_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    voided_by: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    void_reason: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    voided_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    void_reason: Mapped[str | None] = mapped_column(String, nullable=True)
 
     member: Mapped["AttendanceMember"] = relationship(back_populates="records")
     group: Mapped["AttendanceGroup"] = relationship(back_populates="records")
@@ -217,49 +212,43 @@ class AttendanceSession(Base, SyncMixin):
     is_manual_override: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
     )
-    provenance_updated_at_utc: Mapped[Optional[datetime]] = mapped_column(
+    provenance_updated_at_utc: Mapped[datetime | None] = mapped_column(
         DateTime, nullable=True
     )
-    member_id: Mapped[Optional[str]] = mapped_column(
+    member_id: Mapped[str | None] = mapped_column(
         String, ForeignKey("attendance_members.id"), nullable=True
     )
     group_id: Mapped[str] = mapped_column(
         String, ForeignKey("attendance_groups.id"), nullable=False
     )
-    applied_rule_id: Mapped[Optional[str]] = mapped_column(
+    applied_rule_id: Mapped[str | None] = mapped_column(
         String, ForeignKey("attendance_group_rules.id"), nullable=True
     )
     date: Mapped[str] = mapped_column(String, nullable=False)  # YYYY-MM-DD
     visit_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
-    check_in_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    check_out_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    check_in_time_utc: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, nullable=True
-    )
-    check_in_time_timezone: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    check_in_time_offset_seconds: Mapped[Optional[int]] = mapped_column(
+    check_in_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    check_out_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    check_in_time_utc: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    check_in_time_timezone: Mapped[str | None] = mapped_column(String, nullable=True)
+    check_in_time_offset_seconds: Mapped[int | None] = mapped_column(
         Integer, nullable=True
     )
-    check_out_time_utc: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, nullable=True
-    )
-    check_out_time_timezone: Mapped[Optional[str]] = mapped_column(
-        String, nullable=True
-    )
-    check_out_time_offset_seconds: Mapped[Optional[int]] = mapped_column(
+    check_out_time_utc: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    check_out_time_timezone: Mapped[str | None] = mapped_column(String, nullable=True)
+    check_out_time_offset_seconds: Mapped[int | None] = mapped_column(
         Integer, nullable=True
     )
-    modified_at_utc: Mapped[Optional[datetime]] = mapped_column(
+    modified_at_utc: Mapped[datetime | None] = mapped_column(
         DateTime,
         nullable=True,
         default=authoritative_utc_now,
         onupdate=authoritative_utc_now,
     )
-    total_hours: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    total_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
     status: Mapped[str] = mapped_column(String, nullable=False, default="absent")
     is_late: Mapped[bool] = mapped_column(Boolean, default=False)
-    late_minutes: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    notes: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    late_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    notes: Mapped[str | None] = mapped_column(String, nullable=True)
 
     member: Mapped["AttendanceMember"] = relationship(back_populates="sessions")
     group: Mapped["AttendanceGroup"] = relationship(back_populates="sessions")
@@ -315,7 +304,7 @@ class AttendanceSessionDeletion(Base):
     __tablename__ = "attendance_session_deletions"
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
-    organization_id: Mapped[Optional[str]] = mapped_column(
+    organization_id: Mapped[str | None] = mapped_column(
         String, nullable=True, index=True
     )
     person_id: Mapped[str] = mapped_column(String, nullable=False)
@@ -338,26 +327,20 @@ class AttendanceGroupRule(Base, SyncMixin):
         String, ForeignKey("attendance_groups.id"), nullable=False
     )
     effective_from: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    effective_from_utc: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, nullable=True
-    )
-    effective_from_timezone: Mapped[Optional[str]] = mapped_column(
-        String, nullable=True
-    )
-    effective_from_offset_seconds: Mapped[Optional[int]] = mapped_column(
+    effective_from_utc: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    effective_from_timezone: Mapped[str | None] = mapped_column(String, nullable=True)
+    effective_from_offset_seconds: Mapped[int | None] = mapped_column(
         Integer, nullable=True
     )
-    late_threshold_minutes: Mapped[Optional[int]] = mapped_column(
-        Integer, nullable=True
-    )
+    late_threshold_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     late_threshold_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     class_start_time: Mapped[str] = mapped_column(String, nullable=False)
-    class_end_time: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    class_end_time: Mapped[str | None] = mapped_column(String, nullable=True)
     attendance_mode: Mapped[str] = mapped_column(
         String, default="attendance", server_default="attendance", nullable=False
     )
     track_checkout: Mapped[bool] = mapped_column(Boolean, default=False)
-    min_checkout_delay_minutes: Mapped[Optional[int]] = mapped_column(
+    min_checkout_delay_minutes: Mapped[int | None] = mapped_column(
         Integer, nullable=True, default=15
     )
     scan_behavior: Mapped[str] = mapped_column(
@@ -382,17 +365,17 @@ class AttendanceGroupRule(Base, SyncMixin):
 
 class AttendanceSettings(Base, SyncMixin):
     __tablename__ = "attendance_settings"
-    session_policy_updated_at_utc: Mapped[Optional[datetime]] = mapped_column(
+    session_policy_updated_at_utc: Mapped[datetime | None] = mapped_column(
         DateTime,
         nullable=True,
     )
 
     # The unique partial index below covers organization lookups. Do not also
     # create the mixin's redundant non-unique organization index.
-    organization_id: Mapped[Optional[str]] = mapped_column(
+    organization_id: Mapped[str | None] = mapped_column(
         String, nullable=True, index=False
     )
-    attendance_timezone: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    attendance_timezone: Mapped[str | None] = mapped_column(String, nullable=True)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     late_threshold_minutes: Mapped[int] = mapped_column(Integer, default=15)
     enable_location_tracking: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -427,7 +410,7 @@ class Face(Base, SyncMixin, DirectorySyncState):
     person_id: Mapped[str] = mapped_column(String, nullable=False)
     embedding: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     embedding_dimension: Mapped[int] = mapped_column(Integer, nullable=False)
-    hash: Mapped[Optional[str]] = mapped_column(String, nullable=True, index=True)
+    hash: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.current_timestamp()
     )
@@ -460,10 +443,10 @@ class AuditLog(Base):
         DateTime, server_default=func.current_timestamp(), index=True
     )
     action: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    target_type: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    target_id: Mapped[Optional[str]] = mapped_column(String, nullable=True, index=True)
-    details: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    organization_id: Mapped[Optional[str]] = mapped_column(
+    target_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    target_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    details: Mapped[str | None] = mapped_column(Text, nullable=True)
+    organization_id: Mapped[str | None] = mapped_column(
         String, nullable=True, index=True
     )
 

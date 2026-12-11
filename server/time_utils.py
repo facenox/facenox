@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime, time, timezone
 import os
 import threading
 import time as clock
+from datetime import UTC, datetime, time
+
 from tzlocal import get_localzone, reload_localzone
 
 _zone_lock = threading.RLock()
@@ -56,12 +57,12 @@ def utc_now() -> datetime:
 
         return get_time_authority().current_time_utc()
     except Exception:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
 
 def os_now_utc() -> datetime:
     """Return raw operating system wall-clock UTC time (unaffected by monotonic authority)."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def os_now_local() -> datetime:
@@ -82,8 +83,8 @@ def ensure_utc_aware(
         if assume_local_when_naive:
             value = value.replace(tzinfo=get_local_timezone())
         else:
-            value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+            value = value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 def to_storage_local(value: datetime) -> datetime:
@@ -102,7 +103,7 @@ def to_api_utc(value: datetime | None) -> datetime | None:
     localized = from_storage_local(value)
     if localized is None:
         return None
-    return localized.astimezone(timezone.utc)
+    return localized.astimezone(UTC)
 
 
 def local_date_string(value: datetime) -> str:

@@ -1,5 +1,5 @@
 -r requirements.txt
 
 # Packaging/build dependencies
-pyinstaller==6.19.0
+pyinstaller==6.22.3
 pywin32-ctypes==0.2.3; sys_platform == "win32"

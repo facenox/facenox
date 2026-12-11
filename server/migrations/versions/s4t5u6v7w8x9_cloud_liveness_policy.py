@@ -1,7 +1,7 @@
 """Persist Cloud liveness enforcement separately from the local preference."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "s4t5u6v7w8x9"
 down_revision = "r3s4t5u6v7w8"

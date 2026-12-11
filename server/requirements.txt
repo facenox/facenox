@@ -1,31 +1,33 @@
-# Tested with Python 3.10.9
+# Python 3.13 is recommended. Python 3.15 is not supported until ONNX Runtime publishes cp315 wheels.
 
 # Web API and local server
-fastapi==0.135.2
-httpx==0.28.1
-uvicorn[standard]==0.42.0
+fastapi==0.167.0
+httpx==0.29.0
+uvicorn[standard]==0.56.0
 
 # Computer vision and numeric processing
-opencv-python-headless==4.13.0.92
-numpy==2.4.3
-onnxruntime==1.24.4; sys_platform != "darwin" or platform_machine != "x86_64"
+# Keep OpenCV 4.x: OpenCV 5 wheels require macOS 15, above Electron 45's macOS 13 baseline.
+opencv-python-headless==4.14.0.94
+numpy==2.5.5
+onnxruntime==1.32.0; sys_platform != "darwin" or platform_machine != "x86_64"
+# ONNX Runtime 1.32.0 no longer publishes Intel macOS wheels; 1.23.2 is the newest compatible release.
 onnxruntime==1.23.2; sys_platform == "darwin" and platform_machine == "x86_64"
-lap==0.5.13
+lap==0.5.14
 
 # Data validation and storage
-pydantic==2.12.5
-python-multipart==0.0.22
-sqlalchemy[asyncio]==2.0.48
-alembic==1.18.4
+pydantic==2.14.4
+python-multipart==0.0.34
+sqlalchemy[asyncio]==2.1.10
+alembic==1.20.1
 aiosqlite==0.22.1
 ulid==1.1
 
 # Backup encryption
-cryptography==46.0.5
+cryptography==51.0.1
 
 # OS Keyring Access
-keyring==25.1.0
+keyring==25.7.0
 
 # Historical local-time rules (including Windows packaged builds)
-tzlocal==5.4.4
-tzdata==2026.5
+tzlocal==5.4.5
+tzdata==2026.6

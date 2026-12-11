@@ -1,8 +1,7 @@
 import numpy as np
-from typing import List, Dict, Optional, Tuple, Union
 
 
-def normalize_embeddings_batch(embeddings: np.ndarray) -> List[np.ndarray]:
+def normalize_embeddings_batch(embeddings: np.ndarray) -> list[np.ndarray]:
     """Normalize a batch of embeddings using vectorized operations."""
     norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
     norms = np.where(norms > 0, norms, 1.0)
@@ -11,13 +10,13 @@ def normalize_embeddings_batch(embeddings: np.ndarray) -> List[np.ndarray]:
 
 
 def find_best_matches_batch(
-    query_embeddings: Union[np.ndarray, List[np.ndarray]],
-    database: Dict[str, np.ndarray],
+    query_embeddings: np.ndarray | list[np.ndarray],
+    database: dict[str, np.ndarray],
     similarity_threshold: float,
-    allowed_person_ids: Optional[List[str]] = None,
-    prebuilt_matrix: Optional[np.ndarray] = None,
-    person_index_map: Optional[List[str]] = None,
-) -> List[Tuple[Optional[str], float]]:
+    allowed_person_ids: list[str] | None = None,
+    prebuilt_matrix: np.ndarray | None = None,
+    person_index_map: list[str] | None = None,
+) -> list[tuple[str | None, float]]:
     """Find best matching persons for a batch of query embeddings."""
     if len(query_embeddings) == 0:
         return []
@@ -58,7 +57,7 @@ def find_best_matches_batch(
     best_indices = np.argmax(sims_matrix, axis=1)
     best_similarities = sims_matrix[np.arange(M), best_indices]
 
-    results: List[Tuple[Optional[str], float]] = []
+    results: list[tuple[str | None, float]] = []
     for idx, (best_col, sim) in enumerate(zip(best_indices, best_similarities)):
         sim_val = float(sim)
         if sim_val >= similarity_threshold:
@@ -71,12 +70,12 @@ def find_best_matches_batch(
 
 def find_best_match(
     query_embedding: np.ndarray,
-    database: Dict[str, np.ndarray],
+    database: dict[str, np.ndarray],
     similarity_threshold: float,
-    allowed_person_ids: Optional[List[str]] = None,
-    prebuilt_matrix: Optional[np.ndarray] = None,
-    person_index_map: Optional[List[str]] = None,
-) -> Tuple[Optional[str], float]:
+    allowed_person_ids: list[str] | None = None,
+    prebuilt_matrix: np.ndarray | None = None,
+    person_index_map: list[str] | None = None,
+) -> tuple[str | None, float]:
     """Find best matching person in database using vectorized operations."""
     matches = find_best_matches_batch(
         query_embeddings=query_embedding,

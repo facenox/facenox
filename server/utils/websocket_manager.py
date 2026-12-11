@@ -5,11 +5,11 @@ WebSocket manager for handling real-time streaming connections
 import asyncio
 import json
 import logging
-from typing import Dict, Set, Optional
 
 from fastapi import WebSocket
-from core.models import FaceTracker
+
 from config.models import FACE_TRACKER_CONFIG
+from core.models import FaceTracker
 from services.time_authority_service import get_time_authority
 from time_utils import local_now
 
@@ -20,11 +20,11 @@ class ConnectionManager:
     """Manages WebSocket connections for real-time streaming"""
 
     def __init__(self):
-        self.active_connections: Dict[str, WebSocket] = {}
-        self.connection_metadata: Dict[str, dict] = {}
-        self.streaming_tasks: Dict[str, asyncio.Task] = {}
-        self.fps_tracking: Dict[str, dict] = {}
-        self.face_trackers: Dict[str, FaceTracker] = {}
+        self.active_connections: dict[str, WebSocket] = {}
+        self.connection_metadata: dict[str, dict] = {}
+        self.streaming_tasks: dict[str, asyncio.Task] = {}
+        self.fps_tracking: dict[str, dict] = {}
+        self.face_trackers: dict[str, FaceTracker] = {}
 
     async def connect(
         self, websocket: WebSocket, client_id: str, *, enable_tracking: bool = True
@@ -154,7 +154,7 @@ class ConnectionManager:
             await self.disconnect(client_id)
             return False
 
-    async def broadcast(self, message: dict, exclude: Optional[Set[str]] = None):
+    async def broadcast(self, message: dict, exclude: set[str] | None = None):
         """
         Broadcast message to all connected clients
 
@@ -251,7 +251,7 @@ class ConnectionManager:
                 client_id,
             )
 
-    def get_connection_info(self, client_id: str) -> Optional[dict]:
+    def get_connection_info(self, client_id: str) -> dict | None:
         """
         Get connection information for client
 
@@ -298,7 +298,7 @@ class ConnectionManager:
 
         return tracking["current_fps"]
 
-    def get_face_tracker(self, client_id: str) -> Optional[FaceTracker]:
+    def get_face_tracker(self, client_id: str) -> FaceTracker | None:
         """
         Get face tracker instance for a client.
 

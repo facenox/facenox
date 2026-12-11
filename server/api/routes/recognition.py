@@ -1,21 +1,20 @@
+import json
 import logging
 import time
 
-from fastapi import APIRouter, HTTPException, Depends, File, UploadFile, Form
-import json
+import cv2
+import numpy as np
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from api.deps import get_repository
 from api.recognition_deps import get_face_recognizer
-from database.repository import AttendanceRepository, FaceRepository
 from api.schemas import (
     FaceRecognitionResponse,
     PersonUpdateRequest,
     SimilarityThresholdRequest,
 )
-from hooks import process_liveness_for_face_operation
-from hooks import process_face_detection
-import numpy as np
-import cv2
+from database.repository import AttendanceRepository, FaceRepository
+from hooks import process_face_detection, process_liveness_for_face_operation
 
 if not logging.getLogger().handlers:
     logging.basicConfig(level=logging.INFO)

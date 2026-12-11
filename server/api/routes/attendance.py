@@ -1,6 +1,6 @@
 import base64
 import logging
-from typing import List, Optional
+from datetime import UTC
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -8,38 +8,37 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import selectinload
 
 from api.deps import get_repository
+from api.routes import (
+    config,
+    groups,
+    maintenance,
+    members,
+    records,
+    stats,
+)
 from api.schemas import (
     AttendanceGroupResponse,
     AttendanceGroupRuleResponse,
     AttendanceMemberResponse,
     AttendanceRecordResponse,
-    AttendanceSessionResponse,
     AttendanceSessionDeletionResponse,
+    AttendanceSessionResponse,
     AttendanceSettingsResponse,
     ExportDataResponse,
 )
+from core.cipher import decrypt_local_data, encrypt_local_data
 from database.models import (
-    Face,
     AttendanceGroup,
     AttendanceGroupRule,
     AttendanceMember,
     AttendanceRecord,
     AttendanceSession,
     AttendanceSessionDeletion,
+    Face,
 )
 from database.repository import AttendanceRepository, FaceRepository
-from time_utils import to_storage_local
-from core.cipher import encrypt_local_data, decrypt_local_data
 from services.time_authority_service import get_time_authority
-
-from api.routes import (
-    groups,
-    members,
-    records,
-    stats,
-    config,
-    maintenance,
-)
+from time_utils import to_storage_local
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +55,7 @@ router.include_router(maintenance.router)
 
 @router.post("/export", response_model=ExportDataResponse)
 async def export_attendance_data(
-    since: Optional[str] = None,
+    since: str | None = None,
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """Export attendance-related data without biometric templates, supporting delta sync via the 'since' parameter."""
@@ -67,7 +66,7 @@ async def export_attendance_data(
         since_utc = None
         if since:
             try:
-                from datetime import datetime, timezone, timedelta
+                from datetime import datetime, timedelta
 
                 cursor_time = datetime.fromisoformat(since.replace("Z", "+00:00"))
                 if cursor_time.tzinfo is None:
@@ -75,7 +74,7 @@ async def export_attendance_data(
                 since_dt = to_storage_local(cursor_time)
                 # SQLite CURRENT_TIMESTAMP has second precision. Overlap one
                 # second so writes later in the boundary second aren't skipped.
-                since_utc = cursor_time.astimezone(timezone.utc).replace(
+                since_utc = cursor_time.astimezone(UTC).replace(
                     tzinfo=None
                 ) - timedelta(seconds=1)
             except ValueError as err:
@@ -272,12 +271,12 @@ class ImportEmbeddingRequest(BaseModel):
     embedding_dimension: int = 512
     is_deleted: bool = False
     sync_revision: int = 0
-    acknowledged_version: Optional[int] = None
-    accepted_revision: Optional[int] = None
+    acknowledged_version: int | None = None
+    accepted_revision: int | None = None
 
 
 class ImportEmbeddingsBatchRequest(BaseModel):
-    embeddings: List[ImportEmbeddingRequest]
+    embeddings: list[ImportEmbeddingRequest]
 
 
 async def _import_embedding(

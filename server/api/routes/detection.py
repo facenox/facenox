@@ -3,7 +3,7 @@ import time
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from api.schemas import DetectionResponse
 from config.models import FACE_DETECTOR_CONFIG

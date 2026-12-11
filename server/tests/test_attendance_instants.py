@@ -4,7 +4,7 @@ import importlib.util
 import sqlite3
 import unittest
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -65,7 +65,7 @@ class AttendanceInstantTests(unittest.TestCase):
                     row = self.roundtrip(value)
                     self.assertEqual(
                         to_api_utc(event_time(row, "timestamp")),
-                        value.astimezone(timezone.utc),
+                        value.astimezone(UTC),
                     )
                     self.assertEqual(row["timestamp_timezone"], name)
 
@@ -122,7 +122,7 @@ class AttendanceInstantTests(unittest.TestCase):
         )
         restored = restore_fields(
             {
-                "timestamp": original.astimezone(timezone.utc),
+                "timestamp": original.astimezone(UTC),
                 "timestamp_timezone": "America/New_York",
                 "timestamp_offset_seconds": -18000,
             },

@@ -1,23 +1,23 @@
 import logging
-from typing import List, Optional
+
 from fastapi import (
     APIRouter,
-    HTTPException,
-    Query,
     Depends,
     File,
-    UploadFile,
     Form,
     Header,
+    HTTPException,
+    Query,
+    UploadFile,
 )
 
+from api.deps import get_repository
 from api.schemas import (
     AttendanceGroupCreate,
-    AttendanceGroupUpdate,
     AttendanceGroupResponse,
+    AttendanceGroupUpdate,
     SuccessResponse,
 )
-from api.deps import get_repository
 from database.repository import AttendanceRepository
 from services.attendance_service import AttendanceService
 
@@ -60,15 +60,13 @@ async def create_group(
         raise
     except Exception as e:
         logger.error(f"Error creating group: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/assign-org-id")
 async def assign_organization_id(
     repo: AttendanceRepository = Depends(get_repository),
-    x_facenox_organization: Optional[str] = Header(
-        None, alias="X-Facenox-Organization"
-    ),
+    x_facenox_organization: str | None = Header(None, alias="X-Facenox-Organization"),
 ):
     """Assign organization_id to all records with NULL org_id (called after pairing)."""
     org_id = (x_facenox_organization or "").strip()
@@ -100,7 +98,7 @@ async def assign_organization_id(
     return counts
 
 
-@router.get("", response_model=List[AttendanceGroupResponse])
+@router.get("", response_model=list[AttendanceGroupResponse])
 async def get_groups(
     active_only: bool = Query(True, description="Return only active groups"),
     repo: AttendanceRepository = Depends(get_repository),
@@ -112,7 +110,7 @@ async def get_groups(
 
     except Exception as e:
         logger.error(f"Error getting groups: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.get("/{group_id}", response_model=AttendanceGroupResponse)
@@ -131,7 +129,7 @@ async def get_group(
         raise
     except Exception as e:
         logger.error(f"Error getting group {group_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.put("/{group_id}", response_model=AttendanceGroupResponse)
@@ -183,7 +181,7 @@ async def update_group(
         raise
     except Exception as e:
         logger.error(f"Error updating group {group_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.delete("/{group_id}", response_model=SuccessResponse)
@@ -217,10 +215,10 @@ async def delete_group(
         raise
     except Exception as e:
         logger.error(f"Error deleting group {group_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
-@router.get("/{group_id}/persons", response_model=List[dict])
+@router.get("/{group_id}/persons", response_model=list[dict])
 async def get_group_persons(
     group_id: str, repo: AttendanceRepository = Depends(get_repository)
 ):
@@ -280,7 +278,7 @@ async def get_group_persons(
         raise
     except Exception as e:
         logger.error(f"Error getting group persons: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/{group_id}/persons/{person_id}/enroll-face")
@@ -295,10 +293,12 @@ async def enroll_member_for_group_person(
     Supports multipart/form-data for consistent, high-performance binary transfer.
     """
     try:
-        from core.lifespan import face_recognizer
         import json
-        import numpy as np
+
         import cv2
+        import numpy as np
+
+        from core.lifespan import face_recognizer
 
         # Decode metadata
         try:
@@ -346,7 +346,7 @@ async def enroll_member_for_group_person(
         raise
     except Exception as e:
         logger.error(f"Error enrolling face for group person: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.delete("/{group_id}/persons/{person_id}/face-data")
@@ -372,13 +372,13 @@ async def remove_face_data_for_group_person(
         raise
     except Exception as e:
         logger.error(f"Error removing face data: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/{group_id}/bulk-detect-faces")
 async def bulk_detect_faces(
     group_id: str,
-    images: List[UploadFile] = File(...),
+    images: list[UploadFile] = File(...),
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """Detect faces in multiple uploaded images (Multipart)"""
@@ -402,13 +402,14 @@ async def bulk_detect_faces(
 async def bulk_enroll_members(
     group_id: str,
     metadata: str = Form(...),
-    images: List[UploadFile] = File(...),
+    images: list[UploadFile] = File(...),
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """Enroll multiple faces in bulk (Multipart)"""
     try:
-        from core.lifespan import face_recognizer
         import json
+
+        from core.lifespan import face_recognizer
 
         try:
             regs = json.loads(metadata)
@@ -430,4 +431,4 @@ async def bulk_enroll_members(
             raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logger.error(f"Error in bulk face enrollment: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")

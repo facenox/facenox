@@ -1,6 +1,7 @@
-import pytest
-from datetime import datetime, timedelta
 from collections import defaultdict
+from datetime import datetime, timedelta
+
+import pytest
 from sqlalchemy import select
 
 import core.lifespan

@@ -1,9 +1,9 @@
 import asyncio
 import json
 from collections import defaultdict
-from unittest.mock import AsyncMock, Mock
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import cv2
 import numpy as np
@@ -335,7 +335,7 @@ def test_deactivated_group_cannot_recognize_or_log_live_attendance(
     monkeypatch,
     selection,
 ):
-    from services.live_stream_service import LiveStreamService, LiveSessionConfig
+    from services.live_stream_service import LiveSessionConfig, LiveStreamService
 
     client = biometrics_env["client"]
     headers = _headers("inactive-group-org")
@@ -350,7 +350,7 @@ def test_deactivated_group_cannot_recognize_or_log_live_attendance(
         files={"image": ("face.jpg", _make_image_bytes(), "image/jpeg")},
     )
     assert enrolled.status_code == 200, enrolled.text
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     health = SimpleNamespace(
         source="test",
         current_time_utc=now,
@@ -462,7 +462,7 @@ def test_live_recognition_discards_work_invalidated_in_flight(
     async def process_event(service, event, member, _settings):
         events_started.append(event.person_id)
         assert stage == "event", "Removed identity reached attendance processing"
-        timestamp = datetime.now(timezone.utc)
+        timestamp = datetime.now(UTC)
         await service.repo.add_record(
             {
                 "id": "pending-event",

@@ -1,16 +1,13 @@
-from typing import Optional, List, Any, Dict
-from datetime import datetime, timedelta, timezone
 import logging
-from sqlalchemy import select, desc, func, update, delete, or_, and_
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import ulid
+from sqlalchemy import and_, delete, desc, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-import ulid
-from member_creation import (
-    member_creation_id,
-    matches_member_creation,
-    CREATION_CONFLICT,
-)
 
+from attendance_time import capture_fields, event_time, normalize_session_times
 from database.models import (
     AttendanceGroup,
     AttendanceGroupRule,
@@ -23,14 +20,18 @@ from database.models import (
     Face,
     authoritative_utc_now,
 )
+from member_creation import (
+    CREATION_CONFLICT,
+    matches_member_creation,
+    member_creation_id,
+)
 from time_utils import (
+    ensure_local_aware,
+    ensure_utc_aware,
     get_local_timezone,
     local_now,
     to_storage_local,
-    ensure_utc_aware,
-    ensure_local_aware,
 )
-from attendance_time import capture_fields, event_time, normalize_session_times
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +39,10 @@ logger = logging.getLogger(__name__)
 class AttendanceRepository:
     """Repository pattern for Attendance database operations"""
 
-    def __init__(self, session: AsyncSession, organization_id: Optional[str] = None):
+    def __init__(self, session: AsyncSession, organization_id: str | None = None):
         self.session = session
         self.organization_id = organization_id
-        self._paired: Optional[bool] = None
+        self._paired: bool | None = None
 
     async def is_paired(self) -> bool:
         if self._paired is not None:
@@ -69,8 +70,8 @@ class AttendanceRepository:
         return query
 
     def _settings_payload(
-        self, source: Optional[AttendanceSettings] = None
-    ) -> Dict[str, Any]:
+        self, source: AttendanceSettings | None = None
+    ) -> dict[str, Any]:
         if source is None:
             return {"organization_id": self.organization_id}
 
@@ -90,9 +91,9 @@ class AttendanceRepository:
     def _group_rule_payload(
         self,
         group_id: str,
-        settings: Dict[str, Any],
-        effective_from: Optional[datetime] = None,
-    ) -> Dict[str, Any]:
+        settings: dict[str, Any],
+        effective_from: datetime | None = None,
+    ) -> dict[str, Any]:
         return {
             "id": ulid.ulid(),
             "group_id": group_id,
@@ -117,7 +118,7 @@ class AttendanceRepository:
         }
 
     # Group Methods
-    async def create_group(self, group_data: Dict[str, Any]) -> AttendanceGroup:
+    async def create_group(self, group_data: dict[str, Any]) -> AttendanceGroup:
         settings = group_data.get("settings") or {}
         late_threshold_enabled = settings.get("late_threshold_enabled")
         if late_threshold_enabled is None:
@@ -176,7 +177,7 @@ class AttendanceRepository:
         )
         return group
 
-    async def get_groups(self, active_only: bool = True) -> List[AttendanceGroup]:
+    async def get_groups(self, active_only: bool = True) -> list[AttendanceGroup]:
         query = select(AttendanceGroup).where(AttendanceGroup.is_deleted.is_(False))
         query = self._apply_org_scope(query, AttendanceGroup)
 
@@ -186,7 +187,7 @@ class AttendanceRepository:
         result = await self.session.execute(query)
         return result.scalars().all()
 
-    async def get_group(self, group_id: str) -> Optional[AttendanceGroup]:
+    async def get_group(self, group_id: str) -> AttendanceGroup | None:
         query = select(AttendanceGroup).where(
             AttendanceGroup.id == group_id, AttendanceGroup.is_deleted.is_(False)
         )
@@ -194,7 +195,7 @@ class AttendanceRepository:
         result = await self.session.execute(query)
         return result.scalars().first()
 
-    async def add_group_rule(self, rule_data: Dict[str, Any]) -> AttendanceGroupRule:
+    async def add_group_rule(self, rule_data: dict[str, Any]) -> AttendanceGroupRule:
         rule_data = dict(rule_data)
         if (
             rule_data.get("effective_from") is not None
@@ -209,13 +210,13 @@ class AttendanceRepository:
         self.session.add(rule)
         return rule
 
-    async def get_group_rule(self, rule_id: str) -> Optional[AttendanceGroupRule]:
+    async def get_group_rule(self, rule_id: str) -> AttendanceGroupRule | None:
         query = select(AttendanceGroupRule).where(AttendanceGroupRule.id == rule_id)
         query = self._apply_org_scope(query, AttendanceGroupRule)
         result = await self.session.execute(query)
         return result.scalars().first()
 
-    async def get_group_rules(self, group_id: str) -> List[AttendanceGroupRule]:
+    async def get_group_rules(self, group_id: str) -> list[AttendanceGroupRule]:
         query = select(AttendanceGroupRule).where(
             AttendanceGroupRule.group_id == group_id
         )
@@ -235,7 +236,7 @@ class AttendanceRepository:
 
     async def get_effective_group_rule(
         self, group_id: str, effective_at: datetime
-    ) -> Optional[AttendanceGroupRule]:
+    ) -> AttendanceGroupRule | None:
         rules = await self.get_group_rules(group_id)
         instant = ensure_utc_aware(effective_at)
         eligible = [
@@ -246,8 +247,8 @@ class AttendanceRepository:
         return eligible[-1] if eligible else (rules[0] if rules else None)
 
     async def update_group(
-        self, group_id: str, updates: Dict[str, Any]
-    ) -> Optional[AttendanceGroup]:
+        self, group_id: str, updates: dict[str, Any]
+    ) -> AttendanceGroup | None:
         group = await self.get_group(group_id)
         if not group:
             return None
@@ -323,7 +324,7 @@ class AttendanceRepository:
         return True
 
     # Member Methods
-    async def add_member(self, member_data: Dict[str, Any]) -> AttendanceMember:
+    async def add_member(self, member_data: dict[str, Any]) -> AttendanceMember:
         existing_query = select(AttendanceMember).where(
             AttendanceMember.person_id == member_data["person_id"]
         )
@@ -366,8 +367,8 @@ class AttendanceRepository:
         return member
 
     async def add_members_bulk(
-        self, members_data: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+        self, members_data: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         # Fetch all existing members at once to avoid N+1 select queries
         person_ids = [m["person_id"] for m in members_data if m.get("person_id")]
 
@@ -487,13 +488,13 @@ class AttendanceRepository:
 
         return results
 
-    async def get_member_by_id(self, member_id: str) -> Optional[AttendanceMember]:
+    async def get_member_by_id(self, member_id: str) -> AttendanceMember | None:
         query = select(AttendanceMember).where(AttendanceMember.id == member_id)
         query = self._apply_org_scope(query, AttendanceMember)
         result = await self.session.execute(query)
         return result.scalars().first()
 
-    async def get_member(self, person_id: str) -> Optional[AttendanceMember]:
+    async def get_member(self, person_id: str) -> AttendanceMember | None:
         query = select(AttendanceMember).where(
             AttendanceMember.person_id == person_id,
             AttendanceMember.is_active,
@@ -504,7 +505,7 @@ class AttendanceRepository:
         result = await self.session.execute(query)
         return result.scalars().first()
 
-    async def get_members(self) -> List[AttendanceMember]:
+    async def get_members(self) -> list[AttendanceMember]:
         query = select(AttendanceMember).where(
             AttendanceMember.is_active,
             AttendanceMember.is_deleted.is_(False),
@@ -514,7 +515,7 @@ class AttendanceRepository:
         result = await self.session.execute(query)
         return result.scalars().all()
 
-    async def get_group_members(self, group_id: str) -> List[AttendanceMember]:
+    async def get_group_members(self, group_id: str) -> list[AttendanceMember]:
         query = select(AttendanceMember).where(
             AttendanceMember.group_id == group_id,
             AttendanceMember.is_active,
@@ -526,7 +527,7 @@ class AttendanceRepository:
         result = await self.session.execute(query)
         return result.scalars().all()
 
-    async def get_group_person_ids(self, group_id: Optional[str] = None) -> List[str]:
+    async def get_group_person_ids(self, group_id: str | None = None) -> list[str]:
         """Recognition candidates in active groups, optionally limited to one group."""
         query = (
             select(AttendanceMember.person_id)
@@ -546,8 +547,8 @@ class AttendanceRepository:
         return list(result.scalars().all())
 
     async def update_member(
-        self, person_id: str, updates: Dict[str, Any]
-    ) -> Optional[AttendanceMember]:
+        self, person_id: str, updates: dict[str, Any]
+    ) -> AttendanceMember | None:
         member = await self.get_member(person_id)
         if not member:
             return None
@@ -563,7 +564,7 @@ class AttendanceRepository:
         results = await self.remove_members_bulk([person_id])
         return bool(results and results[0].get("success", False))
 
-    async def remove_members_bulk(self, person_ids: List[str]) -> List[dict]:
+    async def remove_members_bulk(self, person_ids: list[str]) -> list[dict]:
         results = []
         existing_members = []
         chunk_size = 500
@@ -644,7 +645,7 @@ class AttendanceRepository:
         return True
 
     # Record Methods
-    async def add_record(self, record_data: Dict[str, Any]) -> AttendanceRecord:
+    async def add_record(self, record_data: dict[str, Any]) -> AttendanceRecord:
         member = await self.get_member(record_data["person_id"])
         member_id = member.id if member else None
 
@@ -672,7 +673,7 @@ class AttendanceRepository:
 
     async def get_record(
         self, record_id: str, include_voided: bool = False
-    ) -> Optional[AttendanceRecord]:
+    ) -> AttendanceRecord | None:
         query = select(AttendanceRecord).where(AttendanceRecord.id == record_id)
         query = self._apply_org_scope(query, AttendanceRecord)
         if not include_voided:
@@ -682,13 +683,13 @@ class AttendanceRepository:
 
     async def get_records(
         self,
-        group_id: Optional[str] = None,
-        person_id: Optional[str] = None,
-        start_date: Optional[datetime] = None,
-        end_date: Optional[datetime] = None,
-        limit: Optional[int] = None,
+        group_id: str | None = None,
+        person_id: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        limit: int | None = None,
         include_voided: bool = False,
-    ) -> List[AttendanceRecord]:
+    ) -> list[AttendanceRecord]:
         query = select(AttendanceRecord)
         query = self._apply_org_scope(query, AttendanceRecord)
 
@@ -711,7 +712,7 @@ class AttendanceRepository:
         result = await self.session.execute(query)
         return result.scalars().all()
 
-    async def get_latest_record_timestamp(self) -> Optional[datetime]:
+    async def get_latest_record_timestamp(self) -> datetime | None:
         """Get the timestamp of the absolute latest attendance record in the database."""
         query = select(func.max(AttendanceRecord.timestamp_utc))
         # Note: We don't apply org scope here because we want the absolute
@@ -727,17 +728,17 @@ class AttendanceRepository:
         ).scalar()
         candidates = []
         if latest_utc is not None:
-            candidates.append(latest_utc.replace(tzinfo=timezone.utc))
+            candidates.append(latest_utc.replace(tzinfo=UTC))
         if legacy is not None:
             candidates.append(ensure_utc_aware(legacy))
         return max(candidates) if candidates else None
 
     async def get_recent_records_by_instant(
         self, person_id: str, start: datetime, end: datetime
-    ) -> List[AttendanceRecord]:
+    ) -> list[AttendanceRecord]:
         """Exact-time cooldown window, including both occurrences of a DST hour."""
-        start_utc = start.astimezone(timezone.utc).replace(tzinfo=None)
-        end_utc = end.astimezone(timezone.utc).replace(tzinfo=None)
+        start_utc = start.astimezone(UTC).replace(tzinfo=None)
+        end_utc = end.astimezone(UTC).replace(tzinfo=None)
         query = self._apply_org_scope(select(AttendanceRecord), AttendanceRecord).where(
             AttendanceRecord.person_id == person_id,
             AttendanceRecord.is_voided.is_(False),
@@ -763,9 +764,9 @@ class AttendanceRepository:
         self,
         record_id: str,
         *,
-        voided_by: Optional[str],
+        voided_by: str | None,
         void_reason: str,
-    ) -> Optional[AttendanceRecord]:
+    ) -> AttendanceRecord | None:
         record = await self.get_record(record_id, include_voided=True)
         if not record:
             return None
@@ -792,7 +793,7 @@ class AttendanceRepository:
             )
         await self.session.delete(session_obj)
 
-    async def upsert_session(self, session_data: Dict[str, Any]) -> AttendanceSession:
+    async def upsert_session(self, session_data: dict[str, Any]) -> AttendanceSession:
         session_data = normalize_session_times(session_data)
         member = await self.get_member(session_data["person_id"])
         member_id = member.id if member else None
@@ -847,8 +848,8 @@ class AttendanceRepository:
         return session_obj
 
     async def upsert_sessions(
-        self, sessions_data: List[Dict[str, Any]]
-    ) -> List[AttendanceSession]:
+        self, sessions_data: list[dict[str, Any]]
+    ) -> list[AttendanceSession]:
         """
         Perform a bulk upsert of attendance sessions for a collection of members.
 
@@ -942,8 +943,8 @@ class AttendanceRepository:
         return values_to_insert
 
     async def get_session(
-        self, person_id: str, date: str, visit_number: Optional[int] = None
-    ) -> Optional[AttendanceSession]:
+        self, person_id: str, date: str, visit_number: int | None = None
+    ) -> AttendanceSession | None:
         query = (
             select(AttendanceSession)
             .options(selectinload(AttendanceSession.applied_rule))
@@ -960,7 +961,7 @@ class AttendanceRepository:
 
     async def get_latest_session(
         self, person_id: str, date: str
-    ) -> Optional[AttendanceSession]:
+    ) -> AttendanceSession | None:
         query = (
             select(AttendanceSession)
             .options(selectinload(AttendanceSession.applied_rule))
@@ -975,11 +976,11 @@ class AttendanceRepository:
 
     async def get_sessions(
         self,
-        group_id: Optional[str] = None,
-        person_id: Optional[str] = None,
-        start_date: Optional[str] = None,
-        end_date: Optional[str] = None,
-    ) -> List[AttendanceSession]:
+        group_id: str | None = None,
+        person_id: str | None = None,
+        start_date: str | None = None,
+        end_date: str | None = None,
+    ) -> list[AttendanceSession]:
         query = select(AttendanceSession).options(
             selectinload(AttendanceSession.applied_rule)
         )
@@ -1047,7 +1048,7 @@ class AttendanceRepository:
 
         return settings
 
-    async def update_settings(self, settings_data: Dict[str, Any]) -> bool:
+    async def update_settings(self, settings_data: dict[str, Any]) -> bool:
         settings = await self.get_settings()
 
         for key, value in settings_data.items():
@@ -1060,9 +1061,9 @@ class AttendanceRepository:
     async def add_audit_log(
         self,
         action: str,
-        target_type: Optional[str] = None,
-        target_id: Optional[str] = None,
-        details: Optional[str] = None,
+        target_type: str | None = None,
+        target_id: str | None = None,
+        details: str | None = None,
     ) -> AuditLog:
         """Record an immutable audit event for a sensitive administrative action."""
         log = AuditLog(
@@ -1079,9 +1080,9 @@ class AttendanceRepository:
 
     async def get_audit_logs(
         self,
-        start_date: Optional[datetime] = None,
-        end_date: Optional[datetime] = None,
-    ) -> List[AuditLog]:
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+    ) -> list[AuditLog]:
         """Return audit logs for this organization, newest first.
 
         Args:
@@ -1102,7 +1103,7 @@ class AttendanceRepository:
         return list(result.scalars().all())
 
     # Stats
-    async def get_stats(self) -> Dict[str, Any]:
+    async def get_stats(self) -> dict[str, Any]:
         from config.paths import get_active_database_path
 
         db_path = get_active_database_path()
@@ -1150,7 +1151,7 @@ class AttendanceRepository:
             "database_size_mb": round(db_size / (1024 * 1024), 2),
         }
 
-    async def cleanup_old_data(self, days: int) -> Dict[str, int]:
+    async def cleanup_old_data(self, days: int) -> dict[str, int]:
         """Delete records and sessions older than X days."""
         cutoff_date = to_storage_local(local_now() - timedelta(days=days))
         cutoff_date_str = cutoff_date.strftime("%Y-%m-%d")
@@ -1203,7 +1204,7 @@ class AttendanceRepository:
             "sessions_deleted": sessions_deleted,
         }
 
-    async def clear_all_attendance_data(self) -> Dict[str, int]:
+    async def clear_all_attendance_data(self) -> dict[str, int]:
         """Wipe all operational data: records, sessions, events, and soft-delete all members/groups."""
         records_stmt = self._apply_org_scope(
             delete(AttendanceRecord).execution_options(synchronize_session="evaluate"),
@@ -1266,9 +1267,9 @@ class AttendanceRepository:
             ),
         }
 
-    async def hard_reset_attendance_data(self) -> Dict[str, int]:
+    async def hard_reset_attendance_data(self) -> dict[str, int]:
         """Permanently delete local operational and directory rows for the current scope."""
-        deleted: Dict[str, int] = {}
+        deleted: dict[str, int] = {}
         targets = (
             ("records_deleted", AttendanceRecord),
             ("sessions_deleted", AttendanceSession),
@@ -1292,7 +1293,7 @@ class AttendanceRepository:
         await self.session.commit()
         return deleted
 
-    async def clear_attendance_history(self) -> Dict[str, int]:
+    async def clear_attendance_history(self) -> dict[str, int]:
         """Wipe all operational transaction data: records and daily sessions without deleting members or groups."""
         records_stmt = self._apply_org_scope(
             delete(AttendanceRecord).execution_options(synchronize_session="evaluate"),
@@ -1330,7 +1331,7 @@ class AttendanceRepository:
             ),
         }
 
-    async def assign_organization_id(self, org_id: str) -> Dict[str, int]:
+    async def assign_organization_id(self, org_id: str) -> dict[str, int]:
         """Assign organization_id to all records that currently have NULL org_id."""
         counts = {
             "groups": 0,
@@ -1391,7 +1392,7 @@ class AttendanceRepository:
             (Face, "faces"),
             (AuditLog, "audit_logs"),
         ]:
-            values: Dict[str, Any] = {"organization_id": org_id}
+            values: dict[str, Any] = {"organization_id": org_id}
             if hasattr(model, "sync_dirty"):
                 values["sync_dirty"] = True
             result = await self.session.execute(
@@ -1403,8 +1404,8 @@ class AttendanceRepository:
         return counts
 
     async def unassign_organization_id(
-        self, org_id: Optional[str] = None
-    ) -> Dict[str, int]:
+        self, org_id: str | None = None
+    ) -> dict[str, int]:
         """Convert records scoped to org_id (or all org-scoped records if None) to standalone NULL org_id."""
         counts = {
             "groups": 0,
@@ -1418,9 +1419,13 @@ class AttendanceRepository:
             "audit_logs": 0,
         }
 
-        org_filter = lambda m: (  # noqa: E731
-            m.organization_id == org_id if org_id else m.organization_id.is_not(None)
-        )
+        def org_filter(model):
+            return (
+                model.organization_id == org_id
+                if org_id
+                else model.organization_id.is_not(None)
+            )
+
         # Remove conflicting standalone duplicates so transitioning back to NULL cannot raise IntegrityError.
         existing_null_settings = (
             await self.session.execute(
@@ -1482,7 +1487,7 @@ class AttendanceRepository:
 class FaceRepository:
     """Repository pattern for Face database operations"""
 
-    def __init__(self, session: AsyncSession, organization_id: Optional[str] = None):
+    def __init__(self, session: AsyncSession, organization_id: str | None = None):
         self.session = session
         self.organization_id = organization_id
 
@@ -1491,10 +1496,11 @@ class FaceRepository:
         person_id: str,
         embedding: bytes,
         dimension: int,
-        image_hash: Optional[str] = None,
+        image_hash: str | None = None,
     ) -> Face:
-        from config.models import FACE_RECOGNIZER_CONFIG
         import os
+
+        from config.models import FACE_RECOGNIZER_CONFIG
 
         # Allow flexible dimensions during testing to accommodate mocked/stubbed test data
         if "PYTEST_CURRENT_TEST" not in os.environ:
@@ -1529,7 +1535,7 @@ class FaceRepository:
             self.session.add(face)
         return face
 
-    async def get_face(self, person_id: str) -> Optional[Face]:
+    async def get_face(self, person_id: str) -> Face | None:
         query = select(Face).where(
             Face.person_id == person_id, Face.is_deleted.is_(False)
         )
@@ -1540,7 +1546,7 @@ class FaceRepository:
         result = await self.session.execute(query)
         return result.scalars().first()
 
-    async def get_all_faces(self) -> List[Face]:
+    async def get_all_faces(self) -> list[Face]:
         query = select(Face).where(Face.is_deleted.is_(False))
         if self.organization_id:
             query = query.where(Face.organization_id == self.organization_id)
@@ -1592,7 +1598,7 @@ class FaceRepository:
             f.sync_dirty = True
         return True
 
-    async def get_stats(self) -> Dict[str, Any]:
+    async def get_stats(self) -> dict[str, Any]:
         query = select(func.count()).select_from(Face).where(Face.is_deleted.is_(False))
         if self.organization_id:
             query = query.where(Face.organization_id == self.organization_id)

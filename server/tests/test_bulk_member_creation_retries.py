@@ -2,7 +2,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import AsyncMock
 
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 
 
 def setup_group(test_client, set_api_token, org="bulk-org"):

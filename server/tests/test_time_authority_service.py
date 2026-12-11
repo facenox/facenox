@@ -1,5 +1,5 @@
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from zoneinfo import ZoneInfo
@@ -16,7 +16,7 @@ async def test_clock_settings_exposes_both_zones_without_relabeling_or_online_lo
 ):
     from api.routes.config import get_time_health
 
-    instant = datetime(2026, 11, 3, 2, tzinfo=timezone.utc)
+    instant = datetime(2026, 11, 3, 2, tzinfo=UTC)
     snapshot = TimeHealthSnapshot(
         source="test",
         current_time_utc=instant,
@@ -153,7 +153,7 @@ async def test_time_authority_warns_when_online_reference_drift_is_large() -> No
 @pytest.mark.asyncio
 async def test_time_authority_rebases_when_os_clock_is_corrected_and_verified() -> None:
     service = TimeAuthorityService()
-    corrected_os_time = datetime(2026, 3, 29, 8, 15, tzinfo=timezone.utc)
+    corrected_os_time = datetime(2026, 3, 29, 8, 15, tzinfo=UTC)
     stale_backend_time = corrected_os_time.replace(hour=5, minute=15)
 
     service._boot_time_utc = stale_backend_time
@@ -201,4 +201,4 @@ def test_attendance_event_response_normalizes_timestamp_to_utc() -> None:
         error=None,
     )
 
-    assert response.timestamp.tzinfo == timezone.utc
+    assert response.timestamp.tzinfo == UTC

@@ -84,8 +84,10 @@ def test_face_recognize_endpoint_enforces_cloud_force_liveness(
     test_client, set_api_token, monkeypatch
 ):
     import json
+
     import cv2
     import numpy as np
+
     import api.routes.recognition as recognition_route
 
     client, _ = test_client

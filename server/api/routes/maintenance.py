@@ -1,19 +1,19 @@
 import logging
-from datetime import datetime, timedelta, timezone
-from typing import List, Optional
-from fastapi import APIRouter, HTTPException, Depends, Header
+from datetime import UTC, datetime, timedelta
+
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select, text, update
 
+from api.deps import get_repository
 from api.schemas import (
-    SuccessResponse,
     CleanupRequest,
     ImportMetadataRequest,
     ImportMetadataResponse,
+    SuccessResponse,
 )
-from api.deps import get_repository
-from database.repository import AttendanceRepository
 from database.models import AttendanceGroup, AttendanceMember, AttendanceSettings, Face
+from database.repository import AttendanceRepository
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ async def cleanup_old_data(
 
     except Exception as e:
         logger.error(f"Error cleaning up old data: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/wipe", response_model=SuccessResponse)
@@ -89,6 +89,7 @@ async def remote_wipe_data(
             # Remote wipe is a local kiosk clear; never propagate these deletions back to Cloud.
             if session is not None:
                 from sqlalchemy import update as sa_update
+
                 from database.models import AttendanceGroup, AttendanceMember, Face
 
                 for model in (AttendanceGroup, AttendanceMember, Face):
@@ -116,7 +117,7 @@ async def remote_wipe_data(
 
     except Exception as e:
         logger.error(f"Error during remote wipe: {e}")
-        raise HTTPException(status_code=500, detail=f"Wipe failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Wipe failed: {e!s}")
     finally:
         if isinstance(sync_info, dict):
             sync_info.pop("sync_import", None)
@@ -125,9 +126,7 @@ async def remote_wipe_data(
 @router.post("/unpair", response_model=SuccessResponse)
 async def unpair_local_database(
     repo: AttendanceRepository = Depends(get_repository),
-    x_facenox_organization: Optional[str] = Header(
-        None, alias="X-Facenox-Organization"
-    ),
+    x_facenox_organization: str | None = Header(None, alias="X-Facenox-Organization"),
 ):
     """Reset database organization settings to unlock standalone offline operations."""
     try:
@@ -175,7 +174,7 @@ async def unpair_local_database(
 
     except Exception as e:
         logger.error(f"Error during local unpairing: {e}")
-        raise HTTPException(status_code=500, detail=f"Unpair failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Unpair failed: {e!s}")
 
 
 @router.post("/purge-history", response_model=SuccessResponse)
@@ -209,16 +208,16 @@ async def purge_attendance_history(
 
     except Exception as e:
         logger.error(f"Error during history purge: {e}")
-        raise HTTPException(status_code=500, detail=f"Purge failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Purge failed: {e!s}")
 
 
 async def _accept_remote(
     repo,
     row,
     revision: int,
-    acknowledged: Optional[int],
+    acknowledged: int | None,
     active: bool,
-    accepted: Optional[int] = None,
+    accepted: int | None = None,
 ) -> bool:
     if revision < row.sync_revision:
         return False
@@ -439,9 +438,9 @@ async def import_metadata(
 
 
 class SyncQuotaStateRequest(BaseModel):
-    deferred_person_ids: List[str] = Field(default_factory=list)
-    accepted_person_ids: List[str] = Field(default_factory=list)
-    exported_since: Optional[str] = None
+    deferred_person_ids: list[str] = Field(default_factory=list)
+    accepted_person_ids: list[str] = Field(default_factory=list)
+    exported_since: str | None = None
 
 
 @router.post("/sync-quota-state", response_model=SuccessResponse)
@@ -458,9 +457,9 @@ async def update_sync_quota_state(
             )
             if cursor_time.tzinfo is None:
                 raise ValueError("Sync cursor requires an explicit offset.")
-            since_utc = cursor_time.astimezone(timezone.utc).replace(
-                tzinfo=None
-            ) - timedelta(seconds=1)
+            since_utc = cursor_time.astimezone(UTC).replace(tzinfo=None) - timedelta(
+                seconds=1
+            )
 
         deferred_set = {pid for pid in request.deferred_person_ids if pid}
         clear_set = {pid for pid in request.accepted_person_ids if pid} - deferred_set

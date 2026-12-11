@@ -156,7 +156,7 @@ def test_manual_correction_keeps_the_sessions_original_schedule(departure_data):
 def test_unavailable_or_mismatched_schedules_are_not_guessed(
     departure_data, invalid_rule
 ):
-    from database.models import AttendanceSession, AttendanceGroupRule, AttendanceGroup
+    from database.models import AttendanceGroup, AttendanceGroupRule, AttendanceSession
 
     client, factory, headers, group, member = departure_data
 

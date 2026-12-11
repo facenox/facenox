@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 import pytest
@@ -9,8 +9,7 @@ from timezone_rules import (
     equivalent_timezones,
 )
 
-
-NOW = datetime(2026, 11, 3, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 3, tzinfo=UTC)
 
 
 @pytest.mark.parametrize(
@@ -46,13 +45,13 @@ def test_aliases_use_one_database_when_system_aliases_are_missing(tmp_path):
         (
             "America/Phoenix",
             "America/Denver",
-            datetime(2026, 1, 15, tzinfo=timezone.utc),
+            datetime(2026, 1, 15, tzinfo=UTC),
         ),
-        ("UTC", "Europe/London", datetime(2026, 1, 15, tzinfo=timezone.utc)),
+        ("UTC", "Europe/London", datetime(2026, 1, 15, tzinfo=UTC)),
         ("Asia/Kathmandu", "Asia/Kolkata", NOW),
         # Differences in historical clock rules are relevant at historical instants,
         # but must not warn about new scans when their current/future rules agree.
-        ("Asia/Singapore", "Asia/Manila", datetime(1930, 1, 15, tzinfo=timezone.utc)),
+        ("Asia/Singapore", "Asia/Manila", datetime(1930, 1, 15, tzinfo=UTC)),
     ],
 )
 def test_real_offset_or_future_dst_differences_warn(first, second, instant):

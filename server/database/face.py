@@ -5,18 +5,19 @@ This module provides a bridge between the legacy FaceDatabaseManager API
 and the new SQLAlchemy-based unified database.
 """
 
+import logging
 import os
 import sqlite3
 import time
-import numpy as np
-import logging
 from contextlib import closing
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Any
 
-from database.session import AsyncSessionLocal
+import numpy as np
+
+from core.cipher import decrypt_local_data, encrypt_local_data
 from database.repository import FaceRepository
-from core.cipher import encrypt_local_data, decrypt_local_data
+from database.session import AsyncSessionLocal
 
 logger = logging.getLogger(__name__)
 
@@ -26,9 +27,9 @@ class FaceDatabaseManager:
 
     def __init__(
         self,
-        legacy_database_path: Optional[str] = None,
-        legacy_source_path: Optional[str] = None,
-        organization_id: Optional[str] = None,
+        legacy_database_path: str | None = None,
+        legacy_source_path: str | None = None,
+        organization_id: str | None = None,
     ):
         """
         Initialize the database manager.
@@ -57,7 +58,7 @@ class FaceDatabaseManager:
         return np.frombuffer(blob, dtype=np.float32)
 
     async def add_person(
-        self, person_id: str, embedding: np.ndarray, image_hash: Optional[str] = None
+        self, person_id: str, embedding: np.ndarray, image_hash: str | None = None
     ) -> bool:
         """Add or update a person's face embedding"""
         try:
@@ -74,7 +75,7 @@ class FaceDatabaseManager:
             logger.error(f"Failed to add person {person_id}: {e}")
             return False
 
-    async def get_person(self, person_id: str) -> Optional[np.ndarray]:
+    async def get_person(self, person_id: str) -> np.ndarray | None:
         """Get a person's face embedding"""
         try:
             async with AsyncSessionLocal() as session:
@@ -101,7 +102,7 @@ class FaceDatabaseManager:
             logger.error(f"Failed to remove person {person_id}: {e}")
             return False
 
-    async def get_all_persons(self) -> Dict[str, np.ndarray]:
+    async def get_all_persons(self) -> dict[str, np.ndarray]:
         """Get all persons and their embeddings"""
         try:
             async with AsyncSessionLocal() as session:
@@ -124,7 +125,7 @@ class FaceDatabaseManager:
             logger.error(f"Failed to get all persons: {e}")
             return {}
 
-    async def list_persons(self) -> List[str]:
+    async def list_persons(self) -> list[str]:
         """Get list of all person IDs"""
         try:
             async with AsyncSessionLocal() as session:
@@ -148,7 +149,7 @@ class FaceDatabaseManager:
             logger.error(f"Failed to clear database: {e}")
             return False
 
-    async def get_stats(self) -> Dict[str, Any]:
+    async def get_stats(self) -> dict[str, Any]:
         """Get database statistics"""
         try:
             async with AsyncSessionLocal() as session:
@@ -162,7 +163,7 @@ class FaceDatabaseManager:
             logger.error(f"Failed to get database stats: {e}")
             return {"total_persons": 0}
 
-    async def get_all_persons_with_details(self) -> List[Dict[str, Any]]:
+    async def get_all_persons_with_details(self) -> list[dict[str, Any]]:
         """Get all persons with detailed information"""
         try:
             async with AsyncSessionLocal() as session:
@@ -197,7 +198,7 @@ class FaceDatabaseManager:
             logger.error(f"Failed to update person ID: {e}")
             return 0
 
-    async def migrate_legacy_data(self) -> Tuple[bool, str]:
+    async def migrate_legacy_data(self) -> tuple[bool, str]:
         """Migrate data from legacy face.db to matching SQLAlchemy model"""
         if not self.legacy_path or not self.legacy_path.exists():
             return False, "No legacy database found"
@@ -246,7 +247,7 @@ class FaceDatabaseManager:
                 os.replace(sidecar, backup_path.with_name(backup_path.name + suffix))
         return backup_path
 
-    def finalize_legacy_migration(self) -> List[Path]:
+    def finalize_legacy_migration(self) -> list[Path]:
         """Archive a successfully imported legacy DB after startup is committed."""
 
         if (
@@ -256,7 +257,7 @@ class FaceDatabaseManager:
         ):
             return []
 
-        archived: List[Path] = []
+        archived: list[Path] = []
         seen: set[Path] = set()
         for database_path in (self.legacy_path, self.legacy_source_path):
             if database_path is None or not database_path.exists():

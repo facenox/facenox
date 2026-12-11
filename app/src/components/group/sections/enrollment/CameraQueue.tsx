@@ -216,7 +216,7 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
   }, [lastBbox, updateBboxStyle])
 
   const capturePhoto = useCallback(async () => {
-    if (!videoRef.current || !currentMember) {
+    if (isProcessing || !videoRef.current || !currentMember) {
       return
     }
 
@@ -328,11 +328,25 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
     } finally {
       setIsProcessing(false)
     }
-  }, [currentMember, currentIndex, memberQueue, group.id, videoRef, findNextPendingIndex])
+  }, [currentMember, currentIndex, memberQueue, group.id, videoRef, findNextPendingIndex, isProcessing])
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (!currentMember || isQueueFinished) return
+
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        onClose?.()
+        return
+      }
+
+      if (isProcessing) {
+        if ([' ', 'Enter', 'n', 'N', 'ArrowRight', 'p', 'P', 'ArrowLeft', 'r', 'R', 's', 'S'].includes(e.key)) {
+          e.preventDefault()
+        }
+        return
+      }
 
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
@@ -373,10 +387,6 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
         if (nextPending !== -1) {
           setCurrentIndex(nextPending)
         }
-      } else if (e.key === 'Escape') {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        onClose?.()
       }
     }
 
@@ -529,12 +539,12 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
                             type='button'
                             aria-label='Previous member'
                             onClick={() => {
-                              if (currentIndex > 0) {
+                              if (!isProcessing && currentIndex > 0) {
                                 setCurrentIndex((prev) => prev - 1)
                                 setError(null)
                               }
                             }}
-                            disabled={currentIndex === 0}
+                            disabled={isProcessing || currentIndex === 0}
                             className='rounded-full border border-white/5 bg-white/5 p-2 text-white/65 transition-all hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30'>
                             <ChevronLeft className='size-4' />
                           </button>
@@ -548,12 +558,12 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
                             type='button'
                             aria-label='Next member'
                             onClick={() => {
-                              if (currentIndex < memberQueue.length - 1) {
+                              if (!isProcessing && currentIndex < memberQueue.length - 1) {
                                 setCurrentIndex((prev) => prev + 1)
                                 setError(null)
                               }
                             }}
-                            disabled={currentIndex >= memberQueue.length - 1}
+                            disabled={isProcessing || currentIndex >= memberQueue.length - 1}
                             className='rounded-full border border-white/5 bg-white/5 p-2 text-white/65 transition-all hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30'>
                             <ChevronRight className='size-4' />
                           </button>
@@ -637,7 +647,7 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
                   <div className='w-40'>
                     <button
                       onClick={() => {
-                        if (currentMember) {
+                        if (currentMember && !isProcessing) {
                           const updatedQueue = memberQueue.map((m, idx) =>
                             idx === currentIndex ? { ...m, status: 'skipped' as CaptureStatus } : m
                           )
@@ -680,14 +690,17 @@ export function CameraQueue({ group, members, preselectedIds, onRefresh, onClose
                       {currentMember && currentMember.status !== 'pending' && currentMember.status !== 'capturing' && (
                         <button
                           onClick={() => {
-                            setMemberQueue((prev) =>
-                              prev.map((m, idx) =>
-                                idx === currentIndex ? { ...m, status: 'pending' as CaptureStatus } : m
+                            if (!isProcessing) {
+                              setMemberQueue((prev) =>
+                                prev.map((m, idx) =>
+                                  idx === currentIndex ? { ...m, status: 'pending' as CaptureStatus } : m
+                                )
                               )
-                            )
-                            setError(null)
+                              setError(null)
+                            }
                           }}
-                          className='text-[9px] font-semibold tracking-[0.2em] text-white/55 uppercase transition-colors hover:text-white'>
+                          disabled={isProcessing}
+                          className='text-[9px] font-semibold tracking-[0.2em] text-white/55 uppercase transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40'>
                           Retake
                         </button>
                       )}

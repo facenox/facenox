@@ -1,6 +1,7 @@
-import os
-import cv2 as cv
 import logging as log
+import os
+
+import cv2 as cv
 
 logger = log.getLogger(__name__)
 

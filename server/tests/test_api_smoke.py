@@ -336,6 +336,7 @@ def test_audit_log_csv_neutralizes_formula_injection(
     import asyncio
     import csv
     import io
+
     from database.models import AuditLog
 
     client, session_factory = test_client
@@ -371,6 +372,7 @@ def test_audit_log_csv_respects_limit_query_param(test_client, set_api_token) ->
     import asyncio
     import csv
     import io
+
     from database.models import AuditLog
 
     client, session_factory = test_client

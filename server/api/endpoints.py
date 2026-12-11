@@ -5,7 +5,7 @@ Combines all API route modules into a single router
 
 from fastapi import APIRouter
 
-from api.routes import detection, recognition, websocket, attendance, backup
+from api.routes import attendance, backup, detection, recognition, websocket
 
 router = APIRouter()
 

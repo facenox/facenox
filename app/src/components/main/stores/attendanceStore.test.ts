@@ -6,7 +6,11 @@ const mockPersistentSettings = {
 }
 
 const mockAttendanceManager = {
-  updateSettings: vi.fn().mockResolvedValue(undefined)
+  updateSettings: vi.fn().mockResolvedValue(undefined),
+  getSettings: vi.fn().mockResolvedValue({
+    enable_liveness_detection: false,
+    cloud_force_liveness: false
+  })
 }
 
 vi.mock('@/services/PersistentSettingsService', () => ({

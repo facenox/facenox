@@ -6,10 +6,10 @@ This checks completion reporting, not database deletion or authentication.
 
 import ast
 import logging
-from pathlib import Path
 import sys
-from types import ModuleType, SimpleNamespace
 import unittest
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 

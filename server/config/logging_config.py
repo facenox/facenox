@@ -2,7 +2,6 @@ import logging
 import os
 import re
 
-
 _TOKEN_QUERY = re.compile(r"([?&]token=)[^&#\s\"']+", re.IGNORECASE)
 
 

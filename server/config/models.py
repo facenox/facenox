@@ -1,5 +1,5 @@
-from .paths import MODELS_DIR, DATA_DIR
 from .onnx import OPTIMIZED_PROVIDERS, OPTIMIZED_SESSION_OPTIONS
+from .paths import DATA_DIR, MODELS_DIR
 
 MODEL_CONFIGS = {
     "face_detector": {
@@ -55,7 +55,7 @@ def validate_model_paths():
 
 
 def validate_directories():
-    from .paths import MODELS_DIR, BASE_DIR
+    from .paths import BASE_DIR, MODELS_DIR
 
     required_dirs = [
         MODELS_DIR,

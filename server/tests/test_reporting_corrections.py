@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
@@ -7,7 +7,7 @@ import pytest
 from test_departure_schedule import departure_data as departure_data
 
 from attendance_time import capture_fields
-from database.models import AttendanceSession, AttendanceGroupRule
+from database.models import AttendanceGroupRule, AttendanceSession
 from services.attendance_service import AttendanceService
 
 
@@ -101,10 +101,10 @@ def test_clearing_timeout_with_explicit_null_is_supported(departure_data):
 
 def test_manual_visit_survives_a_report_recompute(departure_data):
     from database.models import (
-        AttendanceSession,
-        AttendanceMember,
         AttendanceGroup,
         AttendanceGroupRule,
+        AttendanceMember,
+        AttendanceSession,
     )
 
     client, factory, headers, group, member = departure_data
@@ -297,7 +297,7 @@ def test_checkout_before_checkin_is_rejected_control(departure_data):
 
 
 def test_corrected_late_flag_is_recomputed_by_the_api(departure_data):
-    from database.models import AttendanceSession, AttendanceGroupRule
+    from database.models import AttendanceGroupRule, AttendanceSession
 
     client, factory, headers, _, member = departure_data
 
@@ -360,12 +360,12 @@ def test_voiding_an_overnight_checkout_reopens_the_previous_days_session(
             for record_id, value, event_type in (
                 (
                     "night-in",
-                    datetime(2026, 11, 1, 22, tzinfo=timezone.utc),
+                    datetime(2026, 11, 1, 22, tzinfo=UTC),
                     "check_in",
                 ),
                 (
                     "night-out",
-                    datetime(2026, 11, 2, 6, tzinfo=timezone.utc),
+                    datetime(2026, 11, 2, 6, tzinfo=UTC),
                     "check_out",
                 ),
             ):
@@ -462,7 +462,7 @@ def test_time_edit_keeps_the_captured_zone_after_attendance_zone_changes(
     assert body["check_in_time_offset_seconds"] == -18000
     assert datetime.fromisoformat(
         body["check_in_time"].replace("Z", "+00:00")
-    ) == datetime(2026, 11, 1, 14, tzinfo=timezone.utc)
+    ) == datetime(2026, 11, 1, 14, tzinfo=UTC)
     assert body["total_hours"] == 8
 
 

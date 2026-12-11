@@ -10,10 +10,10 @@ import shutil
 import sys
 import time
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 GENERATIONS_DIRECTORY = "generations"
 CURRENT_POINTER_FILENAME = "CURRENT.json"

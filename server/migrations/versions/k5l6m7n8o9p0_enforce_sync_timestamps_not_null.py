@@ -6,16 +6,16 @@ Create Date: 2026-10-23 17:00:00.000000
 
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "k5l6m7n8o9p0"
-down_revision: Union[str, Sequence[str], None] = "j4k5l6m7n8o9"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "j4k5l6m7n8o9"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 # Tables whose last_modified_at is still nullable, plus the best available

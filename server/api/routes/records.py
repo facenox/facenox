@@ -1,24 +1,24 @@
 import logging
-from datetime import datetime, timedelta, time, timezone
-from typing import List, Optional
-from fastapi import APIRouter, HTTPException, Query, Depends
+from datetime import UTC, datetime, time, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
+from api.deps import get_face_detector, get_face_recognizer, get_repository
 from api.schemas import (
+    AttendanceEventCreate,
+    AttendanceEventResponse,
     AttendanceRecordCreate,
     AttendanceRecordResponse,
     AttendanceRecordVoidRequest,
     AttendanceSessionResponse,
-    AttendanceEventCreate,
-    AttendanceEventResponse,
 )
-from api.deps import get_repository, get_face_detector, get_face_recognizer
+from attendance_time import event_time, manual_event_time, normalize_session_times
 from database.repository import AttendanceRepository
 from services.attendance_service import AttendanceService
 from services.time_authority_service import get_time_authority
 from time_utils import ensure_utc_aware
-from attendance_time import manual_event_time, event_time, normalize_session_times
 
 logger = logging.getLogger(__name__)
 
@@ -38,8 +38,7 @@ async def _get_replayed_record(
         )
         recorded_at = event_time(record, "timestamp")
         if recorded_at is None or (
-            requested_at.astimezone(timezone.utc)
-            != recorded_at.astimezone(timezone.utc)
+            requested_at.astimezone(UTC) != recorded_at.astimezone(UTC)
         ):
             raise HTTPException(
                 status_code=409, detail="Attendance request ID is already in use."
@@ -147,16 +146,16 @@ async def add_record(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error adding record: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
-@router.get("/records", response_model=List[AttendanceRecordResponse])
+@router.get("/records", response_model=list[AttendanceRecordResponse])
 async def get_records(
-    group_id: Optional[str] = Query(None),
-    person_id: Optional[str] = Query(None),
-    start_date: Optional[datetime] = Query(None),
-    end_date: Optional[datetime] = Query(None),
-    limit: Optional[int] = Query(100, ge=1, le=1000),
+    group_id: str | None = Query(None),
+    person_id: str | None = Query(None),
+    start_date: datetime | None = Query(None),
+    end_date: datetime | None = Query(None),
+    limit: int | None = Query(100, ge=1, le=1000),
     include_voided: bool = Query(False),
     repo: AttendanceRepository = Depends(get_repository),
 ):
@@ -190,7 +189,7 @@ async def get_records(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error getting records: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/records/{record_id}/void", response_model=AttendanceRecordResponse)
@@ -263,15 +262,15 @@ async def void_record(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error voiding record {record_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
-@router.get("/sessions", response_model=List[AttendanceSessionResponse])
+@router.get("/sessions", response_model=list[AttendanceSessionResponse])
 async def get_sessions(
-    group_id: Optional[str] = Query(None),
-    person_id: Optional[str] = Query(None),
-    start_date: Optional[str] = Query(None, description="YYYY-MM-DD format"),
-    end_date: Optional[str] = Query(None, description="YYYY-MM-DD format"),
+    group_id: str | None = Query(None),
+    person_id: str | None = Query(None),
+    start_date: str | None = Query(None, description="YYYY-MM-DD format"),
+    end_date: str | None = Query(None, description="YYYY-MM-DD format"),
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """Get attendance sessions, computing from records if needed"""
@@ -379,7 +378,7 @@ async def get_sessions(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error getting sessions: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.get("/sessions/{person_id}/{date}", response_model=AttendanceSessionResponse)
@@ -402,17 +401,17 @@ async def get_session(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error getting session for {person_id} on {date}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 class SessionUpdateRequest(BaseModel):
     visit_number: int = 1
-    status: Optional[str] = None
-    notes: Optional[str] = None
-    check_in_time: Optional[datetime] = None
-    check_out_time: Optional[datetime] = None
-    is_late: Optional[bool] = None
-    late_minutes: Optional[int] = None
+    status: str | None = None
+    notes: str | None = None
+    check_in_time: datetime | None = None
+    check_out_time: datetime | None = None
+    is_late: bool | None = None
+    late_minutes: int | None = None
 
 
 @router.put("/sessions/{person_id}/{date}", response_model=AttendanceSessionResponse)
@@ -508,10 +507,10 @@ async def update_session(
             session_obj.is_late = False
             session_obj.late_minutes = None
         elif (
-            old_check_in.astimezone(timezone.utc)
+            old_check_in.astimezone(UTC)
             if old_check_in and old_check_in.tzinfo
             else old_check_in
-        ) != (check_in.astimezone(timezone.utc) if check_in.tzinfo else check_in):
+        ) != (check_in.astimezone(UTC) if check_in.tzinfo else check_in):
             # Time edits must not carry a stale late flag supplied by the client.
             rule = None
             if session_obj.applied_rule_id:
@@ -583,7 +582,7 @@ async def update_session(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error overriding session: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/events", response_model=AttendanceEventResponse)
@@ -623,4 +622,4 @@ async def process_attendance_event(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error processing attendance event: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")

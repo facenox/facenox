@@ -1,10 +1,11 @@
 import asyncio
 import os
+import shutil
 import sys
 import tarfile
-import urllib.request
 import time
-import shutil
+import urllib.request
+
 import cv2
 import numpy as np
 from sqlalchemy.ext.asyncio import create_async_engine

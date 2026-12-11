@@ -1,12 +1,12 @@
 """Store device and direction metadata for attendance events."""
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision: str = "o0p1q2r3s4t5"
-down_revision: Union[str, Sequence[str], None] = "n9o0p1q2r3s4"
+down_revision: str | Sequence[str] | None = "n9o0p1q2r3s4"
 branch_labels = None
 depends_on = None
 

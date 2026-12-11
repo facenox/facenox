@@ -2,12 +2,11 @@
 
 import re
 import struct
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from zoneinfo import TZPATH, ZoneInfo
-
 
 _NAME = r"(?:<[\w+\-]+>|[A-Za-z]{3,})"
 _OFFSET = r"[+-]?\d{1,3}(?::\d{1,2}(?::\d{1,2})?)?"
@@ -122,7 +121,7 @@ def equivalent_timezones(first: str, second: str, reference: datetime) -> bool:
     if first == second:
         return True
     try:
-        instant = reference.astimezone(timezone.utc)
+        instant = reference.astimezone(UTC)
         epoch = instant.timestamp()
         signatures = []
         for key in (first, second):

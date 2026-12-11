@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 from sqlalchemy import select
+
 import core.lifespan
 from database.models import AttendanceGroup, AttendanceGroupRule, Face
 from database.repository import AttendanceRepository, FaceRepository

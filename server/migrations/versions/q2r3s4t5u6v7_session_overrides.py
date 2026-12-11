@@ -1,7 +1,7 @@
 """Persist explicit attendance corrections independently of optional notes."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "q2r3s4t5u6v7"
 down_revision = "p1q2r3s4t5u6"

@@ -9,10 +9,10 @@ import shutil
 import sqlite3
 import time
 import uuid
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from alembic import command
 from alembic.config import Config
@@ -587,13 +587,13 @@ def _online_backup(source: Path, destination: Path) -> None:
     if destination.exists():
         raise MigrationSafetyError(f"Refusing to overwrite snapshot: {destination}")
     try:
-        with closing(_connect_read_only(source)) as source_connection:
-            with closing(
-                sqlite3.connect(destination, timeout=30)
-            ) as destination_connection:
-                destination_connection.execute("PRAGMA synchronous=FULL")
-                source_connection.backup(destination_connection, pages=256, sleep=0.01)
-                destination_connection.commit()
+        with (
+            closing(_connect_read_only(source)) as source_connection,
+            closing(sqlite3.connect(destination, timeout=30)) as destination_connection,
+        ):
+            destination_connection.execute("PRAGMA synchronous=FULL")
+            source_connection.backup(destination_connection, pages=256, sleep=0.01)
+            destination_connection.commit()
         _fsync_file(destination)
         with closing(_connect_read_only(destination)) as verification:
             _check_integrity(verification)

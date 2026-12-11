@@ -1,13 +1,12 @@
 """Add deployment-aware scan behavior to groups and rules."""
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = "n9o0p1q2r3s4"
-down_revision: Union[str, Sequence[str], None] = "m8n9o0p1q2r3"
+down_revision: str | Sequence[str] | None = "m8n9o0p1q2r3"
 branch_labels = None
 depends_on = None
 

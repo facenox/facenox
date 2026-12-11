@@ -1,7 +1,7 @@
 """Track local edits and acknowledged Cloud revisions."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "h2i3j4k5l6m7"
 down_revision = "g1h2i3j4k5l6"

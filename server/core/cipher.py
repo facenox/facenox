@@ -10,20 +10,20 @@ Machine key storage (encrypt_local_data / decrypt_local_data):
   Linux   : Secret Service when available, with a pinned 0600 file fallback.
 """
 
-import os
-import logging
-import platform
+import base64
 import hashlib
 import hmac
-import base64
 import json
+import logging
+import os
+import platform
 import sys
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
 from config.paths import DATA_DIR
 
 logger = logging.getLogger(__name__)
@@ -77,9 +77,9 @@ class MachineKeyRecord:
     key_id: str
 
 
-_CACHED_MACHINE_KEY: Optional[bytes] = None
-_CACHED_MACHINE_PROVIDER: Optional[str] = None
-_CACHED_MACHINE_DATA_DIR: Optional[Path] = None
+_CACHED_MACHINE_KEY: bytes | None = None
+_CACHED_MACHINE_PROVIDER: str | None = None
+_CACHED_MACHINE_DATA_DIR: Path | None = None
 
 
 def _key_id(key: bytes) -> str:

@@ -2,11 +2,12 @@
 
 import os
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import tzlocal
+
 import time_utils
 
 
@@ -49,8 +50,8 @@ class TimezoneTests(unittest.TestCase):
                 self.assertIsInstance(time_utils.get_local_timezone(), ZoneInfo)
                 winter = time_utils.to_api_utc(datetime(2026, 7, 15, 9))
                 summer = time_utils.to_api_utc(datetime(2026, 1, 15, 9))
-                self.assertEqual(winter, datetime(2026, 7, 14, 23, tzinfo=timezone.utc))
-                self.assertEqual(summer, datetime(2026, 1, 14, 22, tzinfo=timezone.utc))
+                self.assertEqual(winter, datetime(2026, 7, 14, 23, tzinfo=UTC))
+                self.assertEqual(summer, datetime(2026, 1, 14, 22, tzinfo=UTC))
         finally:
             tzlocal.reload_localzone()
 
@@ -73,11 +74,11 @@ class TimezoneTests(unittest.TestCase):
                     with patch("time_utils.get_local_timezone", return_value=rules):
                         self.assertEqual(
                             time_utils.to_api_utc(local),
-                            local.replace(tzinfo=rules).astimezone(timezone.utc),
+                            local.replace(tzinfo=rules).astimezone(UTC),
                         )
 
     def test_aware_instant_is_not_reinterpreted(self):
-        instant = datetime(2026, 7, 15, 0, tzinfo=timezone.utc)
+        instant = datetime(2026, 7, 15, 0, tzinfo=UTC)
         with patch(
             "time_utils.get_local_timezone", return_value=ZoneInfo("Australia/Sydney")
         ):
@@ -103,13 +104,11 @@ class TimezoneTests(unittest.TestCase):
             ("Asia/Kathmandu", datetime(2026, 10, 4, 0), datetime(2026, 10, 4, 4), 4),
         ]
         for zone, start, end, hours in cases:
-            with self.subTest(zone=zone, start=start):
-                with patch(
-                    "time_utils.get_local_timezone", return_value=ZoneInfo(zone)
-                ):
-                    self.assertEqual(
-                        time_utils.elapsed_seconds(start, end), hours * 3600
-                    )
+            with (
+                self.subTest(zone=zone, start=start),
+                patch("time_utils.get_local_timezone", return_value=ZoneInfo(zone)),
+            ):
+                self.assertEqual(time_utils.elapsed_seconds(start, end), hours * 3600)
 
 
 if __name__ == "__main__":

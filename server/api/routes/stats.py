@@ -1,12 +1,13 @@
 import logging
-from typing import Optional
-from fastapi import APIRouter, HTTPException, Query, Depends
+from datetime import UTC
 
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from api.deps import get_repository
 from api.schemas import (
     AttendanceStatsResponse,
     DatabaseStatsResponse,
 )
-from api.deps import get_repository
 from database.repository import AttendanceRepository
 from services.attendance_service import AttendanceService
 from services.time_authority_service import get_time_authority
@@ -19,9 +20,7 @@ router = APIRouter(prefix="", tags=["stats"])
 @router.get("/groups/{group_id}/stats", response_model=AttendanceStatsResponse)
 async def get_group_stats(
     group_id: str,
-    date: Optional[str] = Query(
-        None, description="YYYY-MM-DD format, defaults to today"
-    ),
+    date: str | None = Query(None, description="YYYY-MM-DD format, defaults to today"),
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """
@@ -120,12 +119,12 @@ async def get_group_stats(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Error getting group stats for {group_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.get("/stats", response_model=DatabaseStatsResponse)
 async def get_database_stats(
-    last_synced_at: Optional[str] = Query(
+    last_synced_at: str | None = Query(
         None, description="ISO-8601 string of last sync time"
     ),
     repo: AttendanceRepository = Depends(get_repository),
@@ -145,8 +144,10 @@ async def get_database_stats(
         unsynced_sessions = None
         if last_synced_at:
             try:
-                from datetime import datetime, timezone
-                from sqlalchemy import select, func, or_, and_
+                from datetime import datetime
+
+                from sqlalchemy import and_, func, or_, select
+
                 from database.models import (
                     AttendanceRecord,
                     AttendanceSession,
@@ -157,7 +158,7 @@ async def get_database_stats(
                 cursor = datetime.fromisoformat(last_synced_at.replace("Z", "+00:00"))
                 if cursor.tzinfo is None:
                     raise ValueError("Sync cursor requires an explicit offset.")
-                since_utc = cursor.astimezone(timezone.utc).replace(tzinfo=None)
+                since_utc = cursor.astimezone(UTC).replace(tzinfo=None)
                 since_local = to_storage_local(cursor)
 
                 def changed_after_snapshot(model):
@@ -216,7 +217,8 @@ async def get_database_stats(
         else:
             unsynced_records = stats.get("total_records", 0)
             unsynced_sessions = stats.get("total_sessions", 0)
-            from sqlalchemy import select, func
+            from sqlalchemy import func, select
+
             from database.models import AttendanceSessionDeletion
 
             unsynced_sessions += (
@@ -236,4 +238,4 @@ async def get_database_stats(
 
     except Exception as e:
         logger.error(f"Error getting database stats: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")

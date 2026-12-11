@@ -1,7 +1,7 @@
 """Retain retired attendance session IDs until Cloud has observed their deletion."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "p1q2r3s4t5u6"
 down_revision = "o0p1q2r3s4t5"

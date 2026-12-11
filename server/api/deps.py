@@ -1,9 +1,12 @@
-from typing import AsyncGenerator, Annotated, Optional
+from collections.abc import AsyncGenerator
+from typing import Annotated
+
 from fastapi import Depends, Header, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from database.session import AsyncSessionLocal
-from database.repository import AttendanceRepository
+
 import core.lifespan
+from database.repository import AttendanceRepository
+from database.session import AsyncSessionLocal
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
@@ -14,7 +17,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
-def normalize_organization_id(value: Optional[str]) -> Optional[str]:
+def normalize_organization_id(value: str | None) -> str | None:
     if value is None:
         return None
     normalized = value.strip()
@@ -23,9 +26,9 @@ def normalize_organization_id(value: Optional[str]) -> Optional[str]:
 
 async def get_organization_id(
     x_facenox_organization: Annotated[
-        Optional[str], Header(alias="X-Facenox-Organization")
+        str | None, Header(alias="X-Facenox-Organization")
     ] = None,
-) -> Optional[str]:
+) -> str | None:
     return normalize_organization_id(x_facenox_organization)
 
 
@@ -49,6 +52,6 @@ def get_face_recognizer():
 
 async def get_repository(
     session: Annotated[AsyncSession, Depends(get_db)],
-    organization_id: Annotated[Optional[str], Depends(get_organization_id)],
+    organization_id: Annotated[str | None, Depends(get_organization_id)],
 ) -> AttendanceRepository:
     return AttendanceRepository(session, organization_id=organization_id)

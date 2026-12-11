@@ -15,7 +15,6 @@ import venv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-
 BACKEND_DIR = Path(__file__).resolve().parent
 
 
@@ -34,6 +33,20 @@ def get_platform_info():
         return system, machine
 
 
+def python_runtime_error(version_info=None, system=None, machine=None):
+    version = tuple((version_info or sys.version_info)[:2])
+    system = (system or platform.system()).lower()
+    machine = (machine or platform.machine()).lower()
+
+    if version < (3, 12):
+        return "Facenox dependencies require Python 3.12 or newer; Python 3.13 is recommended."
+    if version >= (3, 15):
+        return "ONNX Runtime has no CPython 3.15 wheel yet; use Python 3.13 or another supported 3.12–3.14 runtime."
+    if system == "darwin" and machine in {"x86_64", "amd64"} and version >= (3, 14):
+        return "Intel macOS ONNX Runtime wheels currently stop at Python 3.13; use Python 3.13."
+    return None
+
+
 def clean_build_dirs():
     """Clean previous build directories"""
     dirs_to_clean = ["build", "dist"]
@@ -47,6 +60,11 @@ def clean_build_dirs():
 
 def build_backend(debug=False, onefile=True, clean=True):
     """Build the backend using PyInstaller"""
+
+    runtime_error = python_runtime_error()
+    if runtime_error:
+        print(f"[ERROR] {runtime_error}")
+        return False
 
     print("Starting Facenox Backend Build Process")
     print("=" * 50)

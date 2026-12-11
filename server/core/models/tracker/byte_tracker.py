@@ -1,8 +1,8 @@
 import numpy as np
 
-from .kalman_filter import KalmanFilter
 from . import matching
 from .basetrack import BaseTrack, TrackState
+from .kalman_filter import KalmanFilter
 
 
 class STrack(BaseTrack):
@@ -128,10 +128,10 @@ class STrack(BaseTrack):
         return ret
 
     def __repr__(self):
-        return "OT_{}_({}-{})".format(self.track_id, self.start_frame, self.end_frame)
+        return f"OT_{self.track_id}_({self.start_frame}-{self.end_frame})"
 
 
-class BYTETracker(object):
+class BYTETracker:
     def __init__(self, args, frame_rate=30):
         self.tracked_stracks = []
         self.lost_stracks = []

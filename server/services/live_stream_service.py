@@ -1,7 +1,7 @@
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -18,13 +18,13 @@ PROTECTED_IDENTITY = "PROTECTED_IDENTITY"
 
 @dataclass
 class LiveGroupContext:
-    group_id: Optional[str] = None
+    group_id: str | None = None
     group_exists: bool = False
     allowed_person_ids: set[str] = field(default_factory=set)
-    members_by_person_id: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    members_by_person_id: dict[str, dict[str, Any]] = field(default_factory=dict)
     attendance_cooldown_seconds: int = 300
     max_recognition_faces_per_frame: int = 6
-    group_matrix: Optional[np.ndarray] = None
+    group_matrix: np.ndarray | None = None
     person_index_map: list[str] = field(default_factory=list)
     loaded_at: float = 0.0
 
@@ -34,23 +34,23 @@ class LiveSessionConfig:
     enable_liveness_detection: bool = False
     requested_liveness_detection: bool = False
     force_liveness_detection: bool = False
-    active_group_id: Optional[str] = None
+    active_group_id: str | None = None
     max_recognition_faces_per_frame: int = 6
-    client_id: Optional[str] = None
-    device_id: Optional[str] = None
-    scan_behavior: Optional[str] = None
-    organization_id: Optional[str] = None
+    client_id: str | None = None
+    device_id: str | None = None
+    scan_behavior: str | None = None
+    organization_id: str | None = None
     group_context: LiveGroupContext = field(default_factory=LiveGroupContext)
-    attendance_cooldowns: Dict[str, float] = field(default_factory=dict)
-    track_recognition_cache: Dict[
-        int, tuple[Dict[str, Any], Optional[Dict[str, Any]]]
-    ] = field(default_factory=dict)
-    track_last_sampled_frame: Dict[int, int] = field(default_factory=dict)
+    attendance_cooldowns: dict[str, float] = field(default_factory=dict)
+    track_recognition_cache: dict[int, tuple[dict[str, Any], dict[str, Any] | None]] = (
+        field(default_factory=dict)
+    )
+    track_last_sampled_frame: dict[int, int] = field(default_factory=dict)
     frame_counter: int = 0
     is_dirty: bool = False
     loaded_version: int = 0
 
-    def reset_group(self, group_id: Optional[str]) -> None:
+    def reset_group(self, group_id: str | None) -> None:
         self.active_group_id = group_id
         self.group_context = LiveGroupContext(
             group_id=None,
@@ -69,9 +69,9 @@ class LiveSessionConfig:
 
 class LiveStreamService:
     _active_configs: set[LiveSessionConfig] = set()
-    _db_versions: Dict[Optional[str], int] = {}
+    _db_versions: dict[str | None, int] = {}
 
-    def __init__(self, organization_id: Optional[str]):
+    def __init__(self, organization_id: str | None):
         self.organization_id = organization_id
         self._background_tasks: set = set()
 
@@ -80,16 +80,16 @@ class LiveStreamService:
         cls._active_configs.add(config)
 
     @classmethod
-    def unregister_config(cls, config: Optional[LiveSessionConfig]) -> None:
+    def unregister_config(cls, config: LiveSessionConfig | None) -> None:
         if config is not None:
             cls._active_configs.discard(config)
 
     @classmethod
-    def get_db_version(cls, organization_id: Optional[str] = None) -> int:
+    def get_db_version(cls, organization_id: str | None = None) -> int:
         return cls._db_versions.get(organization_id, 0)
 
     @classmethod
-    def invalidate_all(cls, organization_id: Optional[str] = None) -> None:
+    def invalidate_all(cls, organization_id: str | None = None) -> None:
         """Mark active streaming sessions dirty and bump version so they immediately reload group context."""
         current = cls._db_versions.get(organization_id, 0)
         cls._db_versions[organization_id] = current + 1
@@ -103,14 +103,14 @@ class LiveStreamService:
         )
 
     @staticmethod
-    def _extract_face_area(face: Dict[str, Any]) -> float:
+    def _extract_face_area(face: dict[str, Any]) -> float:
         bbox = face.get("bbox") or {}
         return float(bbox.get("width", 0) * bbox.get("height", 0))
 
     @classmethod
     def apply_liveness_policy(
         cls,
-        organization_id: Optional[str],
+        organization_id: str | None,
         forced: bool,
         preferred: bool,
         *,
@@ -135,7 +135,7 @@ class LiveStreamService:
             cls.invalidate_all(organization_id)
 
     @staticmethod
-    def _has_live_recognition_basics(face: Dict[str, Any]) -> bool:
+    def _has_live_recognition_basics(face: dict[str, Any]) -> bool:
         bbox = face.get("bbox") or {}
         if bbox.get("width", 0) < MIN_RECOGNITION_FACE_SIZE:
             return False
@@ -144,12 +144,12 @@ class LiveStreamService:
         return face.get("track_id") is not None
 
     @staticmethod
-    def _is_attendance_candidate(face: Dict[str, Any]) -> bool:
+    def _is_attendance_candidate(face: dict[str, Any]) -> bool:
         liveness = face.get("liveness") or {}
         return liveness.get("status") == "real" and liveness.get("is_real") is True
 
     def _is_attendance_allowed(
-        self, face: Dict[str, Any], config: LiveSessionConfig
+        self, face: dict[str, Any], config: LiveSessionConfig
     ) -> bool:
         if not config.enable_liveness_detection:
             return self._has_live_recognition_basics(face)
@@ -157,8 +157,8 @@ class LiveStreamService:
 
     @staticmethod
     def _serialize_recognition_result(
-        result: Dict[str, Any], member_info: Optional[Dict[str, Any]]
-    ) -> Dict[str, Any]:
+        result: dict[str, Any], member_info: dict[str, Any] | None
+    ) -> dict[str, Any]:
         person_id = result.get("person_id")
         similarity = float(result.get("similarity") or 0.0)
         error = result.get("error")
@@ -184,8 +184,8 @@ class LiveStreamService:
 
     @staticmethod
     def _build_attendance_message(
-        event_result, member_info: Dict[str, Any], face: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        event_result, member_info: dict[str, Any], face: dict[str, Any]
+    ) -> dict[str, Any]:
         bbox = face.get("bbox") or {}
         return {
             "type": "attendance_event",
@@ -265,7 +265,7 @@ class LiveStreamService:
         return config
 
     def apply_config_message(
-        self, config: LiveSessionConfig, message: Dict[str, Any]
+        self, config: LiveSessionConfig, message: dict[str, Any]
     ) -> None:
         if "enable_liveness_detection" in message:
             config.requested_liveness_detection = bool(
@@ -343,6 +343,7 @@ class LiveStreamService:
             )
 
             from sqlalchemy import select
+
             from database.models import AttendanceGroup, AttendanceMember
 
             if active_group_id and active_group_id.lower() == "all":
@@ -472,10 +473,10 @@ class LiveStreamService:
     async def process_live_recognition(
         self,
         image: np.ndarray,
-        faces: list[Dict[str, Any]],
+        faces: list[dict[str, Any]],
         config: LiveSessionConfig,
-        client_id: Optional[str] = None,
-    ) -> list[Dict[str, Any]]:
+        client_id: str | None = None,
+    ) -> list[dict[str, Any]]:
         if not faces:
             return []
 
@@ -554,7 +555,7 @@ class LiveStreamService:
             return []
 
         # Partition candidates: infer immediately on first appearance or when sample interval is due
-        faces_to_infer: list[Dict[str, Any]] = []
+        faces_to_infer: list[dict[str, Any]] = []
         for face in recognition_candidates:
             tid = face.get("track_id")
             is_untracked = tid is None or tid < 0
@@ -567,7 +568,7 @@ class LiveStreamService:
             if is_untracked or is_new_track or is_sample_due:
                 faces_to_infer.append(face)
 
-        new_results_map: Dict[int, Dict[str, Any]] = {}
+        new_results_map: dict[int, dict[str, Any]] = {}
         if faces_to_infer:
             inferred_results = await face_recognizer.recognize_faces(
                 image,
@@ -588,7 +589,7 @@ class LiveStreamService:
 
         from core.lifespan import liveness_detector
 
-        attendance_messages: list[Dict[str, Any]] = []
+        attendance_messages: list[dict[str, Any]] = []
         async with AsyncSessionLocal() as session:
             repo = AttendanceRepository(session, organization_id=self.organization_id)
             settings = await repo.get_settings()

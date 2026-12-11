@@ -1,17 +1,17 @@
-import logging
 import asyncio
-from datetime import datetime, timedelta, timezone
+import logging
+from datetime import UTC, datetime, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo
-from typing import List, Optional, Any, Dict
-import ulid
-import numpy as np
+
 import cv2
+import numpy as np
+import ulid
 
 from api.schemas import AttendanceEventResponse, AttendanceTimeHealthResponse
+from attendance_time import event_time, instant_for_sort, read_value
 from database.repository import AttendanceRepository
 from services.time_authority_service import get_time_authority
-from timezone_rules import attendance_timezone_context
-from attendance_time import event_time, instant_for_sort, read_value
 from time_utils import (
     elapsed_seconds,
     ensure_local_aware,
@@ -20,6 +20,7 @@ from time_utils import (
     local_now,
     to_api_utc,
 )
+from timezone_rules import attendance_timezone_context
 
 logger = logging.getLogger(__name__)
 _background_tasks: set = set()
@@ -58,17 +59,17 @@ class AttendanceService:
 
     @staticmethod
     def _normalize_rule(
-        rule: Optional[Any],
+        rule: Any | None,
         *,
         late_threshold_minutes: int,
-        class_start_time: Optional[str],
-        class_end_time: Optional[str] = None,
-        attendance_mode: Optional[str] = None,
+        class_start_time: str | None,
+        class_end_time: str | None = None,
+        attendance_mode: str | None = None,
         late_threshold_enabled: bool,
         track_checkout: bool,
-        min_checkout_delay_minutes: Optional[int] = 15,
+        min_checkout_delay_minutes: int | None = 15,
         scan_behavior: str = "automatic",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if rule is None:
             return {
                 "id": None,
@@ -126,9 +127,9 @@ class AttendanceService:
 
     @staticmethod
     def _select_effective_rule(
-        rule_history: Optional[List[Any]],
+        rule_history: list[Any] | None,
         effective_at: datetime,
-    ) -> Optional[Any]:
+    ) -> Any | None:
         if not rule_history:
             return None
 
@@ -138,7 +139,7 @@ class AttendanceService:
             key=lambda rule: (
                 ensure_utc_aware(event_time(rule, "effective_from"))
                 if getattr(rule, "effective_from", None)
-                else datetime.min.replace(tzinfo=timezone.utc),
+                else datetime.min.replace(tzinfo=UTC),
                 getattr(rule, "id", ""),
             ),
         )
@@ -155,8 +156,8 @@ class AttendanceService:
 
     @staticmethod
     def _calculate_late_status(
-        check_in_time: datetime, rule: Dict[str, Any]
-    ) -> tuple[bool, Optional[int]]:
+        check_in_time: datetime, rule: dict[str, Any]
+    ) -> tuple[bool, int | None]:
         if not rule.get("late_threshold_enabled"):
             return False, None
 
@@ -195,19 +196,19 @@ class AttendanceService:
 
     def compute_sessions_from_records(
         self,
-        records: List[Any],
-        members: List[Any],
+        records: list[Any],
+        members: list[Any],
         late_threshold_minutes: int,
         target_date: str,
         class_start_time: str = None,
         late_threshold_enabled: bool = False,
-        existing_sessions: Optional[List[Any]] = None,
+        existing_sessions: list[Any] | None = None,
         track_checkout: bool = False,
-        attendance_mode: Optional[str] = None,
+        attendance_mode: str | None = None,
         scan_behavior: str = "automatic",
-        rule_history: Optional[List[Any]] = None,
-        attendance_timezone: Optional[str] = None,
-    ) -> List[dict]:
+        rule_history: list[Any] | None = None,
+        attendance_timezone: str | None = None,
+    ) -> list[dict]:
         """Compute attendance sessions from records using effective-dated group rules."""
         sessions = []
 
@@ -418,7 +419,7 @@ class AttendanceService:
 
         return sessions
 
-    def calculate_group_stats(self, members: List[Any], sessions: List[Any]) -> dict:
+    def calculate_group_stats(self, members: list[Any], sessions: list[Any]) -> dict:
         """Calculate group attendance statistics"""
         total_members = len(members)
         present_today = 0
@@ -484,7 +485,7 @@ class AttendanceService:
 
     async def records_for_attendance_date(
         self, group_id: str, target_date: str, *, person_id=None, rule_history=None
-    ) -> List[Any]:
+    ) -> list[Any]:
         """Keep a typed overnight checkout with its preceding day's arrival."""
         day = datetime.strptime(target_date, "%Y-%m-%d")
         start, _ = local_day_bounds((day - timedelta(days=1)).strftime("%Y-%m-%d"))
@@ -549,8 +550,8 @@ class AttendanceService:
         group_id: str,
         target_date: str,
         *,
-        person_id: Optional[str] = None,
-    ) -> List[dict]:
+        person_id: str | None = None,
+    ) -> list[dict]:
         """Rebuild derived sessions for a group/date after record corrections."""
         group = await self.repo.get_group(group_id)
         if not group:
@@ -631,8 +632,7 @@ class AttendanceService:
 
         recent_records = await self.repo.get_recent_records_by_instant(
             person_id=event_data.person_id,
-            start=current_time.astimezone(timezone.utc)
-            - timedelta(seconds=window_seconds),
+            start=current_time.astimezone(UTC) - timedelta(seconds=window_seconds),
             end=current_time,
         )
 
@@ -909,9 +909,7 @@ class AttendanceService:
                 # Preserve earliest check-in if not tracking check-out
                 check_in_time = min(
                     (check_in_time, timestamp),
-                    key=lambda value: ensure_local_aware(value).astimezone(
-                        timezone.utc
-                    ),
+                    key=lambda value: ensure_local_aware(value).astimezone(UTC),
                 )
 
         record_data["event_type"] = event_type
@@ -995,9 +993,9 @@ class AttendanceService:
         group_id: str,
         person_id: str,
         image: np.ndarray,
-        bbox: List[float],
-        landmarks_5: List[List[float]],
-    ) -> Dict[str, Any]:
+        bbox: list[float],
+        landmarks_5: list[list[float]],
+    ) -> dict[str, Any]:
         """Enroll member for recognition in a group."""
         if not self.face_recognizer:
             raise ValueError("Face recognition system not available")
@@ -1048,7 +1046,7 @@ class AttendanceService:
                 or "Failed to save face data. Please try enrolling again."
             )
 
-    async def remove_face_data(self, group_id: str, person_id: str) -> Dict[str, Any]:
+    async def remove_face_data(self, group_id: str, person_id: str) -> dict[str, Any]:
         """Remove face data for a person"""
         if not self.face_recognizer:
             raise ValueError("Face recognition system not available")
@@ -1092,7 +1090,7 @@ class AttendanceService:
 
     async def bulk_detect_faces_in_files(
         self, group_id: str, images: list
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Detect faces in multiple uploaded binary files (Multipart)"""
         if not self.face_detector:
             raise ValueError("Face detection system not available")
@@ -1167,7 +1165,7 @@ class AttendanceService:
 
     async def bulk_enroll_with_files(
         self, group_id: str, registrations: list, files: list
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Bulk enroll members for recognition from uploaded binary files (Multipart)"""
         if not self.face_recognizer:
             raise ValueError("Face recognition system not available")

@@ -1,17 +1,17 @@
+import hmac
 import json
 import logging
 import re
 import time
-import hmac
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from api.deps import normalize_organization_id
-from utils.websocket_manager import manager, notification_manager
-from services.live_stream_service import LiveStreamService
+from core import lifespan
 from services.detection_pipeline import DetectionPipeline, FrameDecodeError
+from services.live_stream_service import LiveStreamService
 from time_utils import local_now
-import core.lifespan as lifespan
+from utils.websocket_manager import manager, notification_manager
 
 if not logging.getLogger().handlers:
     logging.basicConfig(level=logging.INFO)
@@ -96,8 +96,8 @@ async def handle_websocket_detect(websocket: WebSocket, client_id: str):
                 "current_fps": 30,
             }
 
-        from core.models import FaceTracker
         from config.models import FACE_TRACKER_CONFIG
+        from core.models import FaceTracker
 
         if client_id not in manager.face_trackers:
             manager.face_trackers[client_id] = FaceTracker(
@@ -246,7 +246,7 @@ async def handle_websocket_detect(websocket: WebSocket, client_id: str):
                         json.dumps(
                             {
                                 "type": "error",
-                                "message": f"Detection failed: {str(e)}",
+                                "message": f"Detection failed: {e!s}",
                                 "timestamp": time.time(),
                             }
                         )

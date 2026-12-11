@@ -1,26 +1,26 @@
-import logging
 import inspect
-from sqlalchemy.exc import IntegrityError
-from typing import List, Optional, Set
-from fastapi import APIRouter, HTTPException, Depends
+import logging
 
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
+
+from api.deps import get_repository
 from api.schemas import (
     AttendanceMemberCreateRequest,
-    AttendanceMemberUpdate,
     AttendanceMemberResponse,
+    AttendanceMemberUpdate,
     BulkMemberCreate,
     BulkMemberDeleteRequest,
     BulkMemberResponse,
     SuccessResponse,
 )
-from api.deps import get_repository
 from database.repository import AttendanceRepository
-from services.attendance_service import AttendanceService
 from member_creation import (
-    member_creation_id,
-    matches_member_creation,
     CREATION_CONFLICT,
+    matches_member_creation,
+    member_creation_id,
 )
+from services.attendance_service import AttendanceService
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +28,8 @@ router = APIRouter(prefix="/members", tags=["members"])
 
 
 async def _get_enrolled_persons_set(
-    face_recognizer, organization_id: Optional[str]
-) -> Set[str]:
+    face_recognizer, organization_id: str | None
+) -> set[str]:
     if not face_recognizer or not hasattr(face_recognizer, "get_all_persons"):
         return set()
     try:
@@ -64,7 +64,7 @@ def _serialize_member_response(member, has_face_data: bool) -> dict:
     }
 
 
-@router.get("", response_model=List[AttendanceMemberResponse])
+@router.get("", response_model=list[AttendanceMemberResponse])
 async def get_members(repo: AttendanceRepository = Depends(get_repository)):
     """Get all attendance members with face data status"""
     try:
@@ -81,7 +81,7 @@ async def get_members(repo: AttendanceRepository = Depends(get_repository)):
         ]
     except Exception as e:
         logger.error(f"Error getting members: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("", response_model=AttendanceMemberResponse)
@@ -170,7 +170,7 @@ async def add_member(
         raise
     except Exception as e:
         logger.error(f"Error adding member: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/bulk", response_model=BulkMemberResponse)
@@ -261,7 +261,7 @@ async def add_members_bulk(
         raise
     except Exception as e:
         logger.error(f"Error in bulk member add: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.get("/{person_id}", response_model=AttendanceMemberResponse)
@@ -287,7 +287,7 @@ async def get_member(
         raise
     except Exception as e:
         logger.error(f"Error getting member {person_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.put("/{person_id}", response_model=AttendanceMemberResponse)
@@ -341,8 +341,8 @@ async def update_member(
         await repo.session.commit()
         await repo.session.refresh(updated_member)
 
-        from services.live_stream_service import LiveStreamService
         from core.lifespan import face_recognizer
+        from services.live_stream_service import LiveStreamService
 
         LiveStreamService.invalidate_all(repo.organization_id)
 
@@ -358,7 +358,7 @@ async def update_member(
         raise
     except Exception as e:
         logger.error(f"Error updating member {person_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.delete("/{person_id}", response_model=SuccessResponse)
@@ -396,7 +396,7 @@ async def remove_member(
         raise
     except Exception as e:
         logger.error(f"Error removing member {person_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.post("/bulk-delete", response_model=BulkMemberResponse)
@@ -448,10 +448,10 @@ async def remove_members_bulk(
         raise
     except Exception as e:
         logger.error(f"Error in bulk member delete: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
-@router.get("/group/{group_id}", response_model=List[AttendanceMemberResponse])
+@router.get("/group/{group_id}", response_model=list[AttendanceMemberResponse])
 async def get_group_members(
     group_id: str, repo: AttendanceRepository = Depends(get_repository)
 ):
@@ -478,4 +478,4 @@ async def get_group_members(
         raise
     except Exception as e:
         logger.error(f"Error getting group members for {group_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")

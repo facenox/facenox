@@ -55,8 +55,8 @@ def test_client(tmp_path, monkeypatch):
     db_path = tmp_path / "attendance-api.db"
     monkeypatch.setenv("FACENOX_ACTIVE_DB_PATH", str(db_path))
 
-    from api.deps import get_db
     import database.session as database_session
+    from api.deps import get_db
     from main import app
 
     engine = create_async_engine(
@@ -75,8 +75,9 @@ def test_client(tmp_path, monkeypatch):
     monkeypatch.setattr(database_session, "AsyncSessionLocal", session_factory)
     monkeypatch.setattr(app.router, "lifespan_context", no_op_lifespan)
 
-    import core.lifespan
     import unittest.mock
+
+    import core.lifespan
 
     monkeypatch.setattr(core.lifespan, "face_detector", unittest.mock.MagicMock())
     monkeypatch.setattr(core.lifespan, "face_recognizer", unittest.mock.MagicMock())

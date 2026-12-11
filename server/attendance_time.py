@@ -3,7 +3,7 @@
 Never backfill a naive historical value with today's machine timezone.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from time_utils import ensure_local_aware, get_local_timezone
@@ -24,7 +24,7 @@ def capture_fields(field: str, value: datetime | None) -> dict:
     if value is not None and value.tzinfo is not None:
         result.update(
             {
-                f"{field}_utc": value.astimezone(timezone.utc).replace(tzinfo=None),
+                f"{field}_utc": value.astimezone(UTC).replace(tzinfo=None),
                 f"{field}_timezone": getattr(value.tzinfo, "key", None),
                 f"{field}_offset_seconds": int(value.utcoffset().total_seconds()),
             }
@@ -42,7 +42,7 @@ def event_time(row, field: str) -> datetime | None:
     utc = read_value(row, f"{field}_utc")
     offset = read_value(row, f"{field}_offset_seconds")
     if utc is not None and offset is not None:
-        instant = utc.replace(tzinfo=timezone.utc)
+        instant = utc.replace(tzinfo=UTC)
         fixed = instant.astimezone(timezone(timedelta(seconds=offset)))
         if local is not None and fixed.replace(tzinfo=None) == local.replace(
             tzinfo=None
@@ -61,7 +61,7 @@ def event_time(row, field: str) -> datetime | None:
 
 def instant_for_sort(row, field: str) -> datetime:
     value = event_time(row, field)
-    return ensure_local_aware(value).astimezone(timezone.utc)
+    return ensure_local_aware(value).astimezone(UTC)
 
 
 def manual_event_time(value: datetime, zone_name: str | None = None) -> datetime:
@@ -72,7 +72,7 @@ def manual_event_time(value: datetime, zone_name: str | None = None) -> datetime
     candidates = {}
     for fold in (0, 1):
         candidate = value.replace(tzinfo=zone, fold=fold)
-        instant = candidate.astimezone(timezone.utc)
+        instant = candidate.astimezone(UTC)
         if instant.astimezone(zone).replace(tzinfo=None) == value:
             candidates[instant] = candidate
     if not candidates:
@@ -89,9 +89,7 @@ def normalize_session_times(data: dict) -> dict:
     start = event_time(result, "check_in_time")
     end = event_time(result, "check_out_time")
     if start and end and start.tzinfo and end.tzinfo:
-        seconds = (
-            end.astimezone(timezone.utc) - start.astimezone(timezone.utc)
-        ).total_seconds()
+        seconds = (end.astimezone(UTC) - start.astimezone(UTC)).total_seconds()
         if seconds < 0:
             raise ValueError("Check-out must not precede check-in.")
         result["total_hours"] = seconds / 3600

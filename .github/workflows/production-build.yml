@@ -20,22 +20,22 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 10
+          version: 12.29.0
 
       - name: Install App Dependencies
         run: |
           cd app
-          pnpm install
+          pnpm install --frozen-lockfile
 
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.13'
 
       - name: Install Server Dependencies
         run: |
@@ -83,7 +83,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.13'
           cache: 'pip'
 
       - name: Install Test Dependencies
@@ -143,7 +143,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Check Checkout Line Endings
         run: node scripts/check-line-endings.mjs
@@ -151,7 +151,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 10
+          version: 12.29.0
 
       - name: Download Backend Artifact
         uses: actions/download-artifact@v8
@@ -166,7 +166,7 @@ jobs:
       - name: Install Dependencies
         run: |
           cd app
-          pnpm install
+          pnpm install --frozen-lockfile
 
       - name: Test Native Storage Paths and Branding
         run: |
@@ -224,7 +224,7 @@ jobs:
         if: env.FACENOX_BACKEND_LAYOUT == 'onedir'
         uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.13'
 
       - name: Test onedir installation and upgrade
         if: env.FACENOX_BACKEND_LAYOUT == 'onedir'

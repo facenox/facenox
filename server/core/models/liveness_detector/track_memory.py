@@ -1,5 +1,4 @@
 from collections import defaultdict
-from typing import Dict, Optional
 
 
 class TrackLivenessMemory:
@@ -39,16 +38,15 @@ class TrackLivenessMemory:
     def stabilize(
         self,
         track_id: int,
-        liveness: Dict,
+        liveness: dict,
         frame_number: int,
         namespace: str | None = None,
         person_id: str | None = None,
-        current_time: Optional[float] = None,
-    ) -> Dict:
+        current_time: float | None = None,
+    ) -> dict:
         namespace_key = self._normalize_namespace(namespace)
         namespace_frame = self.namespace_frames[namespace_key]
-        if frame_number < namespace_frame:
-            frame_number = namespace_frame
+        frame_number = max(frame_number, namespace_frame)
         self.namespace_frames[namespace_key] = frame_number
 
         if track_id <= 0:

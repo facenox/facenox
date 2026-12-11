@@ -3,8 +3,8 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from database.models import AttendanceGroup, AttendanceMember, Face, AttendanceSettings
-from core.cipher import encrypt_local_data, decrypt_local_data
+from core.cipher import decrypt_local_data, encrypt_local_data
+from database.models import AttendanceGroup, AttendanceMember, AttendanceSettings, Face
 
 
 @pytest.mark.parametrize("existing", [False, True])
@@ -17,11 +17,12 @@ async def test_backup_preserves_group_schedule_and_rule_fields(
     end_time,
     checkout_delay,
 ):
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
     import core.lifespan
-    from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+    from api.routes.backup import BackupImportRequest, export_backup, import_backup
     from database.models import Base
     from database.repository import AttendanceRepository
-    from api.routes.backup import export_backup, import_backup, BackupImportRequest
 
     monkeypatch.setattr(core.lifespan, "face_recognizer", None)
     async with async_session_factory() as source_session:
@@ -126,8 +127,8 @@ async def test_backup_export_and_import_biometrics_roundtrip(
     monkeypatch.setattr(core.lifespan, "face_recognizer", MockRecognizer())
 
     async with async_session_factory() as session:
+        from api.routes.backup import BackupImportRequest, export_backup, import_backup
         from database.repository import AttendanceRepository
-        from api.routes.backup import export_backup, import_backup, BackupImportRequest
 
         # Seed data
         session.add(AttendanceSettings(late_threshold_minutes=15))
@@ -206,8 +207,8 @@ async def test_backup_export_fails_when_any_biometric_cannot_be_decrypted(
     async_session_factory,
 ):
     async with async_session_factory() as session:
-        from database.repository import AttendanceRepository
         from api.routes.backup import export_backup
+        from database.repository import AttendanceRepository
 
         session.add(AttendanceSettings(late_threshold_minutes=15))
         session.add(AttendanceGroup(id="grp_test_1", name="Grade 10", is_active=True))

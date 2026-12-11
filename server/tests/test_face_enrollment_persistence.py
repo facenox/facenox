@@ -82,8 +82,8 @@ async def test_encrypted_same_id_templates_stay_isolated_during_reenrollment(
     monkeypatch,
 ):
     import database.face as face_module
-    from database.face import FaceDatabaseManager
     from core.models.face_recognizer.postprocess import find_best_match
+    from database.face import FaceDatabaseManager
 
     monkeypatch.setattr(face_module, "AsyncSessionLocal", async_session_factory)
     local = FaceDatabaseManager()

@@ -31,9 +31,10 @@ def test_queue_counts_changes_after_the_snapshot_in_every_timezone(
     legacy,
     policy_replay,
 ):
-    import time_utils
-    from database.models import AttendanceSession, AttendanceRecord, AttendanceSettings
     from sqlalchemy import null, select
+
+    import time_utils
+    from database.models import AttendanceRecord, AttendanceSession, AttendanceSettings
 
     monkeypatch.setattr(time_utils, "get_local_timezone", lambda: ZoneInfo(zone))
     client, factory = test_client

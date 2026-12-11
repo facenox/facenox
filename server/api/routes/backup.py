@@ -2,42 +2,40 @@
 
 import base64
 import logging
-from typing import List, Optional
 
 import numpy as np
 import ulid
-from fastapi import APIRouter, Body, HTTPException, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from api.deps import get_repository
-from database.repository import AttendanceRepository
-from database.models import (
-    AttendanceGroup as GroupModel,
-    AttendanceGroupRule as GroupRuleModel,
-    AttendanceMember as MemberModel,
-    AttendanceRecord as RecordModel,
-    AttendanceSession as SessionModel,
-    AttendanceSessionDeletion as SessionDeletionModel,
-    Face as FaceModel,
-)
 from api.schemas import (
     AttendanceGroupResponse,
     AttendanceGroupRuleResponse,
     AttendanceMemberResponse,
     AttendanceRecordResponse,
-    AttendanceSessionResponse,
     AttendanceSessionDeletionResponse,
+    AttendanceSessionResponse,
     AttendanceSettingsResponse,
+    AttendanceSettingsUpdate,
     ExportDataResponse,
     ImportDataRequest,
     SuccessResponse,
 )
+from attendance_time import restore_fields
 from core.cipher import decrypt_local_data, encrypt_local_data
+from database.models import AttendanceGroup as GroupModel
+from database.models import AttendanceGroupRule as GroupRuleModel
+from database.models import AttendanceMember as MemberModel
+from database.models import AttendanceRecord as RecordModel
+from database.models import AttendanceSession as SessionModel
+from database.models import AttendanceSessionDeletion as SessionDeletionModel
+from database.models import Face as FaceModel
+from database.repository import AttendanceRepository
 from services.time_authority_service import get_time_authority
 from time_utils import to_storage_local
-from attendance_time import restore_fields
 
 logger = logging.getLogger(__name__)
 
@@ -66,9 +64,9 @@ class BackupMember(AttendanceMemberResponse):
 
 
 class BackupAttendanceData(ExportDataResponse):
-    groups: List[BackupGroup]
-    group_rules: List[BackupGroupRule] = []
-    members: List[BackupMember]
+    groups: list[BackupGroup]
+    group_rules: list[BackupGroupRule] = []
+    members: list[BackupMember]
 
 
 class BackupAttendanceImport(ImportDataRequest):
@@ -79,31 +77,44 @@ class BackupExportResponse(BaseModel):
     version: int = 1
     exported_at: str
     attendance: BackupAttendanceData
-    biometrics: List[BiometricEntry]
+    biometrics: list[BiometricEntry]
 
 
 class BackupImportRequest(BaseModel):
     version: int = 1
-    exported_at: Optional[str] = None
+    exported_at: str | None = None
     attendance: BackupAttendanceImport
-    biometrics: List[BiometricEntry]
-    password: Optional[str] = None  # Added password for decryption
+    biometrics: list[BiometricEntry]
+    password: str | None = None  # Added password for decryption
 
 
-def _scope_query(query, model, organization_id: Optional[str]):
+BACKUP_RESTORABLE_SETTING_FIELDS = {
+    "attendance_timezone",
+    "late_threshold_minutes",
+    "enable_location_tracking",
+    "confidence_threshold",
+    "attendance_cooldown_seconds",
+    "relog_cooldown_seconds",
+    "enable_liveness_detection",
+    "max_recognition_faces_per_frame",
+    "data_retention_days",
+}
+
+
+def _scope_query(query, model, organization_id: str | None):
     if organization_id is None:
         return query.where(model.organization_id.is_(None))
     return query.where(model.organization_id == organization_id)
 
 
-async def _export_biometrics(repo: AttendanceRepository) -> List[BiometricEntry]:
+async def _export_biometrics(repo: AttendanceRepository) -> list[BiometricEntry]:
     query = _scope_query(
         select(FaceModel).where(FaceModel.is_deleted.is_(False)),
         FaceModel,
         repo.organization_id,
     )
     faces = (await repo.session.execute(query)).scalars().all()
-    biometrics: List[BiometricEntry] = []
+    biometrics: list[BiometricEntry] = []
 
     for face in faces:
         raw_bytes = decrypt_local_data(face.embedding)
@@ -126,7 +137,7 @@ async def _export_biometrics(repo: AttendanceRepository) -> List[BiometricEntry]
 
 @router.post("/export")
 async def export_backup(
-    password: Optional[str] = Body(None),
+    password: str | None = Body(None),
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """
@@ -627,8 +638,23 @@ async def import_backup(
                 )
             imported_biometrics += 1
 
+        settings_payload = data.settings.model_dump(
+            include=BACKUP_RESTORABLE_SETTING_FIELDS
+        )
+        validated_settings = AttendanceSettingsUpdate.model_validate(settings_payload)
+        await repo.update_settings(validated_settings.model_dump(exclude_unset=True))
+
         await repo.session.commit()
         import_succeeded = True
+
+        settings = await repo.get_settings()
+        from services.live_stream_service import LiveStreamService
+
+        LiveStreamService.apply_liveness_policy(
+            repo.organization_id,
+            settings.cloud_force_liveness,
+            settings.enable_liveness_detection,
+        )
 
         from core.lifespan import face_recognizer
 

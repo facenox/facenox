@@ -2,16 +2,16 @@ import hmac
 import logging
 import os
 import secrets
-import uvicorn
 
-from fastapi import FastAPI
+import uvicorn
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi import Request
 
 from bootstrap import ensure_database_selected
 
 ensure_database_selected()
 
+from api.endpoints import router  # noqa: E402
 from config.models import (  # noqa: E402
     FACE_DETECTOR_CONFIG,
     FACE_RECOGNIZER_CONFIG,
@@ -19,7 +19,6 @@ from config.models import (  # noqa: E402
     LIVENESS_DETECTOR_CONFIG,
 )
 from core.lifespan import lifespan  # noqa: E402
-from api.endpoints import router  # noqa: E402
 from middleware.cors import setup_cors  # noqa: E402
 
 if not logging.getLogger().handlers:
@@ -110,7 +109,7 @@ async def root():
 @app.get("/models")
 async def get_available_models():
     """Get information about available models"""
-    from core.lifespan import face_detector, liveness_detector, face_recognizer
+    from core.lifespan import face_detector, face_recognizer, liveness_detector
 
     models_info = {}
 

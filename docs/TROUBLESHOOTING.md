@@ -11,18 +11,22 @@ Check the Python environment first.
 - If needed, recreate the environment at the repository root:
 
 ```bash
-# Recreate the virtual environment at the project root
-python -m venv venv
-
-# Windows
+# Run from the repository root. Remove the old disposable environment first.
+# Windows (Command Prompt)
+rmdir /s /q venv
+py -3.13 -m venv venv
 venv\Scripts\activate
 
 # macOS / Linux
+rm -rf venv
+python3.13 -m venv venv
 source venv/bin/activate
 
 # Install requirements
-pip install -r server/requirements.txt
+python -m pip install -r server/requirements.txt
 ```
+
+Do not reuse a Python 3.15 virtual environment for this backend: ONNX Runtime does not yet publish CPython 3.15 wheels.
 
 If you also need formatting/linting tools or backend packaging tools, run:
 

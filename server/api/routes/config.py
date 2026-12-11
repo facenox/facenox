@@ -3,21 +3,21 @@ import io
 import logging
 import re
 from datetime import datetime
-from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
+from api.deps import get_repository
 from api.schemas import (
-    AttendanceSettingsUpdate,
     AttendanceSettingsResponse,
+    AttendanceSettingsUpdate,
     AttendanceTimeHealthResponse,
 )
-from api.deps import get_repository
 from database.repository import AttendanceRepository
 from services.time_authority_service import get_time_authority
-from timezone_rules import attendance_timezone_context
 from time_utils import refresh_local_timezone, to_storage_local
+from timezone_rules import attendance_timezone_context
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,7 @@ async def get_settings(repo: AttendanceRepository = Depends(get_repository)):
 
     except Exception as e:
         logger.error(f"Error getting settings: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.get("/time-health", response_model=AttendanceTimeHealthResponse)
@@ -83,7 +83,7 @@ async def get_time_health(
         }
     except Exception as e:
         logger.error(f"Error getting time health: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 @router.put("", response_model=AttendanceSettingsResponse)
@@ -133,13 +133,13 @@ async def update_settings(
         raise
     except Exception as e:
         logger.error(f"Error updating settings: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")
 
 
 _FORMULA_PREFIX_RE = re.compile(r"^(?:[\t\r\n]|[\s\ufeff]*[=+\-@＝＋－＠])")
 
 
-def _csv_safe_cell(value: Optional[str]) -> str:
+def _csv_safe_cell(value: str | None) -> str:
     """Neutralize leading spreadsheet formula triggers in CSV export cells."""
     text = value or ""
     if _FORMULA_PREFIX_RE.match(text):
@@ -149,10 +149,10 @@ def _csv_safe_cell(value: Optional[str]) -> str:
 
 @router.get("/audit-log")
 async def export_audit_log(
-    start_date: Optional[str] = None,
-    end_date: Optional[str] = None,
-    format: Optional[str] = None,
-    limit: Optional[int] = Query(default=None, ge=1, le=50000),
+    start_date: str | None = None,
+    end_date: str | None = None,
+    format: str | None = None,
+    limit: int | None = Query(default=None, ge=1, le=50000),
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """Export audit log as CSV for compliance review."""
@@ -241,4 +241,4 @@ async def export_audit_log(
         raise
     except Exception as e:
         logger.error(f"Error exporting audit log: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal server error: {e!s}")

@@ -7,11 +7,11 @@ import traceback
 
 import uvicorn
 
-from config.models import validate_model_paths, validate_directories
-from config.logging_config import get_logging_config
-from config.server import get_server_config
-from config.paths import BASE_DIR
 from bootstrap import ensure_database_selected
+from config.logging_config import get_logging_config
+from config.models import validate_directories, validate_model_paths
+from config.paths import BASE_DIR
+from config.server import get_server_config
 from startup_progress import emit_startup_progress
 
 sys.path.insert(0, str(BASE_DIR))

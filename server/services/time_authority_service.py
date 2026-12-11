@@ -4,9 +4,8 @@ import asyncio
 import os
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
-from typing import Optional
 
 import httpx
 
@@ -45,22 +44,22 @@ class TimeHealthSnapshot:
     current_time_local: datetime
     time_zone_name: str
     os_clock_drift_seconds: float
-    os_clock_warning: Optional[str]
+    os_clock_warning: str | None
     online_verification_status: str
-    online_reference_url: Optional[str]
-    online_checked_at: Optional[datetime]
-    online_reference_time: Optional[datetime]
-    online_drift_seconds: Optional[float]
-    warning_message: Optional[str]
+    online_reference_url: str | None
+    online_checked_at: datetime | None
+    online_reference_time: datetime | None
+    online_drift_seconds: float | None
+    warning_message: str | None
 
 
 class TimeAuthorityService:
     def __init__(self) -> None:
-        self._boot_time_utc = datetime.now(timezone.utc)
+        self._boot_time_utc = datetime.now(UTC)
         self._boot_time_mono = _get_monotonic_time()
         self._cache_lock = asyncio.Lock()
-        self._cached_online_result: Optional[dict] = None
-        self._cached_online_result_mono: Optional[float] = None
+        self._cached_online_result: dict | None = None
+        self._cached_online_result_mono: float | None = None
 
         self._os_warning_threshold_seconds = float(
             os.getenv("FACENOX_OS_CLOCK_WARNING_SECONDS", "60")
@@ -81,7 +80,7 @@ class TimeAuthorityService:
             or DEFAULT_REFERENCE_URLS
         )
 
-        self._last_known_time_utc: Optional[datetime] = None
+        self._last_known_time_utc: datetime | None = None
 
     def set_last_known_time(self, last_time: datetime) -> None:
         """Set the last known valid time (usually from DB) to detect back-dating."""
@@ -240,9 +239,7 @@ class TimeAuthorityService:
                 continue
 
             try:
-                reference_time_utc = parsedate_to_datetime(date_header).astimezone(
-                    timezone.utc
-                )
+                reference_time_utc = parsedate_to_datetime(date_header).astimezone(UTC)
             except Exception:
                 continue
 

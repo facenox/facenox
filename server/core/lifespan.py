@@ -15,9 +15,9 @@ from config.models import (
 )
 from config.paths import get_legacy_face_database_path
 from core.models import (
-    LivenessDetector,
     FaceDetector,
     FaceRecognizer,
+    LivenessDetector,
 )
 from hooks import set_model_references
 from startup_progress import emit_startup_progress
@@ -142,9 +142,9 @@ async def lifespan(app: FastAPI):
 
         # Run data retention purge on startup (respects configured retention policy)
         try:
-            from database.session import AsyncSessionLocal
             from database.models import AttendanceSettings
             from database.repository import AttendanceRepository
+            from database.session import AsyncSessionLocal
             from services.time_authority_service import get_time_authority
 
             async with AsyncSessionLocal() as session:
@@ -193,8 +193,9 @@ async def lifespan(app: FastAPI):
 
     logger.info("Shutting down...")
     try:
-        from database.session import AsyncSessionLocal
         from sqlalchemy import text
+
+        from database.session import AsyncSessionLocal
 
         async with AsyncSessionLocal() as session:
             await session.execute(text("PRAGMA wal_checkpoint(TRUNCATE);"))

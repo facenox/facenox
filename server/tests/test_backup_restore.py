@@ -68,6 +68,52 @@ async def seed(factory):
 
 
 @pytest.mark.asyncio
+async def test_backup_restores_editable_settings_without_overwriting_cloud_metadata(
+    async_session_factory, monkeypatch
+):
+    from services.live_stream_service import LiveStreamService
+
+    applied_policies = []
+    monkeypatch.setattr(
+        LiveStreamService,
+        "apply_liveness_policy",
+        lambda *args, **kwargs: applied_policies.append((args, kwargs)),
+    )
+    await seed(async_session_factory)
+    async with async_session_factory() as session:
+        repo = AttendanceRepository(session)
+        source_settings = await repo.get_settings()
+        source_settings.attendance_timezone = "Pacific/Auckland"
+        source_settings.attendance_cooldown_seconds = 45
+        source_settings.relog_cooldown_seconds = 3600
+        source_settings.enable_liveness_detection = True
+        source_settings.cloud_force_liveness = True
+        source_settings.remote_id = "backup-settings-id"
+        await session.commit()
+
+        backup = await export_backup(password=None, repo=repo)
+        source_settings.attendance_timezone = "Asia/Tokyo"
+        source_settings.attendance_cooldown_seconds = 120
+        source_settings.relog_cooldown_seconds = 1800
+        source_settings.enable_liveness_detection = False
+        source_settings.cloud_force_liveness = False
+        source_settings.remote_id = "target-settings-id"
+        await session.commit()
+
+        assert (await import_backup(restore_request(backup), repo)).success
+
+    async with async_session_factory() as session:
+        restored_settings = await AttendanceRepository(session).get_settings()
+        assert restored_settings.attendance_timezone == "Pacific/Auckland"
+        assert restored_settings.attendance_cooldown_seconds == 45
+        assert restored_settings.relog_cooldown_seconds == 3600
+        assert restored_settings.enable_liveness_detection is True
+        assert restored_settings.cloud_force_liveness is False
+        assert restored_settings.remote_id == "target-settings-id"
+        assert applied_policies == [((None, False, True), {})]
+
+
+@pytest.mark.asyncio
 async def test_backup_preserves_retirements_and_recovers_old_attendance_under_a_fresh_id(
     async_session_factory,
 ):

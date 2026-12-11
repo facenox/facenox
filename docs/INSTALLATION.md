@@ -7,9 +7,11 @@ Installing a packaged release for your team? Start with [Set up Facenox Desktop]
 ## Prerequisites
 
 - Windows, macOS, or Linux
-- Node.js 18 or newer
-- Python 3.10 or newer
-- `pnpm` (install with `npm install -g pnpm` or `corepack enable && corepack prepare pnpm@latest --activate`)
+- Node.js 22.12 or newer (Node.js 24 LTS recommended)
+- Python 3.12–3.14 (Python 3.13 recommended; Python 3.15 is not currently supported because ONNX Runtime has no CPython 3.15 wheel yet)
+- `pnpm` 12.29.0 (the repository pins this through `packageManager`)
+
+On macOS Intel, use Python 3.12 or 3.13: the newest ONNX Runtime release with an Intel macOS wheel is 1.23.2.
 - A webcam for live recognition testing
 
 Recommended for development:
@@ -37,7 +39,11 @@ cd facenox
 The desktop app looks for a Python interpreter in the virtual environment. By default, it is recommended to create it at the project root (`venv/`):
 
 ```bash
-python -m venv venv
+# Windows
+py -3.13 -m venv venv
+
+# macOS / Linux
+python3.13 -m venv venv
 ```
 
 > [!TIP]

@@ -1,9 +1,11 @@
-import pytest
 from datetime import timedelta
+
+import pytest
+
+from api.schemas import AttendanceEventCreate
 from database.models import AttendanceGroup, AttendanceMember, AttendanceSettings
 from database.repository import AttendanceRepository
 from services.attendance_service import AttendanceService
-from api.schemas import AttendanceEventCreate
 
 
 @pytest.mark.asyncio
@@ -114,8 +116,8 @@ async def test_track_checkout_mode_enforces_lifecycle(async_session_factory) -> 
         records = await repo.get_records(person_id="person-alice")
         assert len(records) == 1
         records[0].timestamp = records[0].timestamp - timedelta(minutes=20)
-        from time_utils import local_date_string
         from services.time_authority_service import get_time_authority
+        from time_utils import local_date_string
 
         today_str = local_date_string(get_time_authority().current_time_local())
         alice_session = await repo.get_session("person-alice", today_str)

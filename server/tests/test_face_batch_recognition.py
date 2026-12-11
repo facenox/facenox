@@ -1,6 +1,8 @@
+from unittest.mock import AsyncMock
+
 import numpy as np
 import pytest
-from unittest.mock import AsyncMock
+
 from core.models.face_recognizer.recognizer import FaceRecognizer
 
 

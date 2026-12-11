@@ -1,17 +1,17 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-import pytest
-import numpy as np
 
+import numpy as np
+import pytest
 from test_api_biometrics import (
-    biometrics_env as biometrics_env,
-    _headers,
     _create_member,
     _enroll_metadata,
+    _headers,
     _make_image_bytes,
 )
+from test_api_biometrics import biometrics_env as biometrics_env
 
 
 @pytest.mark.parametrize("mode", ["entry_only", "exit_only"])
@@ -19,7 +19,7 @@ from test_api_biometrics import (
 def test_desktop_scanning_inherits_group_rules_unless_explicitly_overridden(
     biometrics_env, monkeypatch, mode, override
 ):
-    from services.live_stream_service import LiveStreamService, LiveSessionConfig
+    from services.live_stream_service import LiveSessionConfig, LiveStreamService
 
     client = biometrics_env["client"]
     headers = _headers("scan-mode-audit")
@@ -63,7 +63,7 @@ def test_desktop_scanning_inherits_group_rules_unless_explicitly_overridden(
             warning_message=None,
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     clock = SimpleNamespace(
         get_time_health=AsyncMock(
             side_effect=[health(now), health(now + timedelta(minutes=20))]
@@ -105,7 +105,7 @@ def test_desktop_scanning_inherits_group_rules_unless_explicitly_overridden(
 
 
 def test_live_override_can_be_reset_to_inherit_group_rule():
-    from services.live_stream_service import LiveStreamService, LiveSessionConfig
+    from services.live_stream_service import LiveSessionConfig, LiveStreamService
 
     service = LiveStreamService(None)
     config = LiveSessionConfig()

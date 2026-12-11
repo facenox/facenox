@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -56,7 +56,7 @@ async def create_flow(session, mode="visits"):
 
 
 async def scan(service, member, settings, value, behavior=None):
-    instant = datetime.fromisoformat(value).replace(tzinfo=timezone.utc)
+    instant = datetime.fromisoformat(value).replace(tzinfo=UTC)
     health = SimpleNamespace(
         source="test",
         current_time_utc=instant,
@@ -140,8 +140,9 @@ async def test_voiding_the_last_arrival_removes_its_derived_visit(
             visits = await AttendanceRepository(reader).get_sessions(person_id="p")
             assert [visit.visit_number for visit in visits] == [1]
             assert visits[0].check_out_time.hour == 9
-            from database.models import AttendanceSessionDeletion
             from sqlalchemy import select
+
+            from database.models import AttendanceSessionDeletion
 
             deleted = (
                 (await reader.execute(select(AttendanceSessionDeletion)))

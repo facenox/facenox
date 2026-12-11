@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -9,7 +9,6 @@ from api.schemas import AttendanceMemberResponse
 from attendance_time import capture_fields, event_time
 from database.repository import AttendanceRepository
 from services.attendance_service import AttendanceService
-
 
 ZONES = [
     ("Pacific/Kiritimati", "Pacific/Honolulu"),
@@ -26,7 +25,7 @@ ZONES = [
 async def test_rule_lookup_preserves_instants_across_device_and_attendance_zones(
     async_session_factory, device_zone, attendance_zone
 ):
-    start = datetime(2026, 11, 3, 8, tzinfo=timezone.utc)
+    start = datetime(2026, 11, 3, 8, tzinfo=UTC)
     with patch("time_utils.get_local_timezone", return_value=ZoneInfo(device_zone)):
         async with async_session_factory() as session:
             repo = AttendanceRepository(session)
@@ -105,9 +104,9 @@ def test_enrollment_day_uses_the_attendance_calendar(device_zone, attendance_zon
         )
     assert len(sessions) == 1
     assert sessions[0]["status"] == "present"
-    assert event_time(sessions[0], "check_in_time").astimezone(
-        timezone.utc
-    ) == clock.astimezone(timezone.utc)
+    assert event_time(sessions[0], "check_in_time").astimezone(UTC) == clock.astimezone(
+        UTC
+    )
 
 
 def test_metadata_rules_legacy_rows_are_not_given_guessed_utc_provenance():

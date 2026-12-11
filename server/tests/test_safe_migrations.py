@@ -14,7 +14,6 @@ from core import cipher
 from database import generation_store as generations
 from database import migrate
 
-
 SOURCE_REVISION = "e3b4c5d6e7f8"
 HEAD_REVISION = "t5u6v7w8x9y0"
 AUTH_KEY = hashlib.sha256(b"facenox-generation-tests").digest()

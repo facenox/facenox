@@ -1,5 +1,5 @@
 import os
-from typing import Dict, Any
+from typing import Any
 
 SERVER_CONFIG = {
     "host": "127.0.0.1",
@@ -13,7 +13,7 @@ SERVER_CONFIG = {
 }
 
 
-def get_server_config() -> Dict[str, Any]:
+def get_server_config() -> dict[str, Any]:
     config = SERVER_CONFIG.copy()
     env = os.getenv("ENVIRONMENT", "development")
 

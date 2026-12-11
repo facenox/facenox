@@ -227,7 +227,7 @@ sudo apt update && sudo apt install libfuse2
 
 ### Local Backend
 
-- **Runtime:** Python 3.10+ (FastAPI)
+- **Runtime:** Python 3.12–3.14 (FastAPI; Python 3.13 recommended; Python 3.15 awaits ONNX Runtime wheels)
 - **Inference:** ONNX Runtime, OpenCV
 - **Tracking:** ByteTrack (High-performance MOT)
 - **Anti-Spoofing:** AuraFAS (Custom Dual-Stream ONNX Liveness Engine)

@@ -1,6 +1,10 @@
 {
   "name": "facenox-root",
   "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "pnpm --filter facenox dev",
     "build:app": "pnpm --filter facenox build",

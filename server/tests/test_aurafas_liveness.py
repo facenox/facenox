@@ -4,10 +4,10 @@ import numpy as np
 from config.models import LIVENESS_DETECTOR_CONFIG
 from core.models.liveness_detector.detector import LivenessDetector
 from core.models.liveness_detector.preprocess import (
-    compute_fft,
-    crop_face,
-    crop_context_face,
     check_glare_and_illumination,
+    compute_fft,
+    crop_context_face,
+    crop_face,
     preprocess_batch,
 )
 from core.models.liveness_detector.session_utils import init_onnx_session
@@ -291,8 +291,8 @@ def test_pose_symmetry_guard_triggers_look_at_camera():
 
 def test_active_controller_passive_gate_and_spoof_abort():
     from core.models.liveness_detector.active_controller import (
-        ActiveLivenessController,
         ActiveChallengeState,
+        ActiveLivenessController,
     )
 
     ctrl = ActiveLivenessController(required_passive_frames=3)

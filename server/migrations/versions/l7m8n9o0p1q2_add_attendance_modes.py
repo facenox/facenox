@@ -1,12 +1,12 @@
 """Add explicit attendance workflows to groups and group rules."""
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision: str = "l7m8n9o0p1q2"
-down_revision: Union[str, Sequence[str], None] = "k5l6m7n8o9p0"
+down_revision: str | Sequence[str] | None = "k5l6m7n8o9p0"
 branch_labels = None
 depends_on = None
 

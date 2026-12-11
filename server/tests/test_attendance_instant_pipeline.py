@@ -2,7 +2,7 @@
 
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from zoneinfo import ZoneInfo
@@ -13,12 +13,13 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
         self.temp = tempfile.TemporaryDirectory(prefix="facenox-instant-test-")
         self.env = patch.dict("os.environ", {"FACENOX_DATA_DIR": self.temp.name})
         self.env.start()
-        from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+        from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
         from database.models import (
-            Base,
             AttendanceGroup,
             AttendanceMember,
             AttendanceSettings,
+            Base,
         )
         from database.repository import AttendanceRepository
         from services.attendance_service import AttendanceService
@@ -75,8 +76,8 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
         )
         from attendance_time import event_time
 
-        early = datetime(2026, 11, 1, 5, 30, tzinfo=timezone.utc)
-        late = datetime(2026, 11, 1, 6, 30, tzinfo=timezone.utc)
+        early = datetime(2026, 11, 1, 5, 30, tzinfo=UTC)
+        late = datetime(2026, 11, 1, 6, 30, tzinfo=UTC)
         self.service.time_authority = SimpleNamespace(
             get_time_health=AsyncMock(
                 side_effect=[self.health(early), self.health(late)]
@@ -136,7 +137,7 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_timezone_mismatch_detects_zones_with_the_same_current_offset(self):
         from api.schemas import AttendanceEventCreate
 
-        instant = datetime(2026, 1, 15, 12, tzinfo=timezone.utc)
+        instant = datetime(2026, 1, 15, 12, tzinfo=UTC)
         self.settings.attendance_timezone = "America/Denver"
         self.service.time_authority = SimpleNamespace(
             get_time_health=AsyncMock(
@@ -159,7 +160,7 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_matching_timezone_does_not_warn(self):
         from api.schemas import AttendanceEventCreate
 
-        instant = datetime(2026, 1, 15, 12, tzinfo=timezone.utc)
+        instant = datetime(2026, 1, 15, 12, tzinfo=UTC)
         self.settings.attendance_timezone = "America/New_York"
         self.service.time_authority = SimpleNamespace(
             get_time_health=AsyncMock(
@@ -179,7 +180,7 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_windows_mapping_does_not_warn_or_change_attendance_zone(self):
         from api.schemas import AttendanceEventCreate
 
-        instant = datetime(2026, 11, 3, 2, tzinfo=timezone.utc)
+        instant = datetime(2026, 11, 3, 2, tzinfo=UTC)
         self.settings.attendance_timezone = "Asia/Manila"
         self.service.time_authority = SimpleNamespace(
             get_time_health=AsyncMock(
@@ -200,7 +201,7 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_timezone_advice_does_not_replace_a_real_clock_warning(self):
         from api.schemas import AttendanceEventCreate
 
-        health = self.health(datetime(2026, 11, 3, 2, tzinfo=timezone.utc))
+        health = self.health(datetime(2026, 11, 3, 2, tzinfo=UTC))
         health.warning_message = "Clock is earlier than recorded attendance."
         self.service.time_authority = SimpleNamespace(
             get_time_health=AsyncMock(return_value=health)
@@ -216,12 +217,13 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_notification_broadcast_keeps_timezone_only_advice(self):
         import asyncio
+
         from api.schemas import AttendanceEventCreate
 
         self.service.ws_manager = SimpleNamespace(broadcast=AsyncMock())
         self.service.time_authority = SimpleNamespace(
             get_time_health=AsyncMock(
-                return_value=self.health(datetime(2026, 11, 3, 2, tzinfo=timezone.utc))
+                return_value=self.health(datetime(2026, 11, 3, 2, tzinfo=UTC))
             )
         )
         response = await self.service.process_event(
@@ -282,7 +284,7 @@ class AttendancePipelineTests(unittest.IsolatedAsyncioTestCase):
         await self.session.refresh(record)
         found = await self.repo.get_recent_records_by_instant(
             "p",
-            after.astimezone(timezone.utc) - timedelta(seconds=60),
+            after.astimezone(UTC) - timedelta(seconds=60),
             after,
         )
         self.assertEqual([row.id for row in found], ["cooldown"])
