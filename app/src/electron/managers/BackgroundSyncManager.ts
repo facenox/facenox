@@ -542,7 +542,8 @@ export class BackgroundSyncManager {
 
       // 2. Listen for realtime metadata and attendance sync triggers
       this.ablyChannel.subscribe('sync_required', (message) => {
-        const payload = message?.data as { deviceId?: string; targetDeviceId?: string; source?: string; type?: string } | undefined
+        const payload = message?.data as
+          { deviceId?: string; targetDeviceId?: string; source?: string; type?: string } | undefined
         const currentDeviceId = persistentStore.get('sync.deviceId') as string
         if (payload?.targetDeviceId && payload.targetDeviceId !== currentDeviceId) {
           return
