@@ -993,13 +993,17 @@ describe('BackgroundSyncManager', () => {
 
     const syncHandler = mockRealtimeSubscriptions.sync_required?.[0]
     expect(syncHandler).toBeDefined()
-    syncHandler?.({ data: { deviceId: 'another-device', source: 'cloud_device_action' } })
+    syncHandler?.({ data: { targetDeviceId: 'another-device', source: 'cloud_device_action' } })
     expect(performSync).not.toHaveBeenCalled()
 
-    syncHandler?.({ data: { deviceId: 'device-test-123', source: 'cloud_device_action' } })
+    syncHandler?.({ data: { targetDeviceId: 'device-test-123', source: 'cloud_device_action' } })
     syncHandler?.({ data: { type: 'POLICY_UPDATE' } })
+    syncHandler?.({ data: { deviceId: 'another-device', source: 'device_push' } })
+    syncHandler?.({ data: { deviceId: 'device-test-123', source: 'device_push' } })
     expect(performSync).toHaveBeenNthCalledWith(1, false)
     expect(performSync).toHaveBeenNthCalledWith(2, true)
+    expect(performSync).toHaveBeenNthCalledWith(3, true)
+    expect(performSync).toHaveBeenCalledTimes(3)
 
     manager.stop()
   })

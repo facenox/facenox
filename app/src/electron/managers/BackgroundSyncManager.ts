@@ -542,9 +542,9 @@ export class BackgroundSyncManager {
 
       // 2. Listen for realtime metadata and attendance sync triggers
       this.ablyChannel.subscribe('sync_required', (message) => {
-        const payload = message?.data as { deviceId?: string; source?: string; type?: string } | undefined
+        const payload = message?.data as { deviceId?: string; targetDeviceId?: string; source?: string; type?: string } | undefined
         const currentDeviceId = persistentStore.get('sync.deviceId') as string
-        if (payload?.deviceId && payload.deviceId !== currentDeviceId) {
+        if (payload?.targetDeviceId && payload.targetDeviceId !== currentDeviceId) {
           return
         }
         // Ignore self-echo when this device pushes attendance to prevent infinite sync loops.
@@ -552,9 +552,11 @@ export class BackgroundSyncManager {
           return
         }
         console.log('[Ably] Realtime sync notification received from cloud.')
-        // Only an explicit Cloud device action should force this device to upload.
+        // Only an explicitly targeted Cloud device action should force this device to upload.
         // Generic site notifications remain pull-only to avoid every kiosk pushing at once.
-        void this.performSync(payload?.source !== 'cloud_device_action')
+        const isTargetedFullSync =
+          payload?.source === 'cloud_device_action' && payload.targetDeviceId === currentDeviceId
+        void this.performSync(!isTargetedFullSync)
       })
     } catch (err) {
       console.warn('[Ably] Failed to initialize Ably realtime client:', err)
