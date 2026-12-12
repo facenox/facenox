@@ -6,8 +6,8 @@ import logging
 import numpy as np
 import ulid
 from fastapi import APIRouter, Body, Depends, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import select
+from pydantic import BaseModel, model_validator
+from sqlalchemy import select, text
 from sqlalchemy.orm import selectinload
 
 from api.deps import get_repository
@@ -25,6 +25,7 @@ from api.schemas import (
     SuccessResponse,
 )
 from attendance_time import restore_fields
+from config.models import FACE_RECOGNIZER_CONFIG
 from core.cipher import decrypt_local_data, encrypt_local_data
 from database.models import AttendanceGroup as GroupModel
 from database.models import AttendanceGroupRule as GroupRuleModel
@@ -49,6 +50,22 @@ class BiometricEntry(BaseModel):
     person_id: str
     embedding_b64: str  # base64-encoded raw float32 bytes
     embedding_dim: int
+
+    @model_validator(mode="after")
+    def validate_embedding(self):
+        expected_dimension = FACE_RECOGNIZER_CONFIG.get("embedding_dimension", 512)
+        if self.embedding_dim != expected_dimension:
+            raise ValueError(f"Biometric dimension must be {expected_dimension}")
+        if "[REDACTED" in self.embedding_b64:
+            return self
+        try:
+            raw_bytes = base64.b64decode(self.embedding_b64, validate=True)
+        except ValueError as exc:
+            raise ValueError("Biometric embedding must be valid base64") from exc
+        expected_size = expected_dimension * np.dtype(np.float32).itemsize
+        if len(raw_bytes) != expected_size:
+            raise ValueError("Biometric embedding has an invalid byte length")
+        return self
 
 
 class BackupGroup(AttendanceGroupResponse):
@@ -107,6 +124,13 @@ def _scope_query(query, model, organization_id: str | None):
     return query.where(model.organization_id == organization_id)
 
 
+async def _new_scoped_id(repo: AttendanceRepository, model) -> str:
+    candidate = ulid.ulid()
+    while await repo.session.get(model, candidate) is not None:
+        candidate = ulid.ulid()
+    return candidate
+
+
 async def _export_biometrics(repo: AttendanceRepository) -> list[BiometricEntry]:
     query = _scope_query(
         select(FaceModel).where(FaceModel.is_deleted.is_(False)),
@@ -141,12 +165,17 @@ async def export_backup(
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """
-    Export complete system state: attendance data + face embeddings.
+    Export attendance data, face embeddings, and restorable attendance settings.
     If a password is provided, returns an encrypted .facenox blob payload.
-    If not, returns the complete unencrypted JSON payload (typically encrypted by Electron before saving).
+    If not, returns the full unencrypted JSON payload (typically encrypted by Electron before saving).
+    Audit logs and device-specific preferences are not part of a backup.
     """
     export_succeeded = False
     try:
+        # The sqlite3 legacy transaction mode does not begin a database read
+        # transaction for SELECTs; explicitly pin all export reads to one snapshot.
+        await repo.session.execute(text("BEGIN"))
+
         # Gather attendance data
         groups_orm = (
             (
@@ -157,7 +186,7 @@ async def export_backup(
             .scalars()
             .all()
         )
-        settings_orm = await repo.get_settings()
+        settings_orm = await repo.get_settings(create_if_missing=False)
 
         members_query = _scope_query(
             select(MemberModel),
@@ -271,6 +300,8 @@ async def export_backup(
 
     finally:
         try:
+            if repo.session.in_transaction():
+                await repo.session.rollback()
             await repo.add_audit_log(
                 action=(
                     "BACKUP_EXPORTED" if export_succeeded else "BACKUP_EXPORT_FAILED"
@@ -291,8 +322,8 @@ async def import_backup(
     repo: AttendanceRepository = Depends(get_repository),
 ):
     """
-    Import complete system state from a decrypted backup payload.
-    Restores attendance data AND face embeddings so re-registration is not needed.
+    Import attendance data and face embeddings from a decrypted backup payload.
+    Restores biometric templates so re-registration is not needed.
     """
     import_succeeded = False
     try:
@@ -387,19 +418,20 @@ async def import_backup(
             imported_groups += 1
 
         for rule in getattr(data, "group_rules", []):
-            existing_rule_result = await repo.session.execute(
-                select(GroupRuleModel).where(
-                    GroupRuleModel.id == rule.id,
-                    GroupRuleModel.organization_id == repo.organization_id,
-                )
-            )
-            existing_rule = existing_rule_result.scalars().first()
-            if existing_rule and not overwrite:
+            existing_rule = await repo.session.get(GroupRuleModel, rule.id)
+            if (
+                existing_rule
+                and existing_rule.organization_id == repo.organization_id
+                and not overwrite
+            ):
                 continue
+            restored_rule_id = rule.id
+            if existing_rule and existing_rule.organization_id != repo.organization_id:
+                restored_rule_id = await _new_scoped_id(repo, GroupRuleModel)
 
             await repo.session.merge(
                 GroupRuleModel(
-                    id=rule.id,
+                    id=restored_rule_id,
                     group_id=rule.group_id,
                     **restore_fields(rule, "effective_from"),
                     late_threshold_minutes=rule.late_threshold_minutes,
@@ -466,22 +498,26 @@ async def import_backup(
         }
 
         for record in data.records:
-            existing_result = await repo.session.execute(
-                _scope_query(
-                    select(RecordModel).where(RecordModel.id == record.id),
-                    RecordModel,
-                    repo.organization_id,
-                )
-            )
-            if existing_result.scalars().first() and not overwrite:
+            existing_record = await repo.session.get(RecordModel, record.id)
+            if (
+                existing_record
+                and existing_record.organization_id == repo.organization_id
+                and not overwrite
+            ):
                 skipped += 1
                 continue
+            restored_record_id = record.id
+            if (
+                existing_record
+                and existing_record.organization_id != repo.organization_id
+            ):
+                restored_record_id = await _new_scoped_id(repo, RecordModel)
 
             member = restored_members.get(record.person_id)
 
             await repo.session.merge(
                 RecordModel(
-                    id=record.id,
+                    id=restored_record_id,
                     person_id=record.person_id,
                     member_id=member.id if member else None,
                     group_id=record.group_id,
@@ -617,8 +653,12 @@ async def import_backup(
                 skipped += 1
                 continue
             raw_bytes = base64.b64decode(entry.embedding_b64, validate=True)
-            expected_size = entry.embedding_dim * np.dtype(np.float32).itemsize
-            if entry.embedding_dim <= 0 or len(raw_bytes) != expected_size:
+            expected_dimension = FACE_RECOGNIZER_CONFIG.get("embedding_dimension", 512)
+            expected_size = expected_dimension * np.dtype(np.float32).itemsize
+            if (
+                entry.embedding_dim != expected_dimension
+                or len(raw_bytes) != expected_size
+            ):
                 raise ValueError("Backup biometric data has an invalid dimension")
             encrypted_bytes = encrypt_local_data(raw_bytes)
             if existing_face:
@@ -643,23 +683,35 @@ async def import_backup(
         )
         validated_settings = AttendanceSettingsUpdate.model_validate(settings_payload)
         await repo.update_settings(validated_settings.model_dump(exclude_unset=True))
+        settings = await repo.get_settings()
 
         await repo.session.commit()
         import_succeeded = True
 
-        settings = await repo.get_settings()
-        from services.live_stream_service import LiveStreamService
+        try:
+            from services.live_stream_service import LiveStreamService
 
-        LiveStreamService.apply_liveness_policy(
-            repo.organization_id,
-            settings.cloud_force_liveness,
-            settings.enable_liveness_detection,
-        )
+            LiveStreamService.apply_liveness_policy(
+                repo.organization_id,
+                settings.cloud_force_liveness,
+                settings.enable_liveness_detection,
+            )
+        except Exception as policy_err:
+            logger.warning(
+                "[Backup] Restore committed but liveness policy refresh failed: %s",
+                policy_err,
+            )
 
-        from core.lifespan import face_recognizer
+        try:
+            from core.lifespan import face_recognizer
 
-        if face_recognizer:
-            await face_recognizer.refresh_cache(repo.organization_id)
+            if face_recognizer:
+                await face_recognizer.refresh_cache(repo.organization_id)
+        except Exception as cache_err:
+            logger.warning(
+                "[Backup] Restore committed but biometric cache refresh failed: %s",
+                cache_err,
+            )
 
         return SuccessResponse(
             message=(

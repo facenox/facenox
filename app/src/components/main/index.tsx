@@ -27,6 +27,7 @@ import type { DetectionResult } from '@/components/main/types'
 import { soundEffects } from '@/services/SoundEffectsService'
 import { consumeClockWarning, type ClockWarningDetail } from '@/services/clockWarnings'
 import { getScanReadiness } from '@/components/main/utils/scanReadiness'
+import { shouldIgnoreSpaceScanShortcut } from './utils/scanShortcut'
 
 let globalStopCamera: ((forceCleanup: boolean) => void) | null = null
 
@@ -674,14 +675,13 @@ export default function Main() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement
-      const isInput =
-        activeEl &&
-        (activeEl.tagName === 'INPUT' ||
-          activeEl.tagName === 'TEXTAREA' ||
-          activeEl.tagName === 'SELECT' ||
-          (activeEl as HTMLElement).isContentEditable)
 
-      if (isInput || showSettings || isPinPromptOpen || hasBlockingGroupModalOpen) {
+      if (
+        shouldIgnoreSpaceScanShortcut(activeEl) ||
+        showSettings ||
+        isPinPromptOpen ||
+        hasBlockingGroupModalOpen
+      ) {
         return
       }
 

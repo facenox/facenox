@@ -1004,7 +1004,9 @@ class AttendanceRepository:
         return result.scalars().all()
 
     # Settings Methods
-    async def get_settings(self) -> AttendanceSettings:
+    async def get_settings(
+        self, *, create_if_missing: bool = True
+    ) -> AttendanceSettings:
         query = select(AttendanceSettings)
         if self.organization_id:
             query = query.where(
@@ -1028,7 +1030,15 @@ class AttendanceRepository:
             template_result = await self.session.execute(template_query)
             template = template_result.scalars().first()
             settings = AttendanceSettings(**self._settings_payload(template))
-            self.session.add(settings)
+            if create_if_missing:
+                self.session.add(settings)
+        elif not create_if_missing:
+            settings = AttendanceSettings(
+                **{
+                    attribute.key: getattr(settings, attribute.key)
+                    for attribute in AttendanceSettings.__mapper__.column_attrs
+                }
+            )
 
         # Patch any NULL fields with their column defaults
         defaults = {
@@ -1039,6 +1049,7 @@ class AttendanceRepository:
             "attendance_cooldown_seconds": 300,
             "relog_cooldown_seconds": 1800,
             "enable_liveness_detection": False,
+            "cloud_force_liveness": False,
             "max_recognition_faces_per_frame": 5,
             "data_retention_days": 0,
         }

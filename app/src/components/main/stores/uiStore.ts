@@ -3,7 +3,7 @@ import type { AudioSettings, QuickSettings } from '@/components/settings'
 import type { GroupSection } from '@/components/group'
 import { persistentSettings } from '@/services/PersistentSettingsService'
 import { isTechnicalErrorMessage } from '@/utils/errorText'
-import { compareRecoveryKeys, generateRecoveryKey } from '@/utils/recoveryKey'
+import { compareRecoveryKeys, generateRecoveryKey, LEGACY_DEFAULT_RECOVERY_KEY } from '@/utils/recoveryKey'
 
 interface UIState {
   // Error state
@@ -94,13 +94,26 @@ const loadInitialSettings = async () => {
     persistentSettings.getSecuritySettings()
   ])
 
+  const savedRecoveryKey = security.recoveryKey
+  const shouldReplaceRecoveryKey =
+    !savedRecoveryKey || compareRecoveryKeys(savedRecoveryKey, LEGACY_DEFAULT_RECOVERY_KEY)
+  const recoveryKey = shouldReplaceRecoveryKey ? generateRecoveryKey() : savedRecoveryKey
+
+  if (shouldReplaceRecoveryKey) {
+    try {
+      await persistentSettings.setSecuritySettings({ recoveryKey })
+    } catch (error) {
+      console.error('Failed to persist the generated recovery key:', error)
+    }
+  }
+
   return {
     quickSettings,
     audioSettings,
     adminPinEnabled: security.adminPinEnabled ?? false,
     adminPin: security.adminPin ?? '1234',
     requirePinToStopScan: security.adminPinEnabled === true && security.requirePinToStopScan === true,
-    recoveryKey: security.recoveryKey || generateRecoveryKey(),
+    recoveryKey,
     pinLockoutUntil: security.lockoutUntil ?? 0,
     pinFailedAttempts: security.failedAttempts ?? 0,
     hasSeenIntro: uiState.hasSeenIntro,

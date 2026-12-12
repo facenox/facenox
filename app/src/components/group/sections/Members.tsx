@@ -14,6 +14,7 @@ import { CameraQueue } from './enrollment/CameraQueue'
 import { BulkEnrollment } from './enrollment/BulkEnrollment'
 import { MemberRow } from './members/MemberRow'
 import { useCloudSyncStatus } from '@/components/common/useCloudSyncStatus'
+import { ErrorMessage } from '@/components/common'
 
 interface MembersProps {
   group: AttendanceGroup
@@ -50,6 +51,7 @@ export function Members({
     () => useGroupUIStore.getState().pendingMembersEnrollmentFilter ?? 'all'
   )
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [memberActionError, setMemberActionError] = useState<string | null>(null)
   const [memberToDelete, setMemberToDelete] = useState<AttendanceMember | null>(null)
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [shouldKeepExpanded, setShouldKeepExpanded] = useState(false)
@@ -146,7 +148,8 @@ export function Members({
   }, [membersWithDisplayNames, memberSearch, enrollmentFilter])
 
   const toggleSelectAll = () => {
-    if (selectedIds.size === filteredMembers.length) {
+    const selectedVisibleCount = filteredMembers.filter((member) => selectedIds.has(member.person_id)).length
+    if (selectedVisibleCount === filteredMembers.length) {
       setSelectedIds(new Set())
     } else {
       setSelectedIds(new Set(filteredMembers.map((m) => m.person_id)))
@@ -156,6 +159,7 @@ export function Members({
   // Reset scroll state and position when filter or search changes
   useEffect(() => {
     setScrollTop(0)
+    setSelectedIds(new Set())
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0
     }
@@ -242,6 +246,7 @@ export function Members({
   const removeMember = useCallback(
     async (member: AttendanceMember) => {
       const targetId = member.person_id
+      setMemberActionError(null)
       const previousGroupMembers = useGroupStore.getState().members
       const previousAttendanceMembers = useAttendanceStore.getState().groupMembers
 
@@ -253,12 +258,15 @@ export function Members({
       })
 
       try {
-        await attendanceManager.removeMember(targetId)
+        const removed = await attendanceManager.removeMember(targetId)
+        if (!removed) throw new Error('The removal was not confirmed.')
         onMembersChange()
       } catch (err) {
         console.error('Error removing member, rolling back state:', err)
         useGroupStore.setState({ members: previousGroupMembers })
         useAttendanceStore.setState({ groupMembers: previousAttendanceMembers })
+        const reason = err instanceof Error && err.message ? ` ${err.message}` : ' Try again.'
+        setMemberActionError(`Could not remove ${member.name}.${reason}`)
       }
     },
     [onMembersChange]
@@ -283,13 +291,18 @@ export function Members({
         })
 
         if (confirmed) {
+          setMemberActionError(null)
           const result = await attendanceManager.removeFaceDataForGroupPerson(group.id, member.person_id)
           if (result.success) {
             onMembersChange()
+          } else {
+            setMemberActionError(result.error || `Could not remove ${targetName}'s face enrollment. Try again.`)
           }
         }
       } catch (err) {
         console.error('Error resetting face data:', err)
+        const reason = err instanceof Error && err.message ? ` ${err.message}` : ' Try again.'
+        setMemberActionError(`Could not remove ${member.displayName || member.name}'s face enrollment.${reason}`)
       }
     },
     [dialog, group.id, onMembersChange]
@@ -312,6 +325,11 @@ export function Members({
 
   return (
     <div ref={outerRef} className='relative flex h-full w-full flex-col overflow-hidden'>
+      {memberActionError && (
+        <div className='shrink-0 px-10 pt-4'>
+          <ErrorMessage message={memberActionError} onClose={() => setMemberActionError(null)} />
+        </div>
+      )}
       {/* BACKGROUND CONTENT: Always render the list or empty state */}
       {members.length === 0 ?
         <motion.div key='empty' className='relative flex h-full w-full flex-col'>
@@ -434,7 +452,7 @@ export function Members({
                         </motion.div>
                       )}
 
-                      {canManageDirectory && selectedIds.size >= 2 && (
+                      {canManageDirectory && selectedStats.total >= 2 && (
                         <motion.button
                           key='delete'
                           initial={{ opacity: 0, scale: 0.95 }}
@@ -444,12 +462,13 @@ export function Members({
                           onClick={async () => {
                             const confirmed = await dialog.confirm({
                               title: 'Remove members',
-                              message: `Remove ${selectedIds.size} member${selectedIds.size > 1 ? 's' : ''}? This removes them from this group and deletes their enrolled face data. Attendance history is retained.`,
-                              confirmText: `Remove (${selectedIds.size})`,
+                              message: `Remove ${selectedStats.total} member${selectedStats.total > 1 ? 's' : ''}? This removes them from this group and deletes their enrolled face data. Attendance history is retained.`,
+                              confirmText: `Remove (${selectedStats.total})`,
                               confirmVariant: 'danger'
                             })
                             if (confirmed) {
-                              const ids = [...selectedIds]
+                              setMemberActionError(null)
+                              const ids = selectedMembersList.map((member) => member.person_id)
                               const previousGroupMembers = useGroupStore.getState().members
                               const previousAttendanceMembers = useAttendanceStore.getState().groupMembers
 
@@ -464,6 +483,29 @@ export function Members({
                                 const result = await attendanceManager.removeMembersBulk(ids)
                                 if (result.error_count > 0) {
                                   console.warn('Some members failed to delete:', result.errors)
+                                  const failedIds = new Set(
+                                    result.errors
+                                      .map((item) => item.person_id)
+                                      .filter((id) => ids.includes(id))
+                                  )
+                                  if (failedIds.size !== result.error_count) {
+                                    failedIds.clear()
+                                    ids.forEach((id) => failedIds.add(id))
+                                  }
+                                  const restoreFailed = (previous: AttendanceMember[]) =>
+                                    previous.filter(
+                                      (member) => !ids.includes(member.person_id) || failedIds.has(member.person_id)
+                                    )
+                                  useGroupStore.setState({ members: restoreFailed(previousGroupMembers) })
+                                  useAttendanceStore.setState({
+                                    groupMembers: restoreFailed(previousAttendanceMembers)
+                                  })
+                                  const details = result.errors.map((item) => item.error).filter(Boolean)
+                                  setMemberActionError(
+                                    details.length > 0 ?
+                                      `Some members could not be removed: ${details.join('; ')}`
+                                    : `Could not remove ${result.error_count} member${result.error_count === 1 ? '' : 's'}. Try again.`
+                                  )
                                 }
                                 onMembersChange()
                               } catch (err) {
@@ -472,6 +514,8 @@ export function Members({
                                 useAttendanceStore.setState({
                                   groupMembers: previousAttendanceMembers
                                 })
+                                const reason = err instanceof Error && err.message ? ` ${err.message}` : ' Try again.'
+                                setMemberActionError(`Could not remove the selected members.${reason}`)
                               }
                               setSelectedIds(new Set())
                             }
@@ -494,7 +538,7 @@ export function Members({
                         </motion.button>
                       )}
                     </AnimatePresence>
-                    {selectedIds.size < filteredMembers.length && (
+                    {selectedStats.total < filteredMembers.length && (
                       <button
                         onClick={toggleSelectAll}
                         className='flex items-center gap-2 text-[11px] font-bold text-cyan-400/80 transition-all hover:text-cyan-400'>

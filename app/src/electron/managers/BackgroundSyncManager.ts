@@ -1258,6 +1258,24 @@ export class BackgroundSyncManager {
       quotaDeferred?: QuotaDeferredReceipt
       rejected?: boolean
     }
+    const removePendingFaceTemplates = (upload: PendingUpload): void => {
+      let changed = false
+      for (let chunkIndex = upload.next; chunkIndex < upload.chunks.length; chunkIndex++) {
+        const chunk = upload.chunks[chunkIndex]
+        const faces = chunk.attendance_export.face_embeddings
+        if (!faces?.some((face) => !face.is_deleted)) continue
+
+        upload.chunks[chunkIndex] = {
+          ...chunk,
+          attendance_export: {
+            ...chunk.attendance_export,
+            face_embeddings: faces.filter((face) => face.is_deleted)
+          }
+        }
+        changed = true
+      }
+      if (changed) persistentStore.set('sync.pendingUpload', upload)
+    }
     let pending = persistentStore.get('sync.pendingUpload') as PendingUpload | undefined
     if (
       pending &&
@@ -1266,6 +1284,9 @@ export class BackgroundSyncManager {
       // Never upload a previous organization's data to a new connection.
       pending = undefined
       persistentStore.set('sync.pendingUpload', null)
+    }
+    if (pending && persistentStore.get('sync.policy.faceTemplateSync') === false) {
+      removePendingFaceTemplates(pending)
     }
     const acknowledged =
       pending?.acknowledged ??
@@ -1490,6 +1511,9 @@ export class BackgroundSyncManager {
             pending.acknowledged = acknowledged
             persistentStore.set('sync.pendingUpload', pending)
             await applyPolicy(result.policy)
+            if (result.policy?.faceTemplateSync === false) {
+              removePendingFaceTemplates(pending)
+            }
           }
           const storedDeferred = persistentStore.get('sync.deferredMemberIds')
           const previouslyDeferred =

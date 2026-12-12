@@ -6,15 +6,22 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from api.routes.backup import BackupImportRequest, export_backup, import_backup
+from api.routes.backup import (
+    BackupGroupRule,
+    BackupImportRequest,
+    export_backup,
+    import_backup,
+)
 from api.schemas import AttendanceSessionDeletionResponse
 from core.cipher import decrypt_local_data, encrypt_local_data
 from database.models import (
     AttendanceGroup,
+    AttendanceGroupRule,
     AttendanceMember,
     AttendanceRecord,
     AttendanceSession,
     AttendanceSessionDeletion,
+    AttendanceSettings,
     Base,
 )
 from database.repository import AttendanceRepository, FaceRepository
@@ -388,3 +395,190 @@ async def test_legacy_backup_without_tombstone_fields_still_restores(
         assert (
             await import_backup(BackupImportRequest.model_validate(payload), repo)
         ).success
+
+
+@pytest.mark.asyncio
+async def test_backup_export_reads_all_tables_from_one_sqlite_snapshot(
+    async_session_factory,
+):
+    await seed(async_session_factory)
+    engine = async_session_factory.kw["bind"]
+    async with engine.connect() as connection:
+        await connection.exec_driver_sql("PRAGMA journal_mode=WAL")
+
+    async with async_session_factory() as session:
+        repo = AttendanceRepository(session)
+        execute = session.execute
+        concurrent_update_done = False
+
+        async def interleaved_execute(statement, *args, **kwargs):
+            nonlocal concurrent_update_done
+            result = await execute(statement, *args, **kwargs)
+            if not concurrent_update_done and "attendance_groups" in str(statement):
+                concurrent_update_done = True
+                async with async_session_factory() as writer:
+                    group = await writer.get(AttendanceGroup, "g")
+                    member = (
+                        await writer.execute(
+                            select(AttendanceMember).where(
+                                AttendanceMember.person_id == "p"
+                            )
+                        )
+                    ).scalar_one()
+                    group.name = "Concurrent update"
+                    member.name = "Concurrent update"
+                    await writer.commit()
+            return result
+
+        session.execute = interleaved_execute
+        backup = await export_backup(password=None, repo=repo)
+
+    assert concurrent_update_done
+    assert backup.attendance.groups[0].name == "Group"
+    assert backup.attendance.members[0].name == "Member"
+    async with async_session_factory() as session:
+        settings = (await session.execute(select(AttendanceSettings))).scalars().all()
+    assert settings == []
+
+
+@pytest.mark.asyncio
+async def test_backup_restore_does_not_reassign_cross_org_primary_id_collisions(
+    async_session_factory,
+):
+    await seed(async_session_factory)
+    async with async_session_factory() as session:
+        session.add_all(
+            [
+                AttendanceGroup(
+                    id="target-group",
+                    organization_id="target-org",
+                    name="Target Group",
+                ),
+                AttendanceRecord(
+                    id="record-collision",
+                    organization_id="other-org",
+                    person_id="foreign-person",
+                    group_id="g",
+                    timestamp=datetime(2026, 1, 2, 8),
+                    confidence=0.5,
+                    is_manual=False,
+                ),
+                AttendanceGroupRule(
+                    id="rule-collision",
+                    organization_id="other-org",
+                    group_id="g",
+                    effective_from=datetime(2026, 1, 1),
+                    late_threshold_minutes=15,
+                    late_threshold_enabled=False,
+                    class_start_time="08:00",
+                    attendance_mode="attendance",
+                    track_checkout=False,
+                    min_checkout_delay_minutes=15,
+                    scan_behavior="automatic",
+                ),
+            ]
+        )
+        await session.commit()
+
+        backup = await export_backup(password=None, repo=AttendanceRepository(session))
+        payload = restore_request(backup)
+        data = payload.attendance.data
+        data.groups = []
+        data.group_rules = [
+            BackupGroupRule(
+                id="rule-collision",
+                group_id="target-group",
+                effective_from=datetime(2026, 1, 1),
+                late_threshold_minutes=20,
+                late_threshold_enabled=False,
+                class_start_time="09:00",
+                attendance_mode="attendance",
+                track_checkout=False,
+                min_checkout_delay_minutes=15,
+                scan_behavior="automatic",
+            )
+        ]
+        data.members = []
+        data.records[0].id = "record-collision"
+        data.records[0].person_id = "target-person"
+        data.records[0].group_id = "target-group"
+        data.sessions = []
+        data.deleted_sessions = []
+
+        target_repo = AttendanceRepository(session, organization_id="target-org")
+        assert (await import_backup(payload, target_repo)).success
+
+        foreign_record = await session.get(AttendanceRecord, "record-collision")
+        foreign_rule = await session.get(AttendanceGroupRule, "rule-collision")
+        assert foreign_record is not None
+        assert foreign_rule is not None
+        assert foreign_record.organization_id == "other-org"
+        assert foreign_record.person_id == "foreign-person"
+        assert foreign_rule.organization_id == "other-org"
+        assert foreign_rule.group_id == "g"
+
+        target_records = list(
+            (
+                await session.execute(
+                    select(AttendanceRecord).where(
+                        AttendanceRecord.organization_id == "target-org"
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        target_rules = list(
+            (
+                await session.execute(
+                    select(AttendanceGroupRule).where(
+                        AttendanceGroupRule.organization_id == "target-org"
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        assert len(target_records) == len(target_rules) == 1
+        assert target_records[0].id != "record-collision"
+        assert target_rules[0].id != "rule-collision"
+
+
+@pytest.mark.asyncio
+async def test_restore_refresh_failures_do_not_report_committed_restore_as_failed(
+    async_session_factory, monkeypatch
+):
+    import core.lifespan
+    from services.live_stream_service import LiveStreamService
+
+    refresh_attempts = []
+
+    def fail_policy_refresh(*args, **kwargs):
+        refresh_attempts.append("policy")
+        raise RuntimeError("policy refresh unavailable")
+
+    class BrokenRecognizer:
+        async def refresh_cache(self, organization_id):
+            refresh_attempts.append("cache")
+            raise RuntimeError("cache refresh unavailable")
+
+    monkeypatch.setattr(LiveStreamService, "apply_liveness_policy", fail_policy_refresh)
+    monkeypatch.setattr(core.lifespan, "face_recognizer", BrokenRecognizer())
+    await seed(async_session_factory)
+
+    async with async_session_factory() as session:
+        repo = AttendanceRepository(session)
+        backup = await export_backup(password=None, repo=repo)
+        local_session = await repo.get_session("p", "2026-01-02")
+        assert local_session is not None
+        local_session.notes = "local correction"
+        await session.commit()
+
+        result = await import_backup(restore_request(backup), repo)
+        assert result.success
+
+    async with async_session_factory() as session:
+        restored = await AttendanceRepository(session).get_session("p", "2026-01-02")
+        assert restored is not None
+        assert restored.notes == "backup version"
+    assert refresh_attempts == ["policy", "cache"]

@@ -3,19 +3,27 @@
  */
 
 const UNAMBIGUOUS_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+export const LEGACY_DEFAULT_RECOVERY_KEY = 'FNX2-9843'
 
 /**
  * Generates a clean, 8-character uppercase recovery key in XXXX-XXXX format.
  * Omits easily confused characters (0, O, 1, I, L).
  */
 export function generateRecoveryKey(): string {
-  let part1 = ''
-  let part2 = ''
-  for (let i = 0; i < 4; i++) {
-    part1 += UNAMBIGUOUS_CHARS.charAt(Math.floor(Math.random() * UNAMBIGUOUS_CHARS.length))
-    part2 += UNAMBIGUOUS_CHARS.charAt(Math.floor(Math.random() * UNAMBIGUOUS_CHARS.length))
+  const chars: string[] = []
+  const acceptanceLimit = 256 - (256 % UNAMBIGUOUS_CHARS.length)
+
+  while (chars.length < 8) {
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(8 - chars.length))
+    for (const byte of bytes) {
+      if (byte >= acceptanceLimit) continue
+      chars.push(UNAMBIGUOUS_CHARS[byte % UNAMBIGUOUS_CHARS.length])
+      if (chars.length === 8) break
+    }
   }
-  return `${part1}-${part2}`
+
+  const key = chars.join('')
+  return `${key.slice(0, 4)}-${key.slice(4)}`
 }
 
 /**

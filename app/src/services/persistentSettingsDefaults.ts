@@ -136,7 +136,6 @@ export const defaultSettings: PersistentSettingsSchema = {
     adminPinEnabled: false,
     adminPin: '1234',
     requirePinToStopScan: false,
-    recoveryKey: 'FNX2-9843',
     lockoutUntil: 0,
     failedAttempts: 0
   },

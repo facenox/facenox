@@ -13,6 +13,7 @@ from api.schemas import (
     AttendanceRecordResponse,
     AttendanceRecordVoidRequest,
     AttendanceSessionResponse,
+    AttendanceStatus,
 )
 from attendance_time import event_time, manual_event_time, normalize_session_times
 from database.repository import AttendanceRepository
@@ -406,7 +407,7 @@ async def get_session(
 
 class SessionUpdateRequest(BaseModel):
     visit_number: int = 1
-    status: str | None = None
+    status: AttendanceStatus | None = None
     notes: str | None = None
     check_in_time: datetime | None = None
     check_out_time: datetime | None = None
@@ -446,7 +447,7 @@ async def update_session(
                     ),
                 )
 
-        clearing_absence = payload.status == "absent"
+        clearing_absence = payload.status == AttendanceStatus.ABSENT
         if clearing_absence:
             payload.check_in_time = None
             payload.check_out_time = None
@@ -465,7 +466,7 @@ async def update_session(
                 "check_in_time": payload.check_in_time,
                 "check_out_time": payload.check_out_time,
                 "total_hours": None,
-                "status": payload.status or "absent",
+                "status": payload.status.value if payload.status else "absent",
                 "is_late": False if clearing_absence else payload.is_late or False,
                 "late_minutes": None if clearing_absence else payload.late_minutes,
                 "notes": payload.notes,
@@ -474,7 +475,7 @@ async def update_session(
         else:
             # Update fields
             if payload.status is not None:
-                session_obj.status = payload.status
+                session_obj.status = payload.status.value
             if payload.notes is not None:
                 session_obj.notes = payload.notes
             if clearing_absence or provided.intersection(

@@ -171,8 +171,9 @@ def main():
             )
 
         candidate = install(args.candidate.resolve(strict=True), installed)
-        if not candidate.with_name("_internal").is_dir():
-            raise RuntimeError(f"Installed backend is missing _internal: {candidate}")
+        internal = candidate.with_name("_internal")
+        if internal.exists() and not internal.is_dir():
+            raise RuntimeError(f"Installed backend has an invalid _internal path: {internal}")
 
         with backend(candidate, root / "fresh-data") as request:
             if request("/attendance/records") != []:

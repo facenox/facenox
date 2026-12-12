@@ -239,3 +239,48 @@ async def test_backup_export_fails_when_any_biometric_cannot_be_decrypted(
 
         assert error.value.status_code == 500
         assert "Backup export failed" in error.value.detail
+
+
+def test_backup_biometric_schema_rejects_nonrecognizer_dimensions():
+    import base64
+
+    from pydantic import ValidationError
+
+    from api.routes.backup import BiometricEntry
+
+    embedding = np.zeros(256, dtype=np.float32)
+    with pytest.raises(ValidationError, match="Biometric dimension must be 512"):
+        BiometricEntry(
+            person_id="person_test_1",
+            embedding_b64=base64.b64encode(embedding.tobytes()).decode("ascii"),
+            embedding_dim=256,
+        )
+
+
+@pytest.mark.asyncio
+async def test_sqlite_runtime_connection_enforces_foreign_keys(tmp_path):
+    from sqlalchemy import event, text
+    from sqlalchemy.exc import IntegrityError
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from database.session import set_sqlite_pragma
+
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'foreign-keys.db'}")
+    event.listen(engine.sync_engine, "connect", set_sqlite_pragma)
+    try:
+        async with engine.begin() as connection:
+            assert await connection.scalar(text("PRAGMA foreign_keys")) == 1
+            await connection.exec_driver_sql(
+                "CREATE TABLE parent (id INTEGER PRIMARY KEY)"
+            )
+            await connection.exec_driver_sql(
+                "CREATE TABLE child (parent_id INTEGER REFERENCES parent(id))"
+            )
+
+        with pytest.raises(IntegrityError):
+            async with engine.begin() as connection:
+                await connection.exec_driver_sql(
+                    "INSERT INTO child (parent_id) VALUES (404)"
+                )
+    finally:
+        await engine.dispose()

@@ -37,7 +37,7 @@ interface SettingsProps {
   audioSettings: AudioSettings
   onAudioSettingsChange: (settings: Partial<AudioSettings>) => void
   attendanceSettings: AttendanceSettings
-  onAttendanceSettingsChange: (settings: Partial<AttendanceSettings>) => void
+  onAttendanceSettingsChange: (settings: Partial<AttendanceSettings>) => void | Promise<void>
   initialGroupSection?: GroupSection
   currentGroup?: AttendanceGroup | null
   currentGroupMembers?: AttendanceMember[]

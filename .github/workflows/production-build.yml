@@ -16,11 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      
+
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: "24"
+
+      - name: Validate release tag version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/check-release-version.mjs "$GITHUB_REF_NAME"
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
@@ -180,6 +184,7 @@ jobs:
 
       - name: Package CI build
         if: runner.os != 'macOS' || !startsWith(github.ref, 'refs/tags/v') || env.HAS_MACOS_SIGNING != 'true'
+        shell: bash
         run: |
           cd app
           if [ "${{ matrix.os }}" == "ubuntu-24.04" ]; then
@@ -191,7 +196,7 @@ jobs:
           else
             pnpm exec electron-builder --win --x64 --publish never
           fi
-        shell: bash
+          printf 'unsigned\n' > dist/release-signing-status.txt
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -219,15 +224,16 @@ jobs:
           test -n "$app_bundle"
           codesign --verify --deep --strict "$app_bundle"
           xcrun stapler validate "$app_bundle"
+          printf 'app-signed-and-notarized\n' > dist/release-signing-status.txt
 
       - name: Set up Python for installer smoke test
-        if: env.FACENOX_BACKEND_LAYOUT == 'onedir'
+        if: env.FACENOX_BACKEND_LAYOUT == 'onedir' || startsWith(github.ref, 'refs/tags/v')
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
-      - name: Test onedir installation and upgrade
-        if: env.FACENOX_BACKEND_LAYOUT == 'onedir'
+      - name: Test installer installation and upgrade
+        if: env.FACENOX_BACKEND_LAYOUT == 'onedir' || startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -257,6 +263,7 @@ jobs:
             app/dist/*.dmg
             app/dist/*.AppImage
             app/dist/*.deb
+            app/dist/release-signing-status.txt
 
   sign-and-release:
     name: Sign & Release
@@ -269,7 +276,9 @@ jobs:
       HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' && secrets.SIGNPATH_ORGANIZATION_ID != '' && secrets.SIGNPATH_PROJECT_SLUG != '' && secrets.SIGNPATH_SIGNING_POLICY_SLUG != '' }}
     steps:
       - uses: actions/checkout@v7
-      
+        with:
+          fetch-depth: 0
+
       - name: Submit to SignPath (Windows)
         if: env.HAS_SIGNPATH == 'true'
         uses: signpath/github-action-submit-signing-request@v3
@@ -287,6 +296,55 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: original-artifacts/
+
+      - name: Prepare Release Notes
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          previous_tag="$(git describe --tags --match 'v[0-9]*' --abbrev=0 "${RELEASE_SHA}^" 2>/dev/null || true)"
+          if [ -z "$previous_tag" ]; then previous_tag="$RELEASE_TAG"; fi
+
+          windows_status="Unsigned (no signed Windows artifact was produced; the unsigned fallback is included)."
+          if compgen -G 'signed/windows/*.exe' > /dev/null; then
+            windows_status='Signed by SignPath.'
+          fi
+
+          signing_status() {
+            local marker="$1"
+            local status
+            status="$(cat "$marker")"
+            case "$status" in
+              app-signed-and-notarized) printf 'App inside the DMG is signed and notarized.' ;;
+              unsigned) printf 'Unsigned.' ;;
+              *) echo "Unexpected signing status in $marker: $status" >&2; return 1 ;;
+            esac
+          }
+          macos_intel_status="$(signing_status original-artifacts/app-package-macos-26-intel-x64/release-signing-status.txt)"
+          macos_arm64_status="$(signing_status original-artifacts/app-package-macos-latest-arm64/release-signing-status.txt)"
+
+          python - "$RELEASE_TAG" "$previous_tag" "$windows_status" "$macos_intel_status" "$macos_arm64_status" <<'PY'
+          from pathlib import Path
+          import sys
+
+          tag, previous_tag, windows, macos_intel, macos_arm64 = sys.argv[1:]
+          body = Path('.github/release_template.md').read_text()
+          replacements = {
+              '[VERSION_NUMBER]': tag.removeprefix('v'),
+              '[PREVIOUS_TAG]': previous_tag,
+              '[WINDOWS_SIGNING_STATUS]': windows,
+              '[MACOS_INTEL_SIGNING_STATUS]': macos_intel,
+              '[MACOS_ARM64_SIGNING_STATUS]': macos_arm64,
+          }
+          for placeholder, value in replacements.items():
+              body = body.replace(placeholder, value)
+          unresolved = [placeholder for placeholder in replacements if placeholder in body]
+          if unresolved:
+              raise SystemExit(f'Unresolved release template placeholders: {unresolved}')
+          Path('release_body.md').write_text(body)
+          PY
 
       - name: Prepare Release Assets
         shell: bash
@@ -307,8 +365,10 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
+          name: Facenox ${{ github.ref_name }}
+          body_path: release_body.md
           files: release-assets/*
           generate_release_notes: false
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
           fail_on_unmatched_files: true

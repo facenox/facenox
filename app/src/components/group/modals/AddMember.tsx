@@ -79,6 +79,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
   const [bulkHasAttempted, setBulkHasAttempted] = useState(false)
   const bulkCheckpointRef = useRef(createBulkMemberCheckpoint())
   const bulkInputIncludesCompletedRef = useRef(false)
+  const preserveBulkCheckpointRef = useRef(false)
   const [bulkResults, setBulkResults] = useState<{
     success: number
     failed: number
@@ -164,13 +165,18 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
   const resetForm = useCallback(() => {
     formSessionRef.current += 1
     singleSubmitInFlightRef.current = false
-    bulkSubmitInFlightRef.current = false
     creationRequestRef.current = null
     setLoading(false)
     setIsProcessingBulk(false)
     setBulkHasAttempted(false)
-    bulkCheckpointRef.current = createBulkMemberCheckpoint()
-    bulkInputIncludesCompletedRef.current = false
+    if (bulkCheckpointRef.current.pending.length > 0 && (bulkSubmitInFlightRef.current || preserveBulkCheckpointRef.current)) {
+      preserveBulkCheckpointRef.current = true
+      bulkInputIncludesCompletedRef.current = true
+    } else {
+      preserveBulkCheckpointRef.current = false
+      bulkCheckpointRef.current = createBulkMemberCheckpoint()
+      bulkInputIncludesCompletedRef.current = false
+    }
     setSavedMember(null)
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current)
@@ -617,8 +623,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
       })
       if (checkpoint.completed.length > previousSaved) onSuccess()
     } finally {
+      bulkSubmitInFlightRef.current = false
       if (isCurrentForm()) {
-        bulkSubmitInFlightRef.current = false
         setIsProcessingBulk(false)
       }
     }

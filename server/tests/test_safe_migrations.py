@@ -38,6 +38,13 @@ def _counts(db_path: Path) -> dict[str, int]:
         }
 
 
+def _make_settings_duplicate_fixture(data_dir: Path) -> Path:
+    data_dir.mkdir(parents=True)
+    db_path = data_dir / migrate.DB_FILENAME
+    migrate._upgrade_database_to_revision(db_path, "fdabcb4e0dab")
+    return db_path
+
+
 def _make_beta15_fixture(data_dir: Path) -> Path:
     data_dir.mkdir(parents=True)
     db_path = data_dir / migrate.DB_FILENAME
@@ -755,3 +762,70 @@ def test_generation_artifacts_are_private_on_posix(tmp_path):
     assert (
         generation_dir / generations.GENERATION_MANIFEST_FILENAME
     ).stat().st_mode & 0o777 == 0o600
+
+
+def test_settings_duplicate_cleanup_is_accepted_by_safe_migration_validator(tmp_path):
+    data_dir = tmp_path / "data"
+    database = _make_settings_duplicate_fixture(data_dir)
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute(
+            "INSERT INTO attendance_settings "
+            "(organization_id, late_threshold_minutes) VALUES (?, ?)",
+            ("duplicate-org", 10),
+        )
+        connection.execute(
+            "INSERT INTO attendance_settings "
+            "(organization_id, late_threshold_minutes) VALUES (?, ?)",
+            ("duplicate-org", 25),
+        )
+        keeper_id = connection.execute(
+            "SELECT MAX(id) FROM attendance_settings "
+            "WHERE organization_id='duplicate-org'"
+        ).fetchone()[0]
+        connection.commit()
+
+    result = _run(data_dir)
+    assert result.active_database is not None
+    with closing(sqlite3.connect(result.active_database)) as connection:
+        rows = connection.execute(
+            "SELECT id, late_threshold_minutes FROM attendance_settings "
+            "WHERE organization_id='duplicate-org'"
+        ).fetchall()
+
+    assert rows == [(keeper_id, 25)]
+
+
+def test_settings_duplicate_cleanup_does_not_allow_unrelated_data_changes(
+    tmp_path, monkeypatch
+):
+    data_dir = tmp_path / "data"
+    database = _make_settings_duplicate_fixture(data_dir)
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute(
+            "INSERT INTO attendance_settings "
+            "(organization_id, late_threshold_minutes) VALUES (?, ?)",
+            ("duplicate-org", 10),
+        )
+        connection.execute(
+            "INSERT INTO attendance_settings "
+            "(organization_id, late_threshold_minutes) VALUES (?, ?)",
+            ("duplicate-org", 25),
+        )
+        connection.commit()
+
+    original_upgrade = migrate._upgrade_database
+
+    def corrupt_after_upgrade(db_path: Path) -> None:
+        original_upgrade(db_path)
+        with closing(sqlite3.connect(db_path)) as connection:
+            connection.execute(
+                "UPDATE attendance_settings SET late_threshold_minutes=99 "
+                "WHERE organization_id='duplicate-org'"
+            )
+            connection.commit()
+
+    monkeypatch.setattr(migrate, "_upgrade_database", corrupt_after_upgrade)
+    with pytest.raises(
+        migrate.MigrationSafetyError, match="Candidate row-count validation failed"
+    ):
+        _run(data_dir)

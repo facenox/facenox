@@ -50,7 +50,7 @@ interface ContentPanelProps {
   audioSettings: AudioSettings
   updateAudioSetting: (updates: Partial<AudioSettings>) => void
   attendanceSettings: AttendanceSettings
-  updateAttendanceSetting: (updates: Partial<AttendanceSettings>) => void
+  updateAttendanceSetting: (updates: Partial<AttendanceSettings>) => void | Promise<void>
   dropdownValue: string | null
   systemData: SettingsOverview
   timeHealthState: TimeHealthOverview

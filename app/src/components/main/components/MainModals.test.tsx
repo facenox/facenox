@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { MainModals } from './MainModals'
+import { attendanceManager } from '@/services'
 import { useAttendanceStore, useUIStore } from '@/components/main/stores'
 import { createAttendanceGroup } from '@/test/fixtures'
 import type { AttendanceGroup } from '@/types/recognition'
 
-vi.mock('@/services', () => ({ attendanceManager: {} }))
+vi.mock('@/services', () => ({ attendanceManager: { updateSettings: vi.fn() } }))
 vi.mock('@/components/common', () => ({ PinPromptModal: () => null }))
 vi.mock('./DeleteConfirmationModal', () => ({ DeleteConfirmationModal: () => null }))
 vi.mock('@/components/group/modals/CreateGroup', () => ({
@@ -13,10 +14,22 @@ vi.mock('@/components/group/modals/CreateGroup', () => ({
     isOpen ? <button onClick={() => onSuccess(createAttendanceGroup({ id: 'B' }))}>Create test group</button> : null
 }))
 vi.mock('@/components/settings', () => ({
-  Settings: ({ onGroupSelect }: { onGroupSelect: (group: AttendanceGroup) => void }) => (
+  Settings: ({
+    onGroupSelect,
+    onAttendanceSettingsChange
+  }: {
+    onGroupSelect: (group: AttendanceGroup) => void
+    onAttendanceSettingsChange?: (settings: { dataRetentionDays: number }) => void | Promise<void>
+  }) => (
     <>
       <button onClick={() => onGroupSelect(createAttendanceGroup({ id: 'B' }))}>Select test group</button>
       <button onClick={() => onGroupSelect(createAttendanceGroup({ id: 'all' }))}>Select all groups</button>
+      <button
+        onClick={() => {
+          void Promise.resolve(onAttendanceSettingsChange?.({ dataRetentionDays: 90 })).catch(() => {})
+        }}>
+        Save retention setting
+      </button>
     </>
   )
 }))
@@ -35,8 +48,10 @@ beforeEach(() => {
   useAttendanceStore.setState({
     currentGroup: group,
     attendanceGroups: [group],
-    showDeleteConfirmation: false
+    showDeleteConfirmation: false,
+    dataRetentionDays: 0
   })
+  useUIStore.setState({ showSettings: false })
 })
 
 it.each(['create', 'select', 'all'])("loads authoritative panel data after a modal's %s group action", (mode) => {
@@ -61,4 +76,24 @@ it.each(['create', 'select', 'all'])("loads authoritative panel data after a mod
   expect(useAttendanceStore.getState().currentGroup?.id).toBe(mode === 'all' ? 'all' : 'B')
   expect(useAttendanceStore.getState().attendanceGroups.some((group) => group.id === 'all')).toBe(false)
   expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('keeps the previous retention value when persistence fails', async () => {
+  useAttendanceStore.setState({ dataRetentionDays: 30 })
+  useUIStore.setState({ showSettings: true })
+  vi.mocked(attendanceManager.updateSettings).mockRejectedValueOnce(new Error('Storage unavailable'))
+  render(
+    <MainModals
+      confirmDeleteGroup={() => {}}
+      cancelDeleteGroup={() => {}}
+      loadAttendanceDataRef={{ current: vi.fn(async () => {}) }}
+    />
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save retention setting' }))
+
+  await waitFor(() => {
+    expect(attendanceManager.updateSettings).toHaveBeenCalledWith({ data_retention_days: 90 })
+  })
+  expect(useAttendanceStore.getState().dataRetentionDays).toBe(30)
 })

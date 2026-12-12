@@ -174,9 +174,11 @@ Download the latest prebuilt binaries for your platform (a free Facenox Cloud ac
 For all available releases and architecture packages, visit the [GitHub Releases](https://github.com/facenox/facenox/releases/latest) page. To build from source, follow the [Installation Guide](docs/INSTALLATION.md).
 
 <details>
-<summary><strong>Installation Notes (OS security prompts until code signing is finalized)</strong></summary>
+<summary><strong>Installation Notes (check release-specific signing status)</strong></summary>
 
 <br/>
+
+Signing is optional and can vary by platform and release. Check the release notes for each package's status and verify any available signature; for macOS, the status describes the app inside the DMG. Security prompts may still appear.
 
 **Windows (SmartScreen):** If blocked, click **More info** then **Run anyway**.
 

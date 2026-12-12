@@ -4,7 +4,7 @@ This page explains how to tell whether a Facenox desktop build is official, and 
 
 ## Current Status
 
-The checked-in desktop build configuration does not configure code signing. Check each release's notes and installer signature for its signing status.
+Code signing is optional in the release workflow and depends on configured credentials. Windows x64 is signed through SignPath only when that workflow is configured and produces a signed artifact; otherwise the unsigned fallback is published. The app inside macOS DMGs is signed and notarized only when all required Apple signing secrets are configured; the workflow validates the app bundle, not an independent signature on the DMG container. Linux packages are unsigned. Check each release's notes for the per-artifact result and verify the downloaded artifact independently.
 
 - **Automated Builds:** All official binaries are compiled and packaged using GitHub Actions in this repository.
 - **Source scanning:** The CodeQL workflow is configured for pushes and pull requests to `main`, plus a weekly scan.
@@ -16,7 +16,7 @@ If Windows blocks a downloaded build, verify that it came from the official rele
 
 On managed computers, ask the administrator to review the installer and installation policy. Do not treat a security warning as proof that the file is an official or safe release.
 
-Once code signing is live, we will update this page with:
+If signing becomes consistently available, this page will document:
 
 - The signing provider or certificate details
 - Which release artifacts are signed
@@ -85,4 +85,4 @@ When code signing is enabled, this page will also document:
 
 This page will evolve as release automation, build provenance, and code-signing infrastructure mature.
 
-If we later adopt SignPath or another signing provider, we will update this page with the provider-specific wording and verification details that apply at that time.
+If signing coverage or provider configuration changes, we will update this page with the provider-specific wording and verification details that apply at that time.

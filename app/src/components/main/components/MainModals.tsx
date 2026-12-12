@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useAttendanceStore, useUIStore } from '@/components/main/stores'
 import { useGroupStore, useGroupUIStore } from '@/components/group/stores'
@@ -67,6 +67,8 @@ export function MainModals({
   } = useUIStore()
 
   const { resetEnrollment } = useGroupUIStore.getState()
+  const retentionSaveRevisionRef = useRef(0)
+  const retentionSaveQueueRef = useRef<Promise<void>>(Promise.resolve())
 
   // Local helper to synchronize changes when settings update group attributes
   const syncUpdatedGroupLocally = useCallback(
@@ -192,13 +194,17 @@ export function MainModals({
               }
 
               if (updates.dataRetentionDays !== undefined) {
-                setDataRetentionDays(updates.dataRetentionDays)
+                const requestId = ++retentionSaveRevisionRef.current
+                const save = retentionSaveQueueRef.current.then(() =>
+                  attendanceManager.updateSettings({ data_retention_days: updates.dataRetentionDays })
+                )
+                retentionSaveQueueRef.current = save.catch(() => {})
                 try {
-                  await attendanceManager.updateSettings({
-                    data_retention_days: updates.dataRetentionDays
-                  })
+                  await save
+                  setDataRetentionDays(updates.dataRetentionDays)
                 } catch (error) {
                   console.error('Failed to update data retention setting:', error)
+                  if (requestId === retentionSaveRevisionRef.current) throw error
                 }
               }
 

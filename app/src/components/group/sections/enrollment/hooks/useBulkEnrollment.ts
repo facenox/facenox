@@ -307,6 +307,8 @@ export function useBulkEnrollment(
     setError(null)
     setEnrollmentResults(null)
 
+    const creationFailures: BulkEnrollmentResult[] = []
+
     try {
       // 1. Auto-create new members if needed
       const facesNeedingCreation = facesToEnroll.filter((f) => f.isNewMember && !f.assignedPersonId)
@@ -324,6 +326,12 @@ export function useBulkEnrollment(
           newlyCreatedMembers.push(newMember)
         } catch (addErr) {
           console.warn(`Failed to auto-create member ${memberName}:`, addErr)
+          creationFailures.push({
+            personId: face.faceId,
+            memberName,
+            success: false,
+            error: `Could not add member: ${addErr instanceof Error ? addErr.message : 'Request failed.'}`
+          })
         }
       }
 
@@ -339,7 +347,8 @@ export function useBulkEnrollment(
       // 2. Enroll all assigned faces
       const readyFaces = facesToEnroll.filter((f) => f.assignedPersonId)
       if (readyFaces.length === 0) {
-        throw new Error('No members could be prepared for enrollment.')
+        setEnrollmentResults(creationFailures)
+        return
       }
 
       const imageIndices = [...new Set(readyFaces.map((face) => Number(face.imageId.replace('image_', ''))))]
@@ -373,12 +382,13 @@ export function useBulkEnrollment(
         qualityWarning: r.quality_warning
       }))
 
-      setEnrollmentResults(results)
+      setEnrollmentResults([...creationFailures, ...results])
       if (result.success_count > 0 && onRefresh) {
         await onRefresh()
       }
     } catch (err) {
       console.error('Bulk enrollment error:', err)
+      if (creationFailures.length > 0) setEnrollmentResults(creationFailures)
       setError(err instanceof Error ? err.message : 'Failed to enroll members')
     } finally {
       setIsEnrolling(false)

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ModalCloseButton } from '@/components/common/ModalCloseButton'
@@ -13,6 +13,22 @@ interface ModalProps {
   hideCloseButton?: boolean
   headerActions?: React.ReactNode
   animateLayout?: boolean
+  'aria-label'?: string
+  'aria-labelledby'?: string
+}
+
+const FOCUSABLE_SELECTOR =
+  'button:not(:disabled), [href], input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex], [contenteditable="true"]'
+
+function getFocusableElements(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) => element.tabIndex >= 0 && !element.closest('[hidden], [aria-hidden="true"]')
+  )
+}
+
+function focusInitialElement(container: HTMLElement) {
+  const firstFocusableElement = getFocusableElements(container)[0]
+  ;(firstFocusableElement ?? container).focus()
 }
 
 export function Modal({
@@ -24,49 +40,74 @@ export function Modal({
   maxWidth = 'sm',
   hideCloseButton = false,
   headerActions,
-  animateLayout = false
+  animateLayout = false,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
   const windowBarHeightPx = 32
 
-  useEffect(() => {
-    if (!isOpen) return
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const modalElement = modalRef.current
+    if (!modalElement) return
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose) {
-        onClose()
-        return
-      }
-
-      if (e.key === 'Tab') {
-        if (!modalRef.current) return
-
-        const focusableSelector =
-          'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        const focusableElements = Array.from(modalRef.current.querySelectorAll(focusableSelector)) as HTMLElement[]
-
-        if (focusableElements.length === 0) return
-
-        const firstElement = focusableElements[0]
-        const lastElement = focusableElements[focusableElements.length - 1]
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            lastElement.focus()
-            e.preventDefault()
-          }
-        } else {
-          if (document.activeElement === lastElement) {
-            firstElement.focus()
-            e.preventDefault()
-          }
-        }
-      }
+    if (e.key === 'Escape') {
+      if (!onClose) return
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+      return
     }
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+    if (e.key !== 'Tab') return
+
+    const focusableElements = getFocusableElements(modalElement)
+    if (focusableElements.length === 0) {
+      e.preventDefault()
+      modalElement.focus()
+      return
+    }
+
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements[focusableElements.length - 1]
+    const activeElement = document.activeElement
+
+    if (activeElement === modalElement || !modalElement.contains(activeElement)) {
+      e.preventDefault()
+      ;(e.shiftKey ? lastElement : firstElement).focus()
+      return
+    }
+
+    if (e.shiftKey && activeElement === firstElement) {
+      e.preventDefault()
+      lastElement.focus()
+    } else if (!e.shiftKey && activeElement === lastElement) {
+      e.preventDefault()
+      firstElement.focus()
+    }
+  }
+
+  useEffect(() => {
+    if (!isOpen || !modalRef.current) return
+
+    const modalElement = modalRef.current
+    const previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const handleFocusIn = (event: FocusEvent) => {
+      if (event.target instanceof Node && modalElement.contains(event.target)) return
+      focusInitialElement(modalElement)
+    }
+
+    document.addEventListener('focusin', handleFocusIn)
+    focusInitialElement(modalElement)
+
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn)
+      if (previouslyFocusedElement?.isConnected) previouslyFocusedElement.focus()
+    }
+  }, [isOpen])
+
+  const labelledBy = ariaLabelledBy ?? (!ariaLabel && Boolean(title) ? titleId : undefined)
 
   const maxWidthClass =
     {
@@ -99,6 +140,12 @@ export function Modal({
 
           <motion.div
             ref={modalRef}
+            role='dialog'
+            aria-modal='true'
+            aria-label={ariaLabel}
+            aria-labelledby={labelledBy}
+            tabIndex={-1}
+            onKeyDown={handleKeyDown}
             layout={animateLayout}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -114,6 +161,7 @@ export function Modal({
                     <div className='flex min-w-0 flex-1 items-center gap-2 pr-2'>
                       {icon}
                       <div
+                        id={titleId}
                         className={
                           typeof title === 'string' ?
                             'min-w-0 flex-1 truncate py-0.5 text-base leading-normal font-semibold tracking-tight text-white'

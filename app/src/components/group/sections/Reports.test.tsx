@@ -189,7 +189,7 @@ describe('Reports', () => {
     expect(screen.getByText('Mock Report Table (1)')).toBeInTheDocument()
   })
 
-  it.each(['absent', 'present'] as const)(
+  it.each(['absent', 'present', 'no_records'] as const)(
     'sends explicit clears when undoing a correction to an originally %s session',
     async (status) => {
       const row: RowData = {
@@ -236,6 +236,95 @@ describe('Reports', () => {
       ])
     }
   )
+
+  it('keeps the undo action visible while the correction rollback is pending', async () => {
+    vi.useFakeTimers()
+    try {
+      const row: RowData = {
+        person_id: 'member-1',
+        name: 'Alice',
+        date: '2026-11-01',
+        status: 'no_records',
+        is_late: false,
+        late_minutes: 0,
+        notes: '',
+        session: null
+      }
+      vi.spyOn(attendanceManager, 'updateSession')
+        .mockResolvedValueOnce(createAttendanceSession())
+        .mockReturnValueOnce(new Promise<ReturnType<typeof createAttendanceSession>>(() => {}))
+      mockUseReportData.mockReturnValue({
+        members: [createAttendanceMember()],
+        sessions: [],
+        report: null,
+        loading: false,
+        error: null,
+        generateReport: vi.fn()
+      })
+      mockUseReportTransform.mockReturnValue({
+        groupedRows: { __all__: [row] },
+        daysTracked: 1,
+        allColumns: []
+      })
+      renderWithProviders(<Reports group={createAttendanceGroup()} />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Correct attendance' }))
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+      })
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      })
+      expect(screen.getByRole('button', { name: 'Undoing…' })).toBeInTheDocument()
+
+      await act(async () => {
+        vi.advanceTimersByTime(5000)
+      })
+
+      expect(screen.getByRole('button', { name: 'Undoing…' })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the undo action visible and reports a failed correction rollback', async () => {
+    const row: RowData = {
+      person_id: 'member-1',
+      name: 'Alice',
+      date: '2026-11-01',
+      status: 'no_records',
+      is_late: false,
+      late_minutes: 0,
+      notes: '',
+      session: null
+    }
+    const update = vi
+      .spyOn(attendanceManager, 'updateSession')
+      .mockResolvedValueOnce(createAttendanceSession())
+      .mockRejectedValueOnce(new Error('Storage unavailable'))
+    mockUseReportData.mockReturnValue({
+      members: [createAttendanceMember()],
+      sessions: [],
+      report: null,
+      loading: false,
+      error: null,
+      generateReport: vi.fn()
+    })
+    mockUseReportTransform.mockReturnValue({
+      groupedRows: { __all__: [row] },
+      daysTracked: 1,
+      allColumns: []
+    })
+    renderWithProviders(<Reports group={createAttendanceGroup()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Correct attendance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not undo the correction. Storage unavailable. Try again.')
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled()
+    expect(update).toHaveBeenCalledTimes(2)
+  })
 
   it('applies attendance timezone changes without remounting the report', () => {
     const members = [createAttendanceMember({ person_id: 'member-1', name: 'Alice' })]

@@ -1,5 +1,7 @@
 import { waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defaultSettings } from '@/services/persistentSettingsDefaults'
+import { LEGACY_DEFAULT_RECOVERY_KEY } from '@/utils/recoveryKey'
 
 const mockPersistentSettings = {
   getQuickSettings: vi.fn(),
@@ -43,6 +45,60 @@ describe('uiStore', () => {
       adminPinEnabled: false,
       adminPin: '1234'
     })
+  })
+
+  it('does not include a shared recovery key in persistent settings defaults', () => {
+    expect(defaultSettings.security.recoveryKey).toBeUndefined()
+  })
+
+  it('generates and persists a cryptographically formatted recovery key for a fresh profile', async () => {
+    const useUIStore = await loadStore()
+    await waitFor(() => expect(useUIStore.getState().isHydrated).toBe(true))
+
+    const recoveryKey = useUIStore.getState().recoveryKey
+    expect(recoveryKey).toMatch(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/)
+    expect(recoveryKey).not.toBe(LEGACY_DEFAULT_RECOVERY_KEY)
+    await waitFor(() => {
+      expect(mockPersistentSettings.setSecuritySettings).toHaveBeenCalledWith(expect.objectContaining({ recoveryKey }))
+    })
+  })
+
+  it('replaces and persists the legacy default recovery key without changing other security settings', async () => {
+    mockPersistentSettings.getSecuritySettings.mockResolvedValue({
+      adminPinEnabled: true,
+      adminPin: '9876',
+      recoveryKey: LEGACY_DEFAULT_RECOVERY_KEY
+    })
+
+    const useUIStore = await loadStore()
+    await waitFor(() => expect(useUIStore.getState().isHydrated).toBe(true))
+
+    const state = useUIStore.getState()
+    expect(state.recoveryKey).not.toBe(LEGACY_DEFAULT_RECOVERY_KEY)
+    expect(state.adminPinEnabled).toBe(true)
+    expect(state.adminPin).toBe('9876')
+    await waitFor(() => {
+      expect(mockPersistentSettings.setSecuritySettings).toHaveBeenCalledWith(
+        expect.objectContaining({ recoveryKey: state.recoveryKey })
+      )
+    })
+  })
+
+  it('preserves a custom recovery key when hydrating settings', async () => {
+    const customRecoveryKey = 'ABCD-2345'
+    mockPersistentSettings.getSecuritySettings.mockResolvedValue({
+      adminPinEnabled: true,
+      adminPin: '9876',
+      recoveryKey: customRecoveryKey
+    })
+
+    const useUIStore = await loadStore()
+    await waitFor(() => expect(useUIStore.getState().isHydrated).toBe(true))
+
+    expect(useUIStore.getState().recoveryKey).toBe(customRecoveryKey)
+    expect(mockPersistentSettings.setSecuritySettings).toHaveBeenCalledWith(
+      expect.objectContaining({ recoveryKey: customRecoveryKey })
+    )
   })
 
   it('setQuickSettings supports direct objects and updater functions', async () => {

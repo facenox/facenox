@@ -6,6 +6,7 @@ import type { SyncPushPayload } from '../../shared/syncContract.js'
 import { checkForUpdates } from '../updater.js'
 
 const mockStore: Record<string, unknown> = {}
+const pendingUploadSnapshots: unknown[] = []
 
 vi.mock('../persistentStore.js', () => ({
   getSecret: vi.fn(async (key: string) => (mockStore[key] as string) || ''),
@@ -19,6 +20,7 @@ vi.mock('../persistentStore.js', () => ({
     get: vi.fn((key: string) => mockStore[key]),
     set: vi.fn((key: string, val: unknown) => {
       mockStore[key] = val
+      if (key === 'sync.pendingUpload') pendingUploadSnapshots.push(structuredClone(val))
     })
   }
 }))
@@ -99,6 +101,7 @@ describe('BackgroundSyncManager', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockRealtimeInstances.length = 0
+    pendingUploadSnapshots.length = 0
     for (const key of Object.keys(mockRealtimeSubscriptions)) delete mockRealtimeSubscriptions[key]
     vi.useFakeTimers()
     for (const k of Object.keys(mockStore)) delete mockStore[k]
@@ -1328,6 +1331,118 @@ describe('BackgroundSyncManager', () => {
     expect(pushCalls[2].body.attendance_export.records).toHaveLength(100)
     expect(pushCalls[2].body.snapshot_id).toContain('part-3-of-3')
     expect(pushCalls[2].headers['X-Sync-Chunk']).toBe('true')
+  })
+
+  it('removes unsent face templates when chunk 1 disables face sync and keeps the sanitized batch for retry', async () => {
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const manager = new BackgroundSyncManager()
+    const records = Array.from({ length: 251 }, (_, index) => ({
+      id: `record-${index}`,
+      person_id: `person-${index}`,
+      member_id: `person-${index}`,
+      group_id: 'g1',
+      timestamp: '2026-10-01T12:00:00.000Z',
+      confidence: 0.95,
+      is_manual: false
+    }))
+    const embeddingBytes = Buffer.alloc(512 * 4).toString('base64')
+    const embeddings = Array.from({ length: 102 }, (_, index) => ({
+      person_id: `face-${index}`,
+      embedding_bytes: index === 50 ? '' : embeddingBytes,
+      embedding_dimension: 512,
+      is_deleted: index === 50,
+      sync_revision: index + 1,
+      version: 1
+    }))
+    const pushCalls: SyncPushPayload[] = []
+
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.includes('/attendance/export-embeddings')) {
+        return Response.json({ embeddings })
+      }
+      if (url.includes('/attendance/export')) {
+        return Response.json({
+          groups: [
+            {
+              id: 'g1',
+              name: 'Group 1',
+              created_at: '2026-03-01T00:00:00.000Z',
+              is_active: true,
+              settings: {}
+            }
+          ],
+          members: [
+            {
+              person_id: 'person-0',
+              group_id: 'g1',
+              name: 'Member 0',
+              joined_at: '2026-03-01T00:00:00.000Z',
+              is_active: true
+            }
+          ],
+          records,
+          sessions: [],
+          exported_at: '2026-10-02T00:00:00.000Z'
+        })
+      }
+      if (url.includes('/api/sync/push') && init?.method === 'POST') {
+        pushCalls.push(JSON.parse(String(init.body)) as SyncPushPayload)
+        if (pushCalls.length === 1) {
+          return new Response(JSON.stringify({ policy: { faceTemplateSync: false } }), { status: 200 })
+        }
+        if (pushCalls.length === 2) {
+          return new Response(JSON.stringify({ message: 'Temporary upload failure' }), { status: 500 })
+        }
+        return new Response(JSON.stringify({ ok: true, status: 'accepted' }), { status: 200 })
+      }
+      if (url.includes('/api/sync/pull')) {
+        return Response.json({ schema_version: 2, groups: [], members: [], face_embeddings: [] })
+      }
+      if (url.includes('/attendance/import-metadata')) {
+        return Response.json({ groups_count: 0, members_count: 0 })
+      }
+      return Response.json({})
+    })
+
+    const firstAttempt = await manager.performSync()
+    expect(firstAttempt.success).toBe(false)
+    expect(pushCalls).toHaveLength(2)
+    expect(pushCalls[0].attendance_export.groups).toHaveLength(1)
+    expect(pushCalls[0].attendance_export.members).toHaveLength(1)
+
+    const secondChunk = pushCalls[1].attendance_export
+    expect(secondChunk.records).toHaveLength(1)
+    expect(secondChunk.face_embeddings?.filter((face) => !face.is_deleted)).toEqual([])
+    expect(secondChunk.face_embeddings).toEqual([
+      expect.objectContaining({ person_id: 'face-50', is_deleted: true, embedding_encrypted: '' })
+    ])
+
+    const persisted = pendingUploadSnapshots.at(-1) as {
+      next: number
+      chunks: SyncPushPayload[]
+    }
+    expect(persisted.next).toBe(1)
+    expect(persisted.chunks[0].attendance_export.groups).toHaveLength(1)
+    expect(persisted.chunks[0].attendance_export.members).toHaveLength(1)
+    expect(persisted.chunks[1].attendance_export.records).toHaveLength(1)
+    expect(persisted.chunks[1].attendance_export.face_embeddings?.every((face) => face.is_deleted)).toBe(true)
+    expect(persisted.chunks[2].attendance_export.face_embeddings).toEqual([])
+
+    const retryManager = new BackgroundSyncManager()
+    expect((await retryManager.performSync()).success).toBe(true)
+    expect(pushCalls).toHaveLength(4)
+    for (const payload of pushCalls.slice(1)) {
+      expect(payload.attendance_export.face_embeddings?.filter((face) => !face.is_deleted)).toEqual([])
+    }
+    expect(pushCalls[2].attendance_export.records).toHaveLength(1)
+    expect(pushCalls[2].attendance_export.face_embeddings).toEqual([
+      expect.objectContaining({ person_id: 'face-50', is_deleted: true, embedding_encrypted: '' })
+    ])
+    expect(mockStore['sync.pendingUpload']).toBeNull()
+
+    manager.stop()
+    retryManager.stop()
   })
 
   it('chunks large member lists (> 500 members) into multiple batched push requests', async () => {

@@ -414,10 +414,97 @@ def _orphaned_batch_tables(db_path: Path) -> list[str]:
         ]
 
 
+def _revision_is_ancestor(
+    script_directory: ScriptDirectory, descendant: str, ancestor: str
+) -> bool:
+    pending = [descendant]
+    visited: set[str] = set()
+    while pending:
+        revision_id = pending.pop()
+        if revision_id == ancestor:
+            return True
+        if revision_id in visited:
+            continue
+        visited.add(revision_id)
+        revision = script_directory.get_revision(revision_id)
+        if revision is None or revision.down_revision is None:
+            continue
+        if isinstance(revision.down_revision, str):
+            pending.append(revision.down_revision)
+        else:
+            pending.extend(revision.down_revision)
+    return False
+
+
+def _upgrade_applies_settings_deduplication(
+    script_directory: ScriptDirectory,
+    source_revisions: tuple[str, ...],
+    expected_heads: tuple[str, ...],
+) -> bool:
+    cleanup_revision = script_directory.get_revision("c7f8b7b9a123")
+    if cleanup_revision is None or cleanup_revision.down_revision is None:
+        return False
+    if not any(
+        _revision_is_ancestor(script_directory, head, cleanup_revision.revision)
+        for head in expected_heads
+    ):
+        return False
+    prior_revisions = (
+        (cleanup_revision.down_revision,)
+        if isinstance(cleanup_revision.down_revision, str)
+        else cleanup_revision.down_revision
+    )
+    return any(
+        _revision_is_ancestor(script_directory, prior, source_revision)
+        for prior in prior_revisions
+        for source_revision in source_revisions
+    )
+
+
+def _settings_deduplication_matches(source_path: Path, candidate_path: Path) -> bool:
+    with (
+        closing(_connect_read_only(source_path)) as source,
+        closing(_connect_read_only(candidate_path)) as candidate,
+    ):
+        source_columns = {
+            row[1] for row in source.execute('PRAGMA table_info("attendance_settings")')
+        }
+        candidate_columns = {
+            row[1]
+            for row in candidate.execute('PRAGMA table_info("attendance_settings")')
+        }
+        common_columns = tuple(
+            row[1]
+            for row in source.execute('PRAGMA table_info("attendance_settings")')
+            if row[1] in candidate_columns
+        )
+        if not {"id", "organization_id"}.issubset(source_columns) or not {
+            "id",
+            "organization_id",
+        }.issubset(candidate_columns):
+            return False
+
+        selected = ", ".join(f'"{column}"' for column in common_columns)
+        expected = list(
+            source.execute(
+                f"SELECT {selected} FROM attendance_settings "
+                "WHERE organization_id IS NULL OR id IN ("
+                "SELECT MAX(id) FROM attendance_settings "
+                "WHERE organization_id IS NOT NULL GROUP BY organization_id"
+                ") ORDER BY id"
+            )
+        )
+        actual = list(
+            candidate.execute(f"SELECT {selected} FROM attendance_settings ORDER BY id")
+        )
+        return expected == actual
+
+
 def _validate_candidate(
     db_path: Path,
     script_directory: ScriptDirectory,
     expected_heads: tuple[str, ...],
+    source_db: Path | None,
     source_report: DatabaseReport,
     decryptor: Decryptor,
     *,
@@ -434,7 +521,15 @@ def _validate_candidate(
         for table, count in source_report.counts.items()
         if report.counts.get(table) != count
     }
-    if lost_rows:
+    expected_settings_cleanup = (
+        set(lost_rows) == {"attendance_settings"}
+        and _upgrade_applies_settings_deduplication(
+            script_directory, source_report.revisions, expected_heads
+        )
+        and source_db is not None
+        and _settings_deduplication_matches(source_db, db_path)
+    )
+    if lost_rows and not expected_settings_cleanup:
         raise MigrationSafetyError(
             f"Candidate row-count validation failed: {lost_rows}"
         )
@@ -443,6 +538,7 @@ def _validate_candidate(
         for table, expected_hash in source_report.content_hashes.items()
         if report.content_columns.get(table) == source_report.content_columns.get(table)
         and report.content_hashes.get(table) != expected_hash
+        and not (table == "attendance_settings" and expected_settings_cleanup)
     }
     if changed_content:
         raise MigrationSafetyError(
@@ -656,6 +752,8 @@ def _assert_preserved_content(
     source_db: Path | None,
     target_db: Path,
     source_report: DatabaseReport,
+    *,
+    allow_settings_deduplication: bool = False,
 ) -> None:
     if source_db is None:
         return
@@ -685,7 +783,9 @@ def _assert_preserved_content(
             )
             source_hash = _table_content_hash(source, table, preserved_columns)
             target_hash = _table_content_hash(target, table, preserved_columns)
-            if target_hash != source_hash:
+            if target_hash != source_hash and not (
+                table == "attendance_settings" and allow_settings_deduplication
+            ):
                 changed.append(table)
     if changed:
         raise MigrationSafetyError(
@@ -1086,10 +1186,25 @@ def _publish_database_generation(
                 pending_db,
                 script_directory,
                 expected_revisions,
+                source_db,
                 source_report,
                 decryptor,
             )
-            _assert_preserved_content(source_db, pending_db, source_report)
+            allow_settings_deduplication = (
+                source_db is not None
+                and source_report.counts.get("attendance_settings")
+                != report.counts.get("attendance_settings")
+                and _upgrade_applies_settings_deduplication(
+                    script_directory, source_report.revisions, expected_revisions
+                )
+                and _settings_deduplication_matches(source_db, pending_db)
+            )
+            _assert_preserved_content(
+                source_db,
+                pending_db,
+                source_report,
+                allow_settings_deduplication=allow_settings_deduplication,
+            )
         else:
             report = _preflight_database(pending_db, script_directory, decryptor)
             if report.revisions != expected_revisions:

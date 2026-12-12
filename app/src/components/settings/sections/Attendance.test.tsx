@@ -15,6 +15,25 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
     dataRetentionDays: 0
   }
 
+  it('shows retention persistence failures and keeps the last saved value', async () => {
+    const onDataRetentionChange = vi.fn().mockRejectedValue(new Error('Storage unavailable'))
+    render(
+      <Attendance
+        attendanceSettings={baseSettings}
+        onSpoofDetectionToggle={vi.fn()}
+        onMaxRecognitionFacesChange={vi.fn()}
+        onDataRetentionChange={onDataRetentionChange}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Retention policy' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save retention policy. Storage unavailable. The last saved value was kept. Try again.'
+    )
+    expect(screen.getByRole('switch', { name: 'Retention policy' })).toHaveAttribute('aria-checked', 'false')
+  })
+
   it('renders inline cloud plan window badge and allows independent local retention edits when paired', () => {
     const onDataRetentionChange = vi.fn()
     render(

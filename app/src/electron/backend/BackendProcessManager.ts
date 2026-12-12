@@ -230,12 +230,15 @@ export class BackendProcessManager {
     if (this.status.isRunning) return
     this.startupErrorBuffer = ''
 
+    if (this.process && (this.process.exitCode !== null || this.process.signalCode !== null)) {
+      this.process = null
+    }
+
     // Generate a fresh per-session token before spawning the backend.
     this.token = randomBytes(32).toString('hex')
 
-    await this.killAllBackendProcesses()
-
     try {
+      await this.ensurePortAvailable()
       const executablePath = this.getBackendExecutablePath()
       let command: string
       let args: string[]
@@ -351,10 +354,10 @@ export class BackendProcessManager {
     } catch (error) {
       console.error(`[BackendProcessManager] Failed to start: ${error}`)
       this.status.error = error instanceof Error ? error.message : String(error)
-      const pidToKill = this.process?.pid
+      const processToKill = this.process
       this.cleanup()
-      if (pidToKill) {
-        await this.terminatePid(pidToKill).catch(() => {})
+      if (processToKill?.pid && processToKill.exitCode === null && processToKill.signalCode === null) {
+        await this.terminatePid(processToKill.pid).catch(() => {})
       }
       this.process = null
       throw error
@@ -364,20 +367,26 @@ export class BackendProcessManager {
   }
 
   private setupProcessHandlers(): void {
-    if (!this.process) return
+    const child = this.process
+    if (!child) return
 
-    this.process.on('error', (error) => {
+    child.on('error', (error) => {
       console.error(`[BackendProcessManager] Process error: ${error.message}`)
+      if (this.process !== child) return
       this.status.error = error.message
       this.status.isRunning = false
     })
 
-    this.process.on('exit', (code, signal) => {
+    child.on('exit', (code, signal) => {
       console.log(`[BackendProcessManager] Process exited with code ${code}${signal ? ` and signal ${signal}` : ''}`)
-      this.status.isRunning = false
-      if (this.process !== null) this.cleanup()
+      const shouldAutoRestart = !this.isStoppingManually && this.hasCompletedStartup && code !== 0
+      if (this.process === child) {
+        this.status.isRunning = false
+        this.status.pid = undefined
+        this.cleanup()
+      }
 
-      if (!this.isStoppingManually && this.hasCompletedStartup && code !== 0) {
+      if (shouldAutoRestart) {
         const now = Date.now()
         this.crashTimestamps = this.crashTimestamps.filter((t) => now - t < this.CRASH_WINDOW_MS)
         this.crashTimestamps.push(now)
@@ -387,8 +396,6 @@ export class BackendProcessManager {
           console.warn(`[BackendProcessManager] Unexpected crash detected. Auto-restarting in ${delay}ms...`)
           setTimeout(async () => {
             if (!this.isStoppingManually && !this.status.isRunning) {
-              const pid = await this.findListeningPid()
-              if (pid) await this.terminatePid(pid)
               void this.start().catch((err) => {
                 console.error('[BackendProcessManager] Auto-restart failed:', err)
               })
@@ -412,12 +419,16 @@ export class BackendProcessManager {
       const totalElapsed = now - startTime
       const inactiveElapsed = now - this.lastStartupActivityTime
 
-      if (this.process?.exitCode !== null && this.process?.exitCode !== undefined) {
+      const exitCode = this.process?.exitCode
+      const exitSignal = this.process?.signalCode
+      if ((exitCode !== null && exitCode !== undefined) || (exitSignal !== null && exitSignal !== undefined)) {
         const diagnostic = this.startupErrorBuffer.trim()
-        throw new Error(
-          `Backend process exited unexpectedly with code ${this.process.exitCode}` +
-            (diagnostic ? `\n\n${diagnostic}` : '')
-        )
+        if (/EADDRINUSE|address already in use|only one usage of each socket address/i.test(diagnostic)) {
+          throw this.createPortInUseError()
+        }
+        const exitDetails =
+          exitCode !== null && exitCode !== undefined ? ` with code ${exitCode}` : ` with signal ${exitSignal}`
+        throw new Error(`Backend process exited unexpectedly${exitDetails}` + (diagnostic ? `\n\n${diagnostic}` : ''))
       }
 
       if (await this.healthCheck()) return
@@ -477,9 +488,9 @@ export class BackendProcessManager {
 
   async stop(): Promise<void> {
     this.isStoppingManually = true
-    const pid = this.process?.pid ?? (await this.findListeningPid())
-    if (pid) {
-      await this.terminatePid(pid)
+    const child = this.process
+    if (child?.pid && child.exitCode === null && child.signalCode === null) {
+      await this.terminatePid(child.pid)
     }
 
     this.process = null
@@ -490,9 +501,9 @@ export class BackendProcessManager {
 
   killSync(): void {
     this.isStoppingManually = true
-    const pid = this.process?.pid ?? this.findListeningPidSync()
-    if (pid) {
-      this.terminatePidSync(pid)
+    const child = this.process
+    if (child?.pid && child.exitCode === null && child.signalCode === null) {
+      this.terminatePidSync(child.pid)
     }
 
     this.process = null
@@ -501,20 +512,19 @@ export class BackendProcessManager {
     this.cleanup()
   }
 
-  /**
-   * Kills only the backend process we own, or the process currently holding the
-   * configured backend port after an unclean previous shutdown.
-   */
-  private async killAllBackendProcesses(): Promise<void> {
-    const ownedPid = this.process?.pid
-    if (ownedPid) {
-      await this.terminatePid(ownedPid)
-    }
-
+  private async ensurePortAvailable(): Promise<void> {
     const listeningPid = await this.findListeningPid()
-    if (listeningPid && listeningPid !== ownedPid) {
-      await this.terminatePid(listeningPid)
+    if (listeningPid !== null) {
+      throw this.createPortInUseError(listeningPid)
     }
+  }
+
+  private createPortInUseError(pid?: number): Error {
+    const processDetail = pid ? ` (process ID ${pid})` : ''
+    return new Error(
+      `The Facenox backend port ${this.config.port} is already in use${processDetail}. ` +
+        'Close the application using that port or configure Facenox to use a different backend port.'
+    )
   }
 
   private async terminatePid(pid: number): Promise<void> {
@@ -609,34 +619,6 @@ export class BackendProcessManager {
         return this.parseFirstPid(stdout)
       } catch {
         const { stdout } = await execAsync(`ss -ltnp 'sport = :${this.config.port}'`)
-        return this.parseUnixSocketPid(stdout)
-      }
-    } catch {
-      return null
-    }
-  }
-
-  private findListeningPidSync(): number | null {
-    try {
-      if (process.platform === 'win32') {
-        const stdout = execSync('netstat -ano -p TCP', {
-          encoding: 'utf8',
-          timeout: 3000
-        })
-        return this.parseWindowsNetstatPid(stdout)
-      }
-
-      try {
-        const stdout = execSync(`lsof -nP -iTCP:${this.config.port} -sTCP:LISTEN -t`, {
-          encoding: 'utf8',
-          timeout: 3000
-        })
-        return this.parseFirstPid(stdout)
-      } catch {
-        const stdout = execSync(`ss -ltnp 'sport = :${this.config.port}'`, {
-          encoding: 'utf8',
-          timeout: 3000
-        })
         return this.parseUnixSocketPid(stdout)
       }
     } catch {

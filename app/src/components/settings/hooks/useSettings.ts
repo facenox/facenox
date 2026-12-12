@@ -17,7 +17,7 @@ interface UseSettingsProps {
   currentGroupMembers: AttendanceMember[]
   onQuickSettingsChange: (settings: QuickSettings) => void
   onAudioSettingsChange: (settings: Partial<AudioSettings>) => void
-  onAttendanceSettingsChange: (settings: Partial<AttendanceSettings>) => void
+  onAttendanceSettingsChange: (settings: Partial<AttendanceSettings>) => void | Promise<void>
   onGroupSelect?: (group: AttendanceGroup) => void
   onGroupsChanged?: () => void
   quickSettings: QuickSettings

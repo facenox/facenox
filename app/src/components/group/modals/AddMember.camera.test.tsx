@@ -254,6 +254,40 @@ it('does not resend completed rows when the corrected original CSV is reimported
   expect(props.onClose).toHaveBeenCalledTimes(1)
 })
 
+it('keeps the retry identity when the form is canceled during an in-flight bulk request', async () => {
+  const { props, rerender } = await setupBulk('Alice')
+  let rejectRequest!: (error: Error) => void
+  let creationId = ''
+  vi.mocked(attendanceManager.addMembersBulk)
+    .mockImplementationOnce(
+      (rows) =>
+        new Promise((_, reject) => {
+          creationId = rows[0].creationId!
+          rejectRequest = reject
+        })
+    )
+    .mockImplementationOnce(async (rows) => bulkSuccess(rows))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add members' }))
+  await advance()
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  rerender(<AddMember {...props} isOpen={false} />)
+  rerender(<AddMember {...props} isOpen />)
+  await act(async () => rejectRequest(new Error('Response lost after commit')))
+  await advance()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Multiple' }))
+  await advance()
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Alice' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add members' }))
+  await advance()
+
+  const calls = vi.mocked(attendanceManager.addMembersBulk).mock.calls
+  expect(calls).toHaveLength(2)
+  expect(calls[1][0][0].creationId).toBe(creationId)
+  expect(props.onClose).toHaveBeenCalledTimes(2)
+})
+
 it('preserves the remaining rows and their retry tokens when switching tabs', async () => {
   await setupBulk('Alice\nBob')
   vi.mocked(attendanceManager.addMembersBulk)

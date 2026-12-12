@@ -51,7 +51,9 @@ export function Reports({ group, onDaysTrackedChange, onExportHandlersReady, onA
     message: string
     // Snapshot of the row before correction, used to revert
     originalRow: RowData
+    error?: string
   } | null>(null)
+  const [isUndoing, setIsUndoing] = useState(false)
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const defaultColumns = useMemo(() => {
     const mode = group.settings?.attendance_mode ?? (group.settings?.track_checkout ? 'work_hours' : 'attendance')
@@ -325,19 +327,32 @@ export function Reports({ group, onDaysTrackedChange, onExportHandlersReady, onA
               if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
             }}
             onMouseLeave={() => {
-              undoTimerRef.current = setTimeout(() => setUndoToast(null), 3000)
+              if (!undoToast.error && !isUndoing) {
+                undoTimerRef.current = setTimeout(() => setUndoToast(null), 3000)
+              }
             }}>
             <div className='bg-surface-popover/98 flex items-center gap-3 rounded-lg border border-white/10 px-4 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-xl'>
-              <p className='text-[12px] font-medium text-white/80'>{undoToast.message}</p>
+              <div className='min-w-0'>
+                <p className='text-[12px] font-medium text-white/80'>{undoToast.message}</p>
+                {undoToast.error && (
+                  <p role='alert' className='mt-1 text-[11px] text-rose-300'>
+                    {undoToast.error}
+                  </p>
+                )}
+              </div>
               <div className='mx-1 h-3.5 w-px bg-white/10' />
               <button
                 type='button'
+                disabled={isUndoing}
                 onClick={async () => {
+                  if (isUndoing) return
+                  if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
                   const orig = undoToast.originalRow
-                  setUndoToast(null)
+                  setIsUndoing(true)
+                  setUndoToast((current) => (current ? { ...current, error: undefined } : current))
                   try {
                     await attendanceManager.updateSession(orig.person_id, orig.date, {
-                      status: orig.status === 'no_records' ? 'absent' : (orig.status as 'present' | 'absent'),
+                      status: orig.status === 'no_records' ? 'no_records' : (orig.status as 'present' | 'absent'),
                       notes: orig.notes || 'Reverted by admin',
                       check_in_time: orig.check_in_time ? new Date(orig.check_in_time) : null,
                       check_out_time: orig.check_out_time ? new Date(orig.check_out_time) : null,
@@ -345,13 +360,21 @@ export function Reports({ group, onDaysTrackedChange, onExportHandlersReady, onA
                       late_minutes: orig.late_minutes,
                       visit_number: orig.visit_number
                     })
+                    setUndoToast(null)
                     generateReport()
                   } catch (e) {
                     console.error('Undo failed:', e)
+                    if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
+                    const reason = e instanceof Error && e.message ? ` ${e.message.replace(/[.!?]+$/, '')}.` : ''
+                    setUndoToast((current) =>
+                      current ? { ...current, error: `Could not undo the correction.${reason} Try again.` } : current
+                    )
+                  } finally {
+                    setIsUndoing(false)
                   }
                 }}
-                className='text-[12px] font-semibold text-white/60 transition-colors hover:text-white'>
-                Undo
+                className='text-[12px] font-semibold text-white/60 transition-colors hover:text-white disabled:cursor-wait disabled:opacity-50'>
+                {isUndoing ? 'Undoing…' : 'Undo'}
               </button>
               <Tooltip content='Dismiss notification'>
                 <button

@@ -1,28 +1,14 @@
 # Facenox v[VERSION_NUMBER]
 
-> [One-sentence summary: e.g., "This release introduces improved anti-spoofing and faster local recognition."]
-
----
-
-### What's New
-* **[Feature]:** [Describe the new capability].
-* **[Feature]:** [Describe the new capability].
-
-### Bug Fixes & Refinement
-* **[Component]:** [Describe the fix or optimization].
-* **[Component]:** [Describe the fix or optimization].
-
-### Security & Privacy Notes
-* Face recognition runs on the computer. Paired computers can sync encrypted face templates through Facenox Cloud on supported plans.
-* [Note any changes to anti-spoofing or data handling].
+See the full changelog for the changes included in this release.
 
 ### Code Signing Status
-* State whether this release is unsigned or code-signed.
-* If signed in the future, specify which artifacts are signed and how users can verify them.
-* Reference: `docs/CODE_SIGNING_POLICY.md`
 
-### Important Notice
-* [e.g., "Database migration required" or "None"].
+- Windows x64: [WINDOWS_SIGNING_STATUS]
+- macOS Intel: [MACOS_INTEL_SIGNING_STATUS]
+- macOS Apple silicon: [MACOS_ARM64_SIGNING_STATUS]
+- Linux x64: Unsigned; this workflow does not sign Linux packages.
 
----
-**Full Changelog**: https://github.com/facenox/facenox/compare/v[PREVIOUS_TAG]...v[VERSION_NUMBER]
+Signing is optional and depends on the credentials configured for this build. Check each downloaded artifact independently; for macOS, the status refers to the app inside the DMG, not an independently verified DMG signature. Do not infer one platform's status from another. See the [Code Signing Policy](https://github.com/facenox/facenox/blob/main/docs/CODE_SIGNING_POLICY.md).
+
+**Full Changelog**: https://github.com/facenox/facenox/compare/[PREVIOUS_TAG]...v[VERSION_NUMBER]

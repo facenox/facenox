@@ -368,6 +368,66 @@ def test_audit_log_csv_neutralizes_formula_injection(
     assert rows[1][4] == '\'=HYPERLINK("http://evil","click")'
 
 
+def test_invalid_session_status_is_rejected_before_any_update(
+    test_client, set_api_token
+) -> None:
+    import asyncio
+
+    from database.models import AttendanceGroup, AttendanceMember, AttendanceSession
+
+    client, session_factory = test_client
+    set_api_token("smoke-token")
+    headers = _headers("org-status-validation")
+
+    async def seed_session() -> None:
+        async with session_factory() as session:
+            session.add_all(
+                [
+                    AttendanceGroup(
+                        id="status-group",
+                        organization_id="org-status-validation",
+                        name="Status Group",
+                    ),
+                    AttendanceMember(
+                        id="status-member",
+                        person_id="status-person",
+                        group_id="status-group",
+                        organization_id="org-status-validation",
+                        name="Status Member",
+                    ),
+                    AttendanceSession(
+                        id="status-session",
+                        person_id="status-person",
+                        member_id="status-member",
+                        group_id="status-group",
+                        organization_id="org-status-validation",
+                        date="2026-01-02",
+                        visit_number=1,
+                        check_in_time=datetime(2026, 1, 2, 8),
+                        status="present",
+                        is_late=False,
+                    ),
+                ]
+            )
+            await session.commit()
+
+    asyncio.run(seed_session())
+
+    response = client.put(
+        "/attendance/sessions/status-person/2026-01-02",
+        headers=headers,
+        json={"status": "unexpected", "notes": "must not be committed"},
+    )
+    assert response.status_code == 422, response.text
+
+    fetched = client.get(
+        "/attendance/sessions/status-person/2026-01-02", headers=headers
+    )
+    assert fetched.status_code == 200, fetched.text
+    assert fetched.json()["status"] == "present"
+    assert fetched.json()["notes"] is None
+
+
 def test_audit_log_csv_respects_limit_query_param(test_client, set_api_token) -> None:
     import asyncio
     import csv

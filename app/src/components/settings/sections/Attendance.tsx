@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, X, RotateCw, Eye, EyeOff, Copy } from 'lucide-react'
 import type { AttendanceSettings } from '@/components/settings/types'
+import { ErrorMessage } from '@/components/common'
 import { InfoPopover, Switch, Tooltip } from '@/components/shared'
 import { useUIStore } from '@/components/main/stores'
 
@@ -9,7 +10,7 @@ interface AttendanceProps {
   attendanceSettings: AttendanceSettings
   onSpoofDetectionToggle: (enabled: boolean) => void
   onMaxRecognitionFacesChange: (count: number) => void
-  onDataRetentionChange: (days: number) => void
+  onDataRetentionChange: (days: number) => void | Promise<void>
   onOpenCloudSync?: () => void
   isPaired?: boolean
 }
@@ -43,12 +44,33 @@ export function Attendance({
   const [copiedKey, setCopiedKey] = useState(false)
   const [confirmRegenerate, setConfirmRegenerate] = useState(false)
   const [retentionInput, setRetentionInput] = useState<string | null>(null)
+  const [retentionSaveError, setRetentionSaveError] = useState<string | null>(null)
   const [isRetentionCapped, setIsRetentionCapped] = useState(false)
 
   const triggerCappedNudge = useCallback(() => {
     setIsRetentionCapped(true)
     setTimeout(() => setIsRetentionCapped(false), 300)
   }, [])
+
+  const handleRetentionChange = useCallback(
+    (days: number) => {
+      setRetentionSaveError(null)
+      try {
+        void Promise.resolve(onDataRetentionChange(days)).catch((error: unknown) => {
+          setRetentionInput(null)
+          const reason = error instanceof Error && error.message ? ` ${error.message.replace(/[.!?]+$/, '')}.` : ''
+          setRetentionSaveError(
+            `Could not save retention policy.${reason} The last saved value was kept. Try again.`
+          )
+        })
+      } catch (error) {
+        setRetentionInput(null)
+        const reason = error instanceof Error && error.message ? ` ${error.message.replace(/[.!?]+$/, '')}.` : ''
+        setRetentionSaveError(`Could not save retention policy.${reason} The last saved value was kept. Try again.`)
+      }
+    },
+    [onDataRetentionChange]
+  )
 
   // Auto-reset confirmation state after 4 seconds
   useEffect(() => {
@@ -394,10 +416,16 @@ export function Attendance({
 
               <Switch
                 checked={effectiveDays > 0}
-                onChange={(checked) => onDataRetentionChange(checked ? 90 : 0)}
+                onChange={(checked) => handleRetentionChange(checked ? 90 : 0)}
                 ariaLabel='Retention policy'
               />
             </div>
+
+            {retentionSaveError && (
+              <div className='pb-2 pl-4'>
+                <ErrorMessage message={retentionSaveError} />
+              </div>
+            )}
 
             <AnimatePresence>
               {effectiveDays > 0 && (
@@ -422,7 +450,7 @@ export function Attendance({
                             type='button'
                             onClick={() => {
                               setRetentionInput(null)
-                              onDataRetentionChange(days)
+                              handleRetentionChange(days)
                             }}
                             className={`relative min-w-[28px] cursor-pointer px-1.5 py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
                               effectiveDays === days ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
@@ -460,7 +488,7 @@ export function Attendance({
                               if (num > maxLimit) {
                                 triggerCappedNudge()
                               }
-                              onDataRetentionChange(clamped)
+                              handleRetentionChange(clamped)
                             }
                           }}
                           onBlur={() => {
@@ -468,7 +496,7 @@ export function Attendance({
                             setRetentionInput(null)
                             if (raw !== null) {
                               const num = raw === '' ? 0 : parseInt(raw, 10)
-                              onDataRetentionChange(Math.min(3650, num))
+                              handleRetentionChange(Math.min(3650, num))
                             }
                           }}
                           aria-label='Custom retention days'
