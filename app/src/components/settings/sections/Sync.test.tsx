@@ -146,6 +146,29 @@ describe('Sync', () => {
     })
   })
 
+  it.each([
+    {
+      message: 'Plan limit exceeded: reached 15 (limit: 10)',
+      sessions: 2,
+      expected: '2 attendance updates queued'
+    },
+    { message: 'Sync rejected: Invalid device token', sessions: 1, expected: '1 attendance update queued' }
+  ])('includes queued sessions in sync-error summaries: $expected', async ({ message, sessions, expected }) => {
+    getElectronAPIMock().sync.getConfig.mockResolvedValue(
+      createSyncConfig({
+        connected: true,
+        lastSyncStatus: 'error',
+        lastSyncMessage: message,
+        unsyncedRecordsCount: 0,
+        unsyncedSessionsCount: sessions
+      })
+    )
+
+    renderWithProviders(<Sync />)
+
+    expect(await screen.findByText(expected)).toBeInTheDocument()
+  })
+
   it('reloads config and shows the manual sync result', async () => {
     const electronAPI = getElectronAPIMock()
     electronAPI.sync.getConfig.mockResolvedValue(
@@ -177,6 +200,36 @@ describe('Sync', () => {
       expect(screen.getByText('Sync completed.')).toBeInTheDocument()
     })
   })
+
+  it.each(['returns a failure', 'rejects'])(
+    'shows the parsed actionable description when manual sync %s',
+    async (failureMode) => {
+      const api = getElectronAPIMock().sync
+      api.getConfig.mockResolvedValue(createSyncConfig({ connected: true }))
+      if (failureMode === 'returns a failure') {
+        api.triggerNow.mockResolvedValue({ success: false, message: 'TypeError: fetch failed' })
+      } else {
+        api.triggerNow.mockRejectedValue(new Error('TypeError: fetch failed'))
+      }
+
+      const { user } = renderWithProviders(
+        <>
+          <Sync />
+          <FeedbackDisplay />
+        </>
+      )
+
+      await user.click(await screen.findByRole('button', { name: /Sync now/i }))
+
+      expect(
+        await screen.findByText(
+          'No internet connection. Attendance continues working locally and updates will sync once online.'
+        )
+      ).toBeInTheDocument()
+      expect(screen.getByText('Technical details')).toBeInTheDocument()
+      expect(screen.getByText('TypeError: fetch failed')).toBeInTheDocument()
+    }
+  )
 
   it('confirms unpair inside advanced settings and shows the disconnect warning when the cloud returns one', async () => {
     const electronAPI = getElectronAPIMock()
@@ -290,6 +343,40 @@ describe('Sync', () => {
 
     await waitFor(() => expect(api.disconnectDevice).toHaveBeenCalledWith({ clearLocalData: true }))
     expect(await screen.findByText('Device unpaired and local attendance data cleared.')).toBeInTheDocument()
+  })
+
+  it('shows partial local-reset outcome when disconnecting fails after data was cleared', async () => {
+    const api = getElectronAPIMock().sync
+    api.getConfig.mockResolvedValue(
+      createSyncConfig({
+        connected: true,
+        organizationName: 'Facenox Org',
+        deviceId: 'device-1'
+      })
+    )
+    api.disconnectDevice.mockRejectedValue(
+      new Error(
+        'Could not disconnect the local database (HTTP 503). Your connection has been retained. Local data has already been cleared. Cloud sync is paused to prevent data from being downloaded again. Retry Unpair to finish disconnecting.'
+      )
+    )
+
+    const { user } = renderWithProviders(
+      <>
+        <Sync />
+        <FeedbackDisplay />
+      </>
+    )
+
+    await user.click(await screen.findByRole('button', { name: /Advanced settings/i }))
+    await user.click(screen.getByRole('button', { name: /^Unpair device$/i }))
+    await user.click(screen.getByRole('checkbox', { name: /Delete all local data on this computer/i }))
+    await user.click(screen.getByRole('button', { name: 'Unpair' }))
+
+    expect(
+      await screen.findByText(
+        /Local data has already been cleared.*Cloud sync is paused.*Retry Unpair to finish disconnecting/i
+      )
+    ).toBeInTheDocument()
   })
 
   it('shows deferred local member warning while synced attendance stays up to date', async () => {

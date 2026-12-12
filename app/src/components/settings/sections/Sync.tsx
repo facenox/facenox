@@ -36,6 +36,10 @@ function formatQueuedRecords(count: number): string {
   return `${count} ${count === 1 ? 'record' : 'records'} queued`
 }
 
+function formatQueuedSessions(count: number): string {
+  return `${count} attendance ${count === 1 ? 'update' : 'updates'} queued`
+}
+
 interface SyncProps {
   onNavigateToDB?: () => void
   onStatusChange?: (config: RemoteSyncConfig | null) => void
@@ -57,6 +61,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
   const [clearLocalDataOnUnpair, setClearLocalDataOnUnpair] = useState(false)
   const [copiedId, setCopiedId] = useState(false)
   const [busyAction, setBusyAction] = useState<'disconnecting' | 'syncing' | null>(null)
+  const [manualSyncTechnicalDetails, setManualSyncTechnicalDetails] = useState<string | null>(null)
   const mountedRef = useRef(true)
 
   useEffect(() => {
@@ -75,6 +80,12 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
   const serverDisplayName = isCustomServer ? 'Custom server' : 'Facenox Cloud'
 
   const workspaceLabel = [config.organizationName, config.siteName].filter(Boolean).join(' / ') || serverDisplayName
+
+  const reportManualSyncError = (message: string | null) => {
+    const parsed = parseSyncError(message)
+    setError(parsed.description || parsed.technicalDetails || 'Manual sync failed.')
+    setManualSyncTechnicalDetails(parsed.technicalDetails ?? null)
+  }
 
   const executeDisconnect = async (clearLocalData: boolean) => {
     setError(null)
@@ -123,6 +134,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
   const handleManualSync = async () => {
     setError(null)
     setSuccess(null)
+    setManualSyncTechnicalDetails(null)
     setBusyAction('syncing')
     try {
       const result = await window.electronAPI.sync.triggerNow()
@@ -130,13 +142,11 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
       if (result.success) {
         setSuccess('Sync completed.')
       } else {
-        const parsed = parseSyncError(result.message)
-        setError(parsed.technicalDetails || parsed.description || 'Manual sync failed.')
+        reportManualSyncError(result.message)
       }
     } catch (error) {
       const rawMsg = error instanceof Error ? error.message : 'Manual sync failed.'
-      const parsed = parseSyncError(rawMsg)
-      setError(parsed.technicalDetails || parsed.description || 'Manual sync failed.')
+      reportManualSyncError(rawMsg)
     } finally {
       setBusyAction(null)
     }
@@ -272,6 +282,9 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                               {config.unsyncedRecordsCount !== undefined && config.unsyncedRecordsCount > 0 && (
                                 <span>{formatQueuedRecords(config.unsyncedRecordsCount)}</span>
                               )}
+                              {config.unsyncedSessionsCount !== undefined && config.unsyncedSessionsCount > 0 && (
+                                <span>{formatQueuedSessions(config.unsyncedSessionsCount)}</span>
+                              )}
                               <span>
                                 {config.lastSyncedAt ?
                                   `Last synced ${formatAttendanceDateTime(config.lastSyncedAt)}`
@@ -294,6 +307,9 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                           <div className='flex flex-wrap items-center gap-2 text-[11px] text-white/40'>
                             {config.unsyncedRecordsCount !== undefined && config.unsyncedRecordsCount > 0 && (
                               <span>{formatQueuedRecords(config.unsyncedRecordsCount)}</span>
+                            )}
+                            {config.unsyncedSessionsCount !== undefined && config.unsyncedSessionsCount > 0 && (
+                              <span>{formatQueuedSessions(config.unsyncedSessionsCount)}</span>
                             )}
                             <span>
                               {config.lastSyncedAt ?
@@ -360,6 +376,14 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                       </div>
                     </div>
                   }
+                  {manualSyncTechnicalDetails && (
+                    <details className='text-[11px] text-white/40'>
+                      <summary className='cursor-pointer underline underline-offset-2'>Technical details</summary>
+                      <pre className='mt-1 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap'>
+                        {manualSyncTechnicalDetails}
+                      </pre>
+                    </details>
+                  )}
                 </div>
 
                 <div className='flex shrink-0 items-center gap-2 pt-0.5'>

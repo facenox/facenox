@@ -6,7 +6,7 @@ import { useUIStore } from '@/components/main/stores'
 import { useGroupUIStore } from '@/components/group/stores'
 import { attendanceManager } from '@/services'
 import { DialogProvider } from '@/components/shared/DialogProvider'
-import { createSyncConfig } from '@/test/mocks/electron'
+import { createSyncConfig, getElectronAPIMock } from '@/test/mocks/electron'
 import type { AttendanceMember } from '@/types/recognition'
 
 const MOTION_PROP_KEYS = new Set([
@@ -370,6 +370,35 @@ describe('ContentPanel inline group name editing', () => {
     render(<ContentPanel {...groupProps} />)
     expect(screen.getByText('Engineering Team')).toBeInTheDocument()
     expect(screen.getByLabelText('Edit group name')).toBeInTheDocument()
+  })
+
+  it.each([
+    { records: undefined, sessions: 0, expected: 'Status unavailable' },
+    { records: 0, sessions: undefined, expected: 'Status unavailable' },
+    { records: 0, sessions: 0, expected: 'Synced' }
+  ])('shows $expected for queue counts $records / $sessions', async ({ records, sessions, expected }) => {
+    getElectronAPIMock().sync.getConfig.mockResolvedValue(
+      createSyncConfig({
+        connected: true,
+        lastSyncedAt: '2026-10-23T02:00:00Z',
+        lastSyncStatus: 'success',
+        unsyncedRecordsCount: records,
+        unsyncedSessionsCount: sessions
+      })
+    )
+
+    render(
+      <DialogProvider>
+        <ContentPanel {...groupProps} activeSection='remote-sync' />
+      </DialogProvider>
+    )
+
+    expect(await screen.findByText(expected)).toBeInTheDocument()
+    if (expected === 'Synced') {
+      expect(screen.queryByText('Status unavailable')).not.toBeInTheDocument()
+    } else {
+      expect(screen.queryByText('Synced')).not.toBeInTheDocument()
+    }
   })
 
   it.each(['hover', 'focus'])(

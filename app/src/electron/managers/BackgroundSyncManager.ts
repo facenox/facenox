@@ -544,13 +544,17 @@ export class BackgroundSyncManager {
       this.ablyChannel.subscribe('sync_required', (message) => {
         const payload = message?.data as { deviceId?: string; source?: string; type?: string } | undefined
         const currentDeviceId = persistentStore.get('sync.deviceId') as string
-        // Ignore self-echo when this device pushes attendance to prevent infinite sync loops
-        if (payload?.source === 'device_push' && payload?.deviceId && payload.deviceId === currentDeviceId) {
+        if (payload?.deviceId && payload.deviceId !== currentDeviceId) {
+          return
+        }
+        // Ignore self-echo when this device pushes attendance to prevent infinite sync loops.
+        if (payload?.source === 'device_push' && payload.deviceId === currentDeviceId) {
           return
         }
         console.log('[Ably] Realtime sync notification received from cloud.')
-        // Remote notifications only download. They must not broadcast another push.
-        void this.performSync(true)
+        // Only an explicit Cloud device action should force this device to upload.
+        // Generic site notifications remain pull-only to avoid every kiosk pushing at once.
+        void this.performSync(payload?.source !== 'cloud_device_action')
       })
     } catch (err) {
       console.warn('[Ably] Failed to initialize Ably realtime client:', err)

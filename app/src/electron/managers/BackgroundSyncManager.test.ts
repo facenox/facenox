@@ -57,6 +57,7 @@ const mockRealtimeInstances: Array<{
   connection: { state: string; on: ReturnType<typeof vi.fn>; off: ReturnType<typeof vi.fn> }
   close: ReturnType<typeof vi.fn>
 }> = []
+const mockRealtimeSubscriptions: Record<string, Array<(message?: { data?: unknown }) => void>> = {}
 
 vi.mock('ably', () => {
   class MockRealtime {
@@ -70,7 +71,9 @@ vi.mock('ably', () => {
     }
     channels = {
       get: vi.fn().mockReturnValue({
-        subscribe: vi.fn(),
+        subscribe: vi.fn((event: string, callback: (message?: { data?: unknown }) => void) => {
+          ;(mockRealtimeSubscriptions[event] ??= []).push(callback)
+        }),
         unsubscribe: vi.fn()
       })
     }
@@ -96,6 +99,7 @@ describe('BackgroundSyncManager', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockRealtimeInstances.length = 0
+    for (const key of Object.keys(mockRealtimeSubscriptions)) delete mockRealtimeSubscriptions[key]
     vi.useFakeTimers()
     for (const k of Object.keys(mockStore)) delete mockStore[k]
 
@@ -976,6 +980,28 @@ describe('BackgroundSyncManager', () => {
     expect(result.message).toContain('Face sync needs attention')
     expect(mockStore['sync.lastSyncedAt']).toBe('2026-10-02T00:00:00.000Z')
     expect(mockStore['sync.pendingUpload']).toBeNull()
+  })
+
+  it('targets Cloud manual sync to one device and keeps generic realtime notifications pull-only', async () => {
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const manager = new BackgroundSyncManager()
+    vi.mocked(fetch).mockResolvedValue(Response.json({ commands: [] }))
+    const performSync = vi.spyOn(manager, 'performSync').mockResolvedValue({ success: true, message: 'ok' })
+
+    await manager.start({ skipCatchUp: true })
+    await vi.advanceTimersByTimeAsync(0)
+
+    const syncHandler = mockRealtimeSubscriptions.sync_required?.[0]
+    expect(syncHandler).toBeDefined()
+    syncHandler?.({ data: { deviceId: 'another-device', source: 'cloud_device_action' } })
+    expect(performSync).not.toHaveBeenCalled()
+
+    syncHandler?.({ data: { deviceId: 'device-test-123', source: 'cloud_device_action' } })
+    syncHandler?.({ data: { type: 'POLICY_UPDATE' } })
+    expect(performSync).toHaveBeenNthCalledWith(1, false)
+    expect(performSync).toHaveBeenNthCalledWith(2, true)
+
+    manager.stop()
   })
 
   it('starts the fallback commandTimer and polls commands every 15 minutes', async () => {

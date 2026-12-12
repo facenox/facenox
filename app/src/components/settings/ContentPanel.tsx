@@ -386,6 +386,8 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
             const isQuota = !syncConfig.credentialError && isQuotaSyncError(syncConfig.lastSyncMessage)
             const isOffline = hasError && !syncConfig.credentialError && isNetworkSyncError(syncConfig.lastSyncMessage)
 
+            const queueCountsKnown =
+              syncConfig.unsyncedRecordsCount !== undefined && syncConfig.unsyncedSessionsCount !== undefined
             const pendingUpdates = (syncConfig.unsyncedRecordsCount ?? 0) + (syncConfig.unsyncedSessionsCount ?? 0)
             const isRetrying =
               syncConfig.lastSyncStatus === 'idle' &&
@@ -395,7 +397,9 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 isOffline ? 'border-white/15 bg-white/[0.04] text-white/60'
                 : 'border-amber-500/20 bg-amber-500/10 text-amber-400'
               : isRetrying ? 'border-amber-500/20 bg-amber-500/10 text-amber-300'
-              : pendingUpdates > 0 || !syncConfig.lastSyncedAt ? 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300'
+              : pendingUpdates > 0 ? 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300'
+              : !queueCountsKnown ? 'border-white/15 bg-white/[0.04] text-white/60'
+              : !syncConfig.lastSyncedAt ? 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300'
               : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
             const badgeLabel =
               hasError ?
@@ -404,6 +408,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 : 'Sync paused'
               : isRetrying ? 'Retrying'
               : pendingUpdates > 0 ? 'Sync pending'
+              : !queueCountsKnown ? 'Status unavailable'
               : !syncConfig.lastSyncedAt ? 'Waiting for sync'
               : 'Synced'
 

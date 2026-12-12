@@ -811,18 +811,20 @@ export function registerSyncHandlers() {
         'The saved Cloud credential could not be used, so this device may still be paired in Cloud. Check Cloud > Devices and remove it there if needed before pairing again.'
       : null
     await syncManager.suspend()
+    let localResetAttempted = false
+    let localResetCompleted = false
     try {
       if (clearLocalData) {
+        localResetAttempted = true
         const wipeRes = await fetch(`${backendService.getUrl()}/attendance/wipe?hard=true`, {
           method: 'POST',
           headers: authHeaders(),
           signal: AbortSignal.timeout(30000)
         })
         if (!wipeRes.ok) {
-          throw new Error(
-            `Could not clear the local directory (HTTP ${wipeRes.status}). Your connection has been retained.`
-          )
+          throw new Error(`Could not clear the local directory (HTTP ${wipeRes.status}).`)
         }
+        localResetCompleted = true
       }
       const local = await fetch(`${backendService.getUrl()}/attendance/unpair`, {
         method: 'POST',
@@ -834,6 +836,19 @@ export function registerSyncHandlers() {
           `Could not disconnect the local database (HTTP ${local.status}). Your connection has been retained.`
         )
     } catch (error) {
+      if (localResetAttempted) {
+        const operationError = error instanceof Error ? error.message : 'Could not complete the local reset.'
+        const resetOutcome =
+          localResetCompleted ?
+            'Local data has already been cleared.'
+          : 'The local reset did not complete cleanly; some local data may already have been removed.'
+        const message = `${operationError} ${resetOutcome} Cloud sync is paused to prevent data from being downloaded again. Retry Unpair to finish disconnecting.`
+        persistentStore.set('sync.enabled', false)
+        persistentStore.set('sync.lastSyncStatus', 'error')
+        persistentStore.set('sync.lastSyncMessage', message)
+        state.mainWindow?.webContents.send('sync:data-changed')
+        throw new Error(message, { cause: error })
+      }
       await syncManager.start({ skipCatchUp: true })
       throw error
     }
