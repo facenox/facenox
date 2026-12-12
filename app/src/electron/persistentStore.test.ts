@@ -117,6 +117,26 @@ it('keeps vault ciphertext if safeStorage migration fails', async () => {
   await expect(getSecret('sync.deviceToken')).resolves.toBe('vault-token')
   expect(disk['sync.deviceToken']).toBe(vaultCiphertext)
 })
+it('does not return a stale credential after an in-flight OS decrypt races with clearing', async () => {
+  let signalStarted!: () => void
+  let finishDecryption!: (value: { result: string; shouldReEncrypt: boolean }) => void
+  const started = new Promise<void>((resolve) => {
+    signalStarted = resolve
+  })
+  const decryption = new Promise<{ result: string; shouldReEncrypt: boolean }>((resolve) => {
+    finishDecryption = resolve
+  })
+  disk['sync.deviceToken'] = `os:v1:${Buffer.from('encrypted:stale-token').toString('base64')}`
+  cryptoMock.decryptStringAsync.mockImplementationOnce(async () => {
+    signalStarted()
+    return decryption
+  })
+  const read = getSecret('sync.deviceToken')
+  await started
+  clearSecret('sync.deviceToken')
+  finishDecryption({ result: 'stale-token', shouldReEncrypt: false })
+  await expect(read).resolves.toBe('')
+})
 it('does not let an in-flight secret write restore a credential after it was cleared', async () => {
   let signalStarted!: () => void
   let finishEncryption!: (value: Buffer<ArrayBuffer>) => void
@@ -134,7 +154,7 @@ it('does not let an in-flight secret write restore a credential after it was cle
   await started
   clearSecret('sync.deviceToken')
   finishEncryption(Buffer.from('encrypted:token'))
-  await write
+  await expect(write).rejects.toThrow('superseded before it could be saved')
   expect(disk['sync.deviceToken']).toBe('')
 })
 it('requires the explicit async API for secret access', () => {

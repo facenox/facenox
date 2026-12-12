@@ -1209,7 +1209,16 @@ export class BackgroundSyncManager {
     this.idlePromise = new Promise((resolve) => {
       this.finishSync = resolve
     })
-    const config = await this.getSyncConfig()
+    let config: Awaited<ReturnType<BackgroundSyncManager['getSyncConfig']>>
+    try {
+      config = await this.getSyncConfig()
+    } catch (error) {
+      this.abortController = null
+      this.isSyncing = false
+      this.finishSync?.()
+      this.finishSync = null
+      throw error
+    }
     const { remoteBaseUrl, siteId, deviceId, deviceToken, lastSyncedAt } = config
     let encryptionKey = config.encryptionKey
     if (this.suspended || !remoteBaseUrl || !siteId || !deviceId || !deviceToken) {

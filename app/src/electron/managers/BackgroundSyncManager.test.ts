@@ -115,6 +115,19 @@ describe('BackgroundSyncManager', () => {
     vi.useRealTimers()
   })
 
+  it('releases the in-flight sync lock if settings fail while loading async sync config', async () => {
+    const storage = await import('../persistentStore.js')
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const manager = new BackgroundSyncManager()
+    vi.mocked(storage.persistentStore.get).mockImplementationOnce(() => {
+      throw new Error('settings read failed')
+    })
+
+    await expect(manager.performSync()).rejects.toThrow('settings read failed')
+    expect((manager as unknown as { isSyncing: boolean }).isSyncing).toBe(false)
+    await expect(manager.suspend()).resolves.toBeUndefined()
+  })
+
   it('does not restore sync after stop races with an async credential read', async () => {
     const storage = await import('../persistentStore.js')
     const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')

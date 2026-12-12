@@ -153,6 +153,7 @@ export async function getSecret(key: string): Promise<string> {
       if (decrypted.shouldReEncrypt) {
         decrypted = await safeStorage.decryptStringAsync(encrypted)
       }
+      if ((secretWriteRevisions.get(key) ?? 0) !== revision) return getSecret(key)
       return decrypted.result
     } catch (error) {
       throw new Error('Could not unlock saved Cloud credentials with the system credential store.', { cause: error })
@@ -171,6 +172,7 @@ export async function getSecret(key: string): Promise<string> {
         // Keep the original vault ciphertext if re-encryption cannot complete.
       }
     }
+    if ((secretWriteRevisions.get(key) ?? 0) !== revision) return getSecret(key)
     return plaintext
   }
 
@@ -185,6 +187,7 @@ export async function getSecret(key: string): Promise<string> {
   } else if ((secretWriteRevisions.get(key) ?? 0) === revision && rawStore.get(key) === value) {
     rawStore.set(key, encryptWithVault(value))
   }
+  if ((secretWriteRevisions.get(key) ?? 0) !== revision) return getSecret(key)
   return value
 }
 
@@ -198,10 +201,14 @@ export async function setSecret(key: string, value: string): Promise<void> {
   await requireSecretStorage()
   if (await isSafeStorageUsable()) {
     const encrypted = await safeStorage.encryptStringAsync(value)
-    if (secretWriteRevisions.get(key) === revision) {
-      rawStore.set(key, protectedPrefix + encrypted.toString('base64'))
+    if (secretWriteRevisions.get(key) !== revision) {
+      throw new Error(`The ${key} update was superseded before it could be saved.`)
     }
-  } else if (secretWriteRevisions.get(key) === revision) {
+    rawStore.set(key, protectedPrefix + encrypted.toString('base64'))
+  } else {
+    if (secretWriteRevisions.get(key) !== revision) {
+      throw new Error(`The ${key} update was superseded before it could be saved.`)
+    }
     rawStore.set(key, encryptWithVault(value))
   }
 }
