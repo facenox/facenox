@@ -37,10 +37,10 @@ const protectedPrefix = 'os:v1:'
 const vaultPrefix = 'vault:v1:'
 const IV_LENGTH = 12
 
-export function isSafeStorageUsable(): boolean {
+export async function isSafeStorageUsable(): Promise<boolean> {
   try {
     return (
-      Boolean(safeStorage?.isEncryptionAvailable?.()) &&
+      Boolean(await safeStorage?.isAsyncEncryptionAvailable?.()) &&
       (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text')
     )
   } catch {
@@ -61,6 +61,13 @@ function getStoreDir(): string {
 }
 
 let cachedVaultKey: Buffer | null = null
+const secretWriteRevisions = new Map<string, number>()
+
+function nextSecretWriteRevision(key: string): number {
+  const revision = (secretWriteRevisions.get(key) ?? 0) + 1
+  secretWriteRevisions.set(key, revision)
+  return revision
+}
 
 export function getVaultKey(createIfMissing = true): Buffer {
   if (cachedVaultKey) return cachedVaultKey
@@ -121,8 +128,8 @@ export function decryptWithVault(value: string): string {
   return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8')
 }
 
-export function requireSecretStorage() {
-  if (isSafeStorageUsable()) return
+export async function requireSecretStorage() {
+  if (await isSafeStorageUsable()) return
   try {
     getVaultKey()
   } catch (error) {
@@ -133,45 +140,93 @@ export function requireSecretStorage() {
   }
 }
 
+export async function getSecret(key: string): Promise<string> {
+  if (!secretKeys.has(key)) throw new Error(`Unsupported secret setting: ${key}`)
+  const revision = secretWriteRevisions.get(key) ?? 0
+  const value = rawStore.get(key)
+  if (typeof value !== 'string' || !value) return ''
+
+  if (value.startsWith(protectedPrefix)) {
+    try {
+      const encrypted = Buffer.from(value.slice(protectedPrefix.length), 'base64')
+      let decrypted = await safeStorage.decryptStringAsync(encrypted)
+      if (decrypted.shouldReEncrypt) {
+        decrypted = await safeStorage.decryptStringAsync(encrypted)
+      }
+      return decrypted.result
+    } catch (error) {
+      throw new Error('Could not unlock saved Cloud credentials with the system credential store.', { cause: error })
+    }
+  }
+
+  if (value.startsWith(vaultPrefix)) {
+    const plaintext = decryptWithVault(value)
+    if (await isSafeStorageUsable()) {
+      try {
+        const encrypted = await safeStorage.encryptStringAsync(plaintext)
+        if ((secretWriteRevisions.get(key) ?? 0) === revision && rawStore.get(key) === value) {
+          rawStore.set(key, protectedPrefix + encrypted.toString('base64'))
+        }
+      } catch {
+        // Keep the original vault ciphertext if re-encryption cannot complete.
+      }
+    }
+    return plaintext
+  }
+
+  // Older releases stored these values as plaintext; replace them only after
+  // secure storage has successfully produced a ciphertext.
+  await requireSecretStorage()
+  if (await isSafeStorageUsable()) {
+    const encrypted = await safeStorage.encryptStringAsync(value)
+    if ((secretWriteRevisions.get(key) ?? 0) === revision && rawStore.get(key) === value) {
+      rawStore.set(key, protectedPrefix + encrypted.toString('base64'))
+    }
+  } else if ((secretWriteRevisions.get(key) ?? 0) === revision && rawStore.get(key) === value) {
+    rawStore.set(key, encryptWithVault(value))
+  }
+  return value
+}
+
+export async function setSecret(key: string, value: string): Promise<void> {
+  if (!secretKeys.has(key)) throw new Error(`Unsupported secret setting: ${key}`)
+  const revision = nextSecretWriteRevision(key)
+  if (!value) {
+    rawStore.set(key, '')
+    return
+  }
+  await requireSecretStorage()
+  if (await isSafeStorageUsable()) {
+    const encrypted = await safeStorage.encryptStringAsync(value)
+    if (secretWriteRevisions.get(key) === revision) {
+      rawStore.set(key, protectedPrefix + encrypted.toString('base64'))
+    }
+  } else if (secretWriteRevisions.get(key) === revision) {
+    rawStore.set(key, encryptWithVault(value))
+  }
+}
+
+export function clearSecret(key: string): void {
+  if (!secretKeys.has(key)) throw new Error(`Unsupported secret setting: ${key}`)
+  nextSecretWriteRevision(key)
+  rawStore.set(key, '')
+}
+
 export const persistentStore: TypedStore<PersistentSettingsSchema> = {
   get(key) {
-    const value = rawStore.get(key)
-    if (!secretKeys.has(key) || typeof value !== 'string' || !value) return value
-    if (value.startsWith(protectedPrefix)) {
-      try {
-        return safeStorage.decryptString(Buffer.from(value.slice(protectedPrefix.length), 'base64'))
-      } catch (error) {
-        throw new Error('Could not unlock saved Cloud credentials with the system credential store.', { cause: error })
-      }
-    }
-    if (value.startsWith(vaultPrefix)) {
-      return decryptWithVault(value)
-    }
-    // Migrate legacy plaintext credential when first accessed after app readiness.
-    requireSecretStorage()
-    if (isSafeStorageUsable()) {
-      rawStore.set(key, protectedPrefix + safeStorage.encryptString(value).toString('base64'))
-    } else {
-      rawStore.set(key, encryptWithVault(value))
-    }
-    return value
+    if (secretKeys.has(key)) throw new Error(`Use getSecret() to read ${key}.`)
+    return rawStore.get(key)
   },
   set(key, value) {
-    if (secretKeys.has(key) && typeof value === 'string' && value) {
-      requireSecretStorage()
-      if (isSafeStorageUsable()) {
-        rawStore.set(key, protectedPrefix + safeStorage.encryptString(value).toString('base64'))
-      } else {
-        rawStore.set(key, encryptWithVault(value))
-      }
-    } else {
-      rawStore.set(key, value)
-    }
+    if (secretKeys.has(key)) throw new Error(`Use setSecret() to write ${key}.`)
+    rawStore.set(key, value)
   },
   delete(key) {
+    if (secretKeys.has(key)) nextSecretWriteRevision(key)
     rawStore.delete(key)
   },
   clear() {
+    for (const key of secretKeys) nextSecretWriteRevision(key)
     rawStore.clear()
   },
   get store() {

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({ dir: '', disk: {} as Record<string, unknown> }))
 vi.mock('electron', () => ({
   app: { getPath: () => state.dir },
-  safeStorage: { isEncryptionAvailable: () => false }
+  safeStorage: { isAsyncEncryptionAvailable: async () => false }
 }))
 vi.mock('./util.js', () => ({ default: () => false }))
 vi.mock('electron-store', () => ({
@@ -47,19 +47,19 @@ it('rejects failed key writes without storing credentials or caching a temporary
     return originalWrite(file, ...args)
   })
   const vault = await import('./persistentStore')
-  expect(() => vault.requireSecretStorage()).toThrow('Secure credential storage is unavailable')
-  expect(() => vault.persistentStore.set('sync.deviceToken', 'token')).toThrow()
+  await expect(vault.requireSecretStorage()).rejects.toThrow('Secure credential storage is unavailable')
+  await expect(vault.setSecret('sync.deviceToken', 'token')).rejects.toThrow()
   expect(state.disk['sync.deviceToken']).toBeUndefined()
   expect(fs.existsSync(keyPath())).toBe(false)
   write.mockRestore()
-  vault.persistentStore.set('sync.deviceToken', 'token')
+  await vault.setSecret('sync.deviceToken', 'token')
   vi.resetModules()
-  expect((await import('./persistentStore')).persistentStore.get('sync.deviceToken')).toBe('token')
+  await expect((await import('./persistentStore')).getSecret('sync.deviceToken')).resolves.toBe('token')
 })
 
 it('preserves an existing key and credentials after a transient read failure', async () => {
   const first = await import('./persistentStore')
-  first.persistentStore.set('sync.deviceToken', 'token')
+  await first.setSecret('sync.deviceToken', 'token')
   const originalKey = fs.readFileSync(keyPath())
   const originalCredential = state.disk['sync.deviceToken']
   vi.resetModules()
@@ -69,30 +69,30 @@ it('preserves an existing key and credentials after a transient read failure', a
     return originalRead(file, ...args)
   })
   const restarted = await import('./persistentStore')
-  expect(() => restarted.persistentStore.get('sync.deviceToken')).toThrow()
+  await expect(restarted.getSecret('sync.deviceToken')).rejects.toThrow()
   read.mockRestore()
   expect(fs.readFileSync(keyPath())).toEqual(originalKey)
   expect(state.disk['sync.deviceToken']).toBe(originalCredential)
-  expect(restarted.persistentStore.get('sync.deviceToken')).toBe('token')
+  await expect(restarted.getSecret('sync.deviceToken')).resolves.toBe('token')
 })
 
 it('rejects an invalid existing key without replacing it', async () => {
   fs.mkdirSync(path.dirname(keyPath()), { recursive: true })
   fs.writeFileSync(keyPath(), 'invalid-key')
   const vault = await import('./persistentStore')
-  expect(() => vault.persistentStore.set('sync.deviceToken', 'token')).toThrow()
+  await expect(vault.setSecret('sync.deviceToken', 'token')).rejects.toThrow()
   expect(fs.readFileSync(keyPath(), 'utf8')).toBe('invalid-key')
   expect(state.disk['sync.deviceToken']).toBeUndefined()
 })
 
 it('does not create a replacement key when decrypting credentials whose key is missing', async () => {
   const first = await import('./persistentStore')
-  first.persistentStore.set('sync.deviceToken', 'token')
+  await first.setSecret('sync.deviceToken', 'token')
   const credential = state.disk['sync.deviceToken']
   fs.unlinkSync(keyPath())
   vi.resetModules()
   const restarted = await import('./persistentStore')
-  expect(() => restarted.persistentStore.get('sync.deviceToken')).toThrow()
+  await expect(restarted.getSecret('sync.deviceToken')).rejects.toThrow()
   expect(fs.existsSync(keyPath())).toBe(false)
   expect(state.disk['sync.deviceToken']).toBe(credential)
 })

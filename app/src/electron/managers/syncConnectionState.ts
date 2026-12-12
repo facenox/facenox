@@ -1,4 +1,4 @@
-import { persistentStore } from '../persistentStore.js'
+import { clearSecret, persistentStore } from '../persistentStore.js'
 
 const SYNC_POLICY_KEYS = [
   'sync.policy.forceLiveness',
@@ -39,7 +39,7 @@ export function clearLocalSyncMetadata() {
 
 export function clearDeviceCredentials() {
   persistentStore.set('sync.deviceId', '')
-  persistentStore.set('sync.deviceToken', '')
+  clearSecret('sync.deviceToken')
 }
 
 export function clearRemoteConnection(options: { preserveDeviceAuth?: boolean } = {}) {
@@ -51,7 +51,7 @@ export function clearRemoteConnection(options: { preserveDeviceAuth?: boolean } 
   if (!options.preserveDeviceAuth) {
     clearDeviceCredentials()
   }
-  persistentStore.set('sync.encryptionKey', '')
+  clearSecret('sync.encryptionKey')
   persistentStore.set('sync.lastSyncedAt', null)
   persistentStore.set('sync.pendingAcknowledgements', null)
   persistentStore.set('sync.pendingUpload', null)

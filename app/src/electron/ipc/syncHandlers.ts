@@ -11,7 +11,7 @@ import {
   reversePairingSession
 } from '../managers/reversePairingSession.js'
 import { clearLocalSyncMetadata, clearRemoteConnection } from '../managers/syncConnectionState.js'
-import { persistentStore, requireSecretStorage } from '../persistentStore.js'
+import { getSecret, persistentStore, requireSecretStorage, setSecret } from '../persistentStore.js'
 import { getCurrentVersion } from '../updater.js'
 import { state } from '../State.js'
 import {
@@ -52,19 +52,19 @@ function resolveRemoteBaseUrl(value: string): string {
 const DIRECT_PAIRING_ATTEMPT = 'sync.directPairingAttempt'
 const PAIRING_ATTEMPT_LIFETIME_MS = 24 * 60 * 60 * 1000
 
-function getDirectPairingRecoveryKey(remoteBaseUrl: string, pairingCode: string) {
+async function getDirectPairingRecoveryKey(remoteBaseUrl: string, pairingCode: string) {
   const identity = crypto
     .createHash('sha256')
     .update(JSON.stringify([remoteBaseUrl, pairingCode]))
     .digest('hex')
-  const stored = persistentStore.get(DIRECT_PAIRING_ATTEMPT)
+  const stored = await getSecret(DIRECT_PAIRING_ATTEMPT)
   if (typeof stored === 'string' && stored) {
     const attempt = JSON.parse(stored) as { identity: string; key: string; expiresAt: number }
     if (attempt.identity === identity && attempt.expiresAt > Date.now()) return attempt.key
   }
 
   const key = crypto.randomBytes(32).toString('hex')
-  persistentStore.set(
+  await setSecret(
     DIRECT_PAIRING_ATTEMPT,
     JSON.stringify({
       identity,
@@ -75,7 +75,7 @@ function getDirectPairingRecoveryKey(remoteBaseUrl: string, pairingCode: string)
   return key
 }
 
-function getRemoteSyncStatus() {
+async function getRemoteSyncStatus() {
   const remoteBaseUrl = resolveRemoteBaseUrl((persistentStore.get('sync.remoteBaseUrl') as string) || '')
   const organizationId = (persistentStore.get('sync.organizationId') as string) || ''
   const organizationName = (persistentStore.get('sync.organizationName') as string) || ''
@@ -86,7 +86,7 @@ function getRemoteSyncStatus() {
   let deviceToken = ''
   let credentialError: string | null = null
   try {
-    deviceToken = (persistentStore.get('sync.deviceToken') as string) || ''
+    deviceToken = (await getSecret('sync.deviceToken')) || ''
   } catch (error) {
     credentialError = error instanceof Error ? error.message : 'Cloud credentials are unavailable.'
   }
@@ -195,7 +195,7 @@ export async function discardPendingPairingMismatch(): Promise<void> {
 }
 
 async function validatePairingDestination(remoteBaseUrl: string, deviceName: string, payload: Record<string, unknown>) {
-  if (getRemoteSyncStatus().connected) throw new Error('Disconnect the current device before pairing again.')
+  if ((await getRemoteSyncStatus()).connected) throw new Error('Disconnect the current device before pairing again.')
   const origin = persistentStore.get('sync.dataOrigin') as
     { organizationId: string; siteId: string; remoteBaseUrl: string } | undefined
   if (
@@ -237,8 +237,8 @@ async function finalizeDevicePairing(remoteBaseUrl: string, deviceName: string, 
     persistentStore.set('sync.siteName', String(payload.siteName ?? ''))
     persistentStore.set('sync.deviceId', String(payload.deviceId ?? ''))
     persistentStore.set('sync.deviceName', deviceName)
-    persistentStore.set('sync.deviceToken', String(payload.deviceToken ?? ''))
-    persistentStore.set('sync.encryptionKey', String(payload.encryptionKey ?? ''))
+    await setSecret('sync.deviceToken', String(payload.deviceToken ?? ''))
+    await setSecret('sync.encryptionKey', String(payload.encryptionKey ?? ''))
     persistentStore.set('sync.enabled', true)
     persistentStore.set('sync.lastSyncedAt', null)
     persistentStore.set('sync.lastSyncStatus', 'idle')
@@ -288,9 +288,9 @@ async function completePendingMismatchPairing(expectedRemoteBaseUrl: string) {
   }
 
   reversePairingSession.invalidate({ clearCooldown: true, remoteBaseUrl: pending.remoteBaseUrl })
-  syncManager.start({ skipCatchUp: true })
+  await syncManager.start({ skipCatchUp: true })
   const initialSyncResult = await syncManager.performSync()
-  if (!getRemoteSyncStatus().connected) {
+  if (!(await getRemoteSyncStatus()).connected) {
     return null
   }
   return {
@@ -372,7 +372,7 @@ function decryptBackup(blob: Buffer, password: string): Buffer {
 }
 
 async function getExtendedSyncStatus() {
-  const status = getRemoteSyncStatus()
+  const status = await getRemoteSyncStatus()
   let unsyncedRecordsCount: number | undefined
   let unsyncedSessionsCount: number | undefined
   try {
@@ -412,9 +412,9 @@ async function getExtendedSyncStatus() {
 // IPC Registration
 export function registerSyncHandlers() {
   ipcMain.handle('sync:restart-manager', async () => {
-    const status = getRemoteSyncStatus()
+    const status = await getRemoteSyncStatus()
     if (status.enabled && status.connected) {
-      syncManager.start()
+      await syncManager.start()
     } else {
       syncManager.stop()
     }
@@ -428,12 +428,12 @@ export function registerSyncHandlers() {
     return await syncManager.performSync()
   })
 
-  ipcMain.handle('sync:trigger-debounced', () => {
-    syncManager.triggerDebouncedSync()
+  ipcMain.handle('sync:trigger-debounced', async () => {
+    await syncManager.triggerDebouncedSync()
   })
 
   ipcMain.handle('sync:get-config', async (_event, options?: { includeCounts?: boolean }) => {
-    return options?.includeCounts === false ? getRemoteSyncStatus() : await getExtendedSyncStatus()
+    return options?.includeCounts === false ? await getRemoteSyncStatus() : await getExtendedSyncStatus()
   })
 
   ipcMain.handle('sync:update-config', async (_event, updates: Record<string, unknown> = {}) => {
@@ -467,9 +467,9 @@ export function registerSyncHandlers() {
       persistentStore.set('sync.enabled', updates.enabled)
     }
 
-    const status = getRemoteSyncStatus()
+    const status = await getRemoteSyncStatus()
     if (status.enabled && status.connected) {
-      syncManager.start()
+      await syncManager.start()
     } else {
       syncManager.stop()
     }
@@ -508,9 +508,9 @@ export function registerSyncHandlers() {
       }
 
       try {
-        requireSecretStorage()
+        await requireSecretStorage()
         await discardPendingPairingMismatch()
-        const recoveryKey = getDirectPairingRecoveryKey(remoteBaseUrl, pairingCode)
+        const recoveryKey = await getDirectPairingRecoveryKey(remoteBaseUrl, pairingCode)
         const response = await fetch(`${remoteBaseUrl}/api/device/pair`, {
           method: 'POST',
           headers: {
@@ -550,7 +550,7 @@ export function registerSyncHandlers() {
         reversePairingSession.invalidate({ clearCooldown: true, remoteBaseUrl })
 
         persistentStore.delete(DIRECT_PAIRING_ATTEMPT)
-        syncManager.start({ skipCatchUp: true })
+        await syncManager.start({ skipCatchUp: true })
         const initialSyncResult = await syncManager.performSync()
 
         state.mainWindow?.webContents.send('sync:data-changed')
@@ -587,7 +587,7 @@ export function registerSyncHandlers() {
       const remoteBaseUrl = resolveRemoteBaseUrl(input.remoteBaseUrl || '')
       const deviceName = (input.deviceName || '').trim() || 'Facenox Desktop'
 
-      if (getRemoteSyncStatus().connected) {
+      if ((await getRemoteSyncStatus()).connected) {
         await discardPendingPairingMismatch()
         reversePairingSession.invalidate()
         return { success: false, error: 'This device is already connected to Cloud.' }
@@ -605,10 +605,10 @@ export function registerSyncHandlers() {
         },
         async () => {
           try {
-            if (getRemoteSyncStatus().connected) {
+            if ((await getRemoteSyncStatus()).connected) {
               return { success: false, error: 'This device is already connected to Cloud.' }
             }
-            requireSecretStorage()
+            await requireSecretStorage()
             const response = await fetch(`${remoteBaseUrl}/api/device/code`, {
               method: 'POST',
               headers: {
@@ -775,7 +775,7 @@ export function registerSyncHandlers() {
             }
           }
 
-          syncManager.start({ skipCatchUp: true })
+          await syncManager.start({ skipCatchUp: true })
           const initialSyncResult = await syncManager.performSync()
           const config = await getExtendedSyncStatus()
           state.mainWindow?.webContents.send('sync:data-changed')
@@ -805,7 +805,7 @@ export function registerSyncHandlers() {
   ipcMain.handle('sync:disconnect-device', async (_event, options?: { clearLocalData?: boolean }) => {
     await discardPendingPairingMismatch()
     const clearLocalData = Boolean(options?.clearLocalData)
-    const status = getRemoteSyncStatus()
+    const status = await getRemoteSyncStatus()
     let warning: string | null =
       !status.connected && status.organizationId && status.siteId && status.deviceId ?
         'The saved Cloud credential could not be used, so this device may still be paired in Cloud. Check Cloud > Devices and remove it there if needed before pairing again.'
@@ -834,7 +834,7 @@ export function registerSyncHandlers() {
           `Could not disconnect the local database (HTTP ${local.status}). Your connection has been retained.`
         )
     } catch (error) {
-      syncManager.start({ skipCatchUp: true })
+      await syncManager.start({ skipCatchUp: true })
       throw error
     }
     if (status.connected && !clearLocalData) {
@@ -850,7 +850,7 @@ export function registerSyncHandlers() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${persistentStore.get('sync.deviceToken') as string}`,
+            Authorization: `Bearer ${await getSecret('sync.deviceToken')}`,
             'X-Facenox-Version': getCurrentVersion(),
             'User-Agent': 'Facenox-Desktop-Unpair'
           },
@@ -955,7 +955,7 @@ export function registerSyncHandlers() {
   }
 
   ipcMain.handle('sync:migrate-local-directory', async () => {
-    const status = getRemoteSyncStatus()
+    const status = await getRemoteSyncStatus()
     if (status.connected) {
       throw new Error('Disconnect the current device before migrating the local directory.')
     }
@@ -985,7 +985,7 @@ export function registerSyncHandlers() {
   })
 
   ipcMain.handle('sync:reset-local-directory', async () => {
-    const status = getRemoteSyncStatus()
+    const status = await getRemoteSyncStatus()
     if (status.connected) {
       throw new Error('Disconnect the current device before resetting the local directory.')
     }
@@ -1144,7 +1144,7 @@ export function registerSyncHandlers() {
       const result = (await importRes.json()) as { message?: string }
       state.mainWindow?.webContents.send('sync:directory-changed')
       state.mainWindow?.webContents.send('sync:policy-changed')
-      syncManager.triggerDebouncedSync(1000)
+      await syncManager.triggerDebouncedSync(1000)
       return { success: true, message: result.message }
     } catch (error) {
       console.error('[Backup] Import failed:', error)

@@ -149,7 +149,7 @@ app.whenReady().then(async () => {
 
   WindowManager.updateSplashProgress(WindowManager.progressFromStep(7), 'Opening Facenox')
   WindowManager.unlockSplashDataPhase()
-  syncManager.start()
+  void syncManager.start().catch((error) => console.warn('[Sync] Startup initialization failed:', error))
   autoExportManager.start()
 
   const mainWindowReady = WindowManager.createWindow()
@@ -159,7 +159,7 @@ app.whenReady().then(async () => {
   // Listen for OS resume events to notify renderer for drift corrections and restore backend readiness
   powerMonitor.on('resume', async () => {
     await backendService.checkReadiness().catch(() => {})
-    syncManager.handleSystemResume()
+    void syncManager.handleSystemResume().catch((error) => console.warn('[Sync] Resume recovery failed:', error))
     void autoExportManager.checkAndRunExport().catch(() => {})
     if (state.mainWindow && !state.mainWindow.isDestroyed()) {
       state.mainWindow.webContents.send('system:resume')

@@ -8,6 +8,13 @@ import { checkForUpdates } from '../updater.js'
 const mockStore: Record<string, unknown> = {}
 
 vi.mock('../persistentStore.js', () => ({
+  getSecret: vi.fn(async (key: string) => (mockStore[key] as string) || ''),
+  setSecret: vi.fn(async (key: string, val: string) => {
+    mockStore[key] = val
+  }),
+  clearSecret: vi.fn((key: string) => {
+    mockStore[key] = ''
+  }),
   persistentStore: {
     get: vi.fn((key: string) => mockStore[key]),
     set: vi.fn((key: string, val: unknown) => {
@@ -106,6 +113,28 @@ describe('BackgroundSyncManager', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+  })
+
+  it('does not restore sync after stop races with an async credential read', async () => {
+    const storage = await import('../persistentStore.js')
+    const { BackgroundSyncManager } = await import('./BackgroundSyncManager.js')
+    const manager = new BackgroundSyncManager()
+    let resolveToken!: (token: string) => void
+    vi.mocked(storage.getSecret).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveToken = resolve
+        })
+    )
+
+    const starting = manager.start({ skipCatchUp: true })
+    manager.stop()
+    resolveToken('token-test-123')
+    await starting
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(fetch).not.toHaveBeenCalled()
+    expect(mockRealtimeInstances).toHaveLength(0)
   })
 
   it('persists the confirmed location timezone through the authenticated local backend', async () => {
@@ -947,7 +976,8 @@ describe('BackgroundSyncManager', () => {
       json: vi.fn().mockResolvedValue({ commands: [] })
     } as unknown as Response)
 
-    manager.start({ skipCatchUp: true })
+    await manager.start({ skipCatchUp: true })
+    await vi.advanceTimersByTimeAsync(0)
 
     // On start, pollCommands() is called immediately
     expect(fetchMock).toHaveBeenCalledWith(
@@ -1386,7 +1416,7 @@ describe('BackgroundSyncManager', () => {
       return Response.json({})
     })
 
-    manager.start({ skipCatchUp: true })
+    await manager.start({ skipCatchUp: true })
     await manager.performSync()
 
     expect(pushAttempts).toBe(1)
@@ -1431,7 +1461,7 @@ describe('BackgroundSyncManager', () => {
       return Response.json({})
     })
 
-    manager.start({ skipCatchUp: true })
+    await manager.start({ skipCatchUp: true })
     await manager.performSync()
 
     expect(pushAttempts).toBe(1)
@@ -1474,12 +1504,12 @@ describe('BackgroundSyncManager', () => {
       return Response.json({})
     })
 
-    manager.start({ skipCatchUp: true })
+    await manager.start({ skipCatchUp: true })
     await manager.performSync()
     expect(pushCount).toBe(1)
 
     // Triggering a debounced sync immediately after a completed push waits past the 5.5s cooldown.
-    manager.triggerDebouncedSync(3000)
+    await manager.triggerDebouncedSync(3000)
     await vi.advanceTimersByTimeAsync(3500)
     expect(pushCount).toBe(1)
     await vi.advanceTimersByTimeAsync(2000)
@@ -1552,7 +1582,7 @@ describe('BackgroundSyncManager', () => {
     expect(mockStore['sync.lastSyncStatus']).toBe('error')
     expect(mockStore['sync.lastSyncMessage']).toBe('Upload failed: Plan limit exceeded.')
 
-    manager.handleSystemResume()
+    await manager.handleSystemResume()
     await vi.advanceTimersByTimeAsync(3000)
     expect(pushCalls).toBe(1)
     expect(mockStore['sync.lastSyncStatus']).toBe('success')
@@ -1564,7 +1594,8 @@ describe('BackgroundSyncManager', () => {
     const manager = new BackgroundSyncManager()
 
     vi.mocked(fetch).mockResolvedValue(Response.json({ commands: [] }))
-    manager.start({ skipCatchUp: true })
+    await manager.start({ skipCatchUp: true })
+    await vi.advanceTimersByTimeAsync(0)
     expect(mockRealtimeInstances).toHaveLength(1)
 
     const firstClient = mockRealtimeInstances[0]

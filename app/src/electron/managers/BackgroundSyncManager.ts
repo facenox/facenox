@@ -1,7 +1,7 @@
 import Ably from 'ably'
 import { type SyncPushPayload, type FaceEmbedding } from '../../shared/syncContract.js'
 import { withLocalBackendHeaders } from '../localBackendScope.js'
-import { persistentStore } from '../persistentStore.js'
+import { clearSecret, getSecret, persistentStore, setSecret } from '../persistentStore.js'
 import { backendService } from '../backendService.js'
 import { state } from '../State.js'
 import { getCurrentVersion, checkForUpdates, notifyRenderer } from '../updater.js'
@@ -211,6 +211,8 @@ export class BackgroundSyncManager {
   private abortController: AbortController | null = null
   private idlePromise: Promise<void> = Promise.resolve()
   private finishSync: (() => void) | null = null
+  private lifecycleGeneration = 0
+  private realtimeGeneration = 0
 
   private requestSignal(timeout: number) {
     return this.abortController ?
@@ -229,12 +231,12 @@ export class BackgroundSyncManager {
     }
   }
 
-  private getSyncConfig() {
+  private async getSyncConfig() {
     let deviceToken: string
     let encryptionKey = ''
     try {
-      deviceToken = (persistentStore.get('sync.deviceToken') as string) || ''
-      encryptionKey = (persistentStore.get('sync.encryptionKey') as string) || ''
+      deviceToken = (await getSecret('sync.deviceToken')) || ''
+      encryptionKey = (await getSecret('sync.encryptionKey')) || ''
     } catch (error) {
       // Keyring failure pauses Cloud, not offline attendance or application startup.
       this.setLastSyncState({
@@ -284,24 +286,24 @@ export class BackgroundSyncManager {
     }, delayMs)
   }
 
-  handleSystemResume() {
-    const { enabled, remoteBaseUrl, siteId, deviceId, deviceToken } = this.getSyncConfig()
+  async handleSystemResume() {
+    const { enabled, remoteBaseUrl, siteId, deviceId, deviceToken } = await this.getSyncConfig()
     if (this.suspended || !enabled || !remoteBaseUrl || !siteId || !deviceId || !deviceToken) {
       return
     }
     this.consecutiveTransientFailures = 0
     this.clearRetryTimer()
     if (!this.timer) {
-      this.start({ skipCatchUp: true })
+      await this.start({ skipCatchUp: true })
     } else if (
       !this.ablyClient ||
       this.ablyClient.connection?.state === 'failed' ||
       this.ablyClient.connection?.state === 'closed'
     ) {
       this.ablyRetryAttempt = 0
-      this.initRealtimeListener()
+      void this.initRealtimeListener()
     }
-    this.triggerDebouncedSync(3000)
+    void this.triggerDebouncedSync(3000)
     void this.pollCommands()
   }
 
@@ -416,7 +418,7 @@ export class BackgroundSyncManager {
     if (typeof policy.faceTemplateSync === 'boolean') {
       persistentStore.set('sync.policy.faceTemplateSync', policy.faceTemplateSync)
       if (!policy.faceTemplateSync) {
-        persistentStore.set('sync.encryptionKey', '')
+        clearSecret('sync.encryptionKey')
       }
     }
 
@@ -436,11 +438,19 @@ export class BackgroundSyncManager {
     }
   }
 
-  private initRealtimeListener() {
+  private async initRealtimeListener() {
     this.teardownRealtimeListener()
+    const generation = this.realtimeGeneration
 
-    const { enabled, remoteBaseUrl, siteId, deviceToken } = this.getSyncConfig()
-    if (!enabled || !remoteBaseUrl || !siteId || !deviceToken) {
+    const { enabled, remoteBaseUrl, siteId, deviceToken } = await this.getSyncConfig()
+    if (
+      generation !== this.realtimeGeneration ||
+      this.suspended ||
+      !enabled ||
+      !remoteBaseUrl ||
+      !siteId ||
+      !deviceToken
+    ) {
       return
     }
 
@@ -488,7 +498,7 @@ export class BackgroundSyncManager {
           console.log('[Sync] Realtime reconnected after outage; scheduling catch-up sync.')
           this.consecutiveTransientFailures = 0
           this.clearRetryTimer()
-          this.triggerDebouncedSync(1500)
+          void this.triggerDebouncedSync(1500)
           void this.pollCommands()
         }
       })
@@ -522,7 +532,7 @@ export class BackgroundSyncManager {
       // 1. Listen for instant remote management commands (e.g., WIPE, UPGRADE)
       this.ablyChannel.subscribe('remote_command', (message) => {
         const payload = message?.data as { deviceId?: string; command?: string } | undefined
-        const currentDeviceId = this.getSyncConfig().deviceId
+        const currentDeviceId = persistentStore.get('sync.deviceId') as string
         if (payload?.deviceId && payload.deviceId !== currentDeviceId) {
           return
         }
@@ -533,7 +543,7 @@ export class BackgroundSyncManager {
       // 2. Listen for realtime metadata and attendance sync triggers
       this.ablyChannel.subscribe('sync_required', (message) => {
         const payload = message?.data as { deviceId?: string; source?: string; type?: string } | undefined
-        const currentDeviceId = this.getSyncConfig().deviceId
+        const currentDeviceId = persistentStore.get('sync.deviceId') as string
         // Ignore self-echo when this device pushes attendance to prevent infinite sync loops
         if (payload?.source === 'device_push' && payload?.deviceId && payload.deviceId === currentDeviceId) {
           return
@@ -564,12 +574,13 @@ export class BackgroundSyncManager {
     this.ablyRetryTimer = setTimeout(() => {
       this.ablyRetryTimer = null
       if (!this.suspended && this.timer) {
-        this.initRealtimeListener()
+        void this.initRealtimeListener()
       }
     }, delayMs)
   }
 
   private teardownRealtimeListener() {
+    this.realtimeGeneration++
     this.clearAblyRetryTimer()
     this.ablyWasDisconnected = false
     if (this.ablyChannel) {
@@ -591,12 +602,14 @@ export class BackgroundSyncManager {
     }
   }
 
-  start(options: { skipCatchUp?: boolean } = {}) {
+  async start(options: { skipCatchUp?: boolean } = {}) {
     this.suspended = false
     this.stop()
+    const generation = this.lifecycleGeneration
 
     const { enabled, remoteBaseUrl, siteId, deviceId, deviceToken, intervalMinutes, lastSyncedAt } =
-      this.getSyncConfig()
+      await this.getSyncConfig()
+    if (generation !== this.lifecycleGeneration || this.suspended) return
     const hasPendingWipeAck = Boolean(persistentStore.get('sync.pendingWipeAck'))
 
     if (hasPendingWipeAck) {
@@ -629,7 +642,7 @@ export class BackgroundSyncManager {
           this.ablyClient.connection?.state === 'closed') &&
         !this.ablyRetryTimer
       ) {
-        this.initRealtimeListener()
+        void this.initRealtimeListener()
       }
       void this.performSync()
     }, intervalMs)
@@ -640,7 +653,7 @@ export class BackgroundSyncManager {
     }
 
     // Initialize instant realtime Ably push listener
-    this.initRealtimeListener()
+    void this.initRealtimeListener()
 
     // Initial command poll on startup
     void this.pollCommands()
@@ -655,6 +668,7 @@ export class BackgroundSyncManager {
   }
 
   stop() {
+    this.lifecycleGeneration++
     this.clearCatchUpTimer()
     this.clearRetryTimer()
     this.consecutiveTransientFailures = 0
@@ -687,7 +701,7 @@ export class BackgroundSyncManager {
   }
 
   private async pollCommands() {
-    const { enabled, remoteBaseUrl, deviceToken } = this.getSyncConfig()
+    const { enabled, remoteBaseUrl, deviceToken } = await this.getSyncConfig()
     const pendingWipeAck = persistentStore.get('sync.pendingWipeAck')
     const hasPendingWipeAck = Boolean(pendingWipeAck)
     if (this.suspended || (!enabled && !hasPendingWipeAck) || !remoteBaseUrl || !deviceToken) return
@@ -748,7 +762,7 @@ export class BackgroundSyncManager {
         if (ackResult !== 'retryable') {
           this.finalizeWipedCredentials()
         } else {
-          this.start({ skipCatchUp: true })
+          await this.start({ skipCatchUp: true })
         }
       }
       return
@@ -947,7 +961,7 @@ export class BackgroundSyncManager {
       } else {
         // Keep Cloud sync disabled after any failed or unacknowledged wipe.
         // The command-only poller lets an admin retry without restoring wiped data.
-        this.start({ skipCatchUp: true })
+        await this.start({ skipCatchUp: true })
       }
     }
   }
@@ -958,7 +972,7 @@ export class BackgroundSyncManager {
     result: CommandResult
   ): Promise<'acked' | 'terminal' | 'retryable'> {
     try {
-      const { remoteBaseUrl, deviceToken } = this.getSyncConfig()
+      const { remoteBaseUrl, deviceToken } = await this.getSyncConfig()
       const response = await fetch(`${remoteBaseUrl.replace(/\/+$/, '')}/api/devices/commands/ack`, {
         method: 'POST',
         headers: {
@@ -987,7 +1001,7 @@ export class BackgroundSyncManager {
     acknowledged: SyncAcknowledgements = emptyAcknowledgements(),
     applyPolicy: (policy?: Record<string, unknown> | null) => Promise<void> = (policy) => this.applyRemotePolicy(policy)
   ): Promise<{ success: boolean; message: string; retryable?: boolean }> {
-    const { remoteBaseUrl, deviceToken, encryptionKey } = this.getSyncConfig()
+    const { remoteBaseUrl, deviceToken, encryptionKey } = await this.getSyncConfig()
     if (!remoteBaseUrl || !deviceToken) {
       return {
         success: false,
@@ -1190,17 +1204,25 @@ export class BackgroundSyncManager {
       else this.pendingSyncRequested = true
       return { success: false, message: 'A sync is already running. Queued for re-sync.' }
     }
-    const config = this.getSyncConfig()
-    const { remoteBaseUrl, siteId, deviceId, deviceToken, lastSyncedAt } = config
-    let encryptionKey = config.encryptionKey
-    if (!remoteBaseUrl || !siteId || !deviceId || !deviceToken)
-      return { success: false, message: 'Device connection is incomplete.' }
     this.isSyncing = true
-    const applyPolicy = this.createPolicyApplier()
     this.abortController = new AbortController()
     this.idlePromise = new Promise((resolve) => {
       this.finishSync = resolve
     })
+    const config = await this.getSyncConfig()
+    const { remoteBaseUrl, siteId, deviceId, deviceToken, lastSyncedAt } = config
+    let encryptionKey = config.encryptionKey
+    if (this.suspended || !remoteBaseUrl || !siteId || !deviceId || !deviceToken) {
+      this.abortController = null
+      this.isSyncing = false
+      this.finishSync?.()
+      this.finishSync = null
+      return {
+        success: false,
+        message: this.suspended ? 'Sync is paused for disconnect.' : 'Device connection is incomplete.'
+      }
+    }
+    const applyPolicy = this.createPolicyApplier()
     type QuotaDeferredReceipt = {
       member_ids: string[]
       current_people: number
@@ -1261,7 +1283,7 @@ export class BackgroundSyncManager {
               if (keyPayload.siteId !== siteId || Buffer.from(keyPayload.encryptionKey, 'base64').length !== 32) {
                 throw new Error('Cloud returned an invalid site key.')
               }
-              persistentStore.set('sync.encryptionKey', keyPayload.encryptionKey)
+              await setSecret('sync.encryptionKey', keyPayload.encryptionKey)
               encryptionKey = keyPayload.encryptionKey
             }
           } else if (keyResponse.status !== 404) {
@@ -1402,7 +1424,7 @@ export class BackgroundSyncManager {
             if (remote.status === 429) {
               const retryMs = (result.retryAfterMs || 5000) + 500
               this.lastPushCompletedAt = Date.now()
-              this.triggerDebouncedSync(retryMs)
+              void this.triggerDebouncedSync(retryMs)
               rateLimitScheduled = true
               throw new Error(`Rate limit exceeded (HTTP 429). Retrying in ${Math.round(retryMs / 1000)}s.`)
             }
@@ -1532,7 +1554,7 @@ export class BackgroundSyncManager {
       if (pullOnly && hadPendingOrRejectedUpload && pull.success) {
         // Keep the unresolved upload failure visible until a full push clears pendingUpload.
         if (!pending?.rejected && this.timer) {
-          this.triggerDebouncedSync()
+          void this.triggerDebouncedSync()
         }
       } else {
         this.setLastSyncState({
@@ -1579,8 +1601,8 @@ export class BackgroundSyncManager {
     }
   }
 
-  triggerDebouncedSync(delayMs = 3000) {
-    const { enabled } = this.getSyncConfig()
+  async triggerDebouncedSync(delayMs = 3000) {
+    const { enabled } = await this.getSyncConfig()
     if (!enabled || this.suspended) {
       return
     }
