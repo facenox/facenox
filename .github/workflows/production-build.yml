@@ -242,11 +242,9 @@ jobs:
             Windows) pattern='*-Windows-*-x64.exe' ;;
             macOS)
               pattern="*-macOS-*-${{ matrix.arch }}.dmg"
-              if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-                # The CI preview has a different signing identity from the previous release.
-                # Use the file-provider fallback to exercise upgrades without a Keychain prompt.
-                export PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring
-              fi
+              # The smoke test runs headlessly; use the file-provider fallback
+              # to avoid a Keychain prompt during installation and upgrade.
+              export PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring
               ;;
             Linux) pattern='*-Linux-*-amd64.deb' ;;
           esac
