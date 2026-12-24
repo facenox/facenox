@@ -679,7 +679,7 @@ export function registerSyncHandlers() {
           } catch (error) {
             return {
               success: false,
-              error: error instanceof Error ? error.message : 'Could not connect to Facenox Cloud.'
+              error: error instanceof Error ? error.message : 'Could not connect to Facenox.'
             }
           }
         }
@@ -842,7 +842,7 @@ export function registerSyncHandlers() {
           localResetCompleted ?
             'Local data has already been cleared.'
           : 'The local reset did not complete cleanly; some local data may already have been removed.'
-        const message = `${operationError} ${resetOutcome} Cloud sync is paused to prevent data from being downloaded again. Retry Unpair to finish disconnecting.`
+        const message = `${operationError} ${resetOutcome} Cloud sync is stopped to prevent data from being downloaded again. Retry Unpair to finish disconnecting.`
         persistentStore.set('sync.enabled', false)
         persistentStore.set('sync.lastSyncStatus', 'error')
         persistentStore.set('sync.lastSyncMessage', message)
@@ -897,7 +897,7 @@ export function registerSyncHandlers() {
       'sync.lastSyncMessage',
       warning ? `Disconnected locally. Remote warning: ${warning}`
       : clearLocalData ? 'Device unpaired and local directory cleared.'
-      : 'Device disconnected from Facenox Cloud.'
+      : 'Device disconnected from Facenox.'
     )
     syncManager.stop()
 

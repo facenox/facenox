@@ -293,7 +293,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                       {!allowAutoExport && (
                         <span
                           role='img'
-                          aria-label='Available on Facenox Cloud Starter and higher'
+                          aria-label='Available on Starter and higher'
                           className='inline-flex shrink-0 items-center text-cyan-400/80'>
                           <Crown aria-hidden='true' className='size-3.5' />
                         </span>
@@ -302,10 +302,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                   ),
                   icon: <Layers className='size-3.5' />,
                   disabled: !allowAutoExport || !reportsExportHandlers?.exportAllGroupsCSV,
-                  tooltip:
-                    !allowAutoExport ?
-                      'Exporting all groups is available on Facenox Cloud Starter and higher.'
-                    : undefined
+                  tooltip: !allowAutoExport ? 'Exporting all groups is available on Starter and higher.' : undefined
                 }
               ]}
               value={null}
@@ -424,7 +421,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                   </Tooltip>
                 )}
                 <Tooltip
-                  content={`Linked to ${syncConfig.organizationName || 'Facenox Cloud'} • Location: ${syncConfig.siteName || 'Default Branch'}`}
+                  content={`Linked to ${syncConfig.organizationName || 'Facenox'} • Location: ${syncConfig.siteName || 'Default Branch'}`}
                   position='bottom'>
                   <div
                     className={`cursor-help rounded border px-2 py-0.5 text-[9px] font-extrabold tracking-widest uppercase transition-all duration-200 ${badgeStyle}`}>

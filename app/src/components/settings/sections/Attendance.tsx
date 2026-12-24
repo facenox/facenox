@@ -436,7 +436,7 @@ export function Attendance({
               )
             : attendanceSettings.forceLiveness ?
               <span className='shrink-0 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300'>
-                On (Managed in Cloud)
+                On (Managed in Facenox)
               </span>
             : <Switch
                 checked={attendanceSettings.enableSpoofDetection}
@@ -781,9 +781,9 @@ export function Attendance({
                             'Keep a copy in a secure place. Anyone with this key can unlock administrator access.',
                             ...(isPaired ?
                               [
-                                'You can also request a PIN reset from Facenox Cloud. This computer must reconnect to receive it.'
+                                'You can also request a PIN reset from the web dashboard. This computer must reconnect to receive it.'
                               ]
-                            : ['Cloud PIN reset requires pairing this computer with Facenox Cloud.'])
+                            : ['Remote PIN reset requires pairing this computer with Facenox.'])
                           ]}
                           side='right'
                         />

@@ -1221,8 +1221,8 @@ export class BackgroundSyncManager {
   }
 
   async performSync(pullOnly = false) {
-    if (this.isWiping) return { success: false, message: 'Sync is paused during a data wipe.' }
-    if (this.suspended) return { success: false, message: 'Sync is paused for disconnect.' }
+    if (this.isWiping) return { success: false, message: 'Sync is stopped during a data wipe.' }
+    if (this.suspended) return { success: false, message: 'Sync is stopped for disconnect.' }
     if (this.isSyncing) {
       if (pullOnly) this.pendingPullRequested = true
       else this.pendingSyncRequested = true
@@ -1252,7 +1252,7 @@ export class BackgroundSyncManager {
       this.finishSync = null
       return {
         success: false,
-        message: this.suspended ? 'Sync is paused for disconnect.' : 'Device connection is incomplete.'
+        message: this.suspended ? 'Sync is stopped for disconnect.' : 'Device connection is incomplete.'
       }
     }
     const applyPolicy = this.createPolicyApplier()
@@ -1437,7 +1437,7 @@ export class BackgroundSyncManager {
               capabilities?: { session_deletions?: boolean }
             } | null
             if (supported?.capabilities?.session_deletions !== true) {
-              throw new Error('Update Facenox Cloud before syncing removed attendance visits. Deletions remain queued.')
+              throw new Error('Update Facenox before syncing removed attendance visits. Deletions remain queued.')
             }
           }
           const deferredSet = new Set(pending.deferredMembers ?? [])

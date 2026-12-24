@@ -358,7 +358,7 @@ export function ReportToolbar({
                             className='font-semibold text-cyan-400 underline underline-offset-2 hover:text-cyan-300'>
                             Upgrade
                           </button>
-                        : 'Open Facenox Cloud'}{' '}
+                        : 'Open web dashboard'}{' '}
                         for longer history.
                       </p>
                     )}

@@ -15,7 +15,7 @@ describe('Cloud sync state boundaries', () => {
     )
     renderWithProviders(<Sync />)
     expect(await screen.findByText('Unlock the system keyring.')).toBeInTheDocument()
-    expect(screen.queryByText('Connected to Facenox Cloud')).not.toBeInTheDocument()
+    expect(screen.queryByText('Connected to Facenox')).not.toBeInTheDocument()
     expect(api.initiateReversePairing).not.toHaveBeenCalled()
   })
 })

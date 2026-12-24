@@ -56,7 +56,7 @@ export function isNetworkSyncError(err?: string | null): boolean {
 export function formatErrorMessage(err: string | null): string {
   if (!err) return ''
   if (err.includes('<!DOCTYPE') || err.includes('<html') || err.includes('<head')) {
-    return 'Cloud returned an unexpected response. Check the server address in Cloud sync settings.'
+    return 'The server returned an unexpected response. Check the server address in Cloud sync settings.'
   }
   return err
 }
@@ -116,7 +116,7 @@ export function parseSyncError(err: string | null): ParsedSyncError {
       isPlanQuota: false,
       isAuthError: true,
       title: 'Re-pair required',
-      description: 'This computer is no longer authorized to sync with Facenox Cloud. Unpair it and pair it again.',
+      description: 'This computer is no longer authorized to sync with Facenox. Unpair it and pair it again.',
       technicalDetails: withoutTelemetry
     }
   }

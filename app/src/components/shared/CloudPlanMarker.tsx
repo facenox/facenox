@@ -2,7 +2,7 @@ import { Crown } from 'lucide-react'
 import { Tooltip } from '@/components/shared/Tooltip'
 
 export function CloudPlanMarker() {
-  const label = 'Available on Facenox Cloud Starter and higher'
+  const label = 'Available on Starter and higher'
 
   return (
     <Tooltip content={label} position='top'>

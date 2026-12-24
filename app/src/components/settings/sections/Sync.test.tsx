@@ -40,7 +40,7 @@ describe('Sync', () => {
     await act(async () => {
       resolve(createSyncConfig({ connected: true }))
     })
-    expect(await screen.findByText('Connected to Facenox Cloud')).toBeInTheDocument()
+    expect(await screen.findByText('Connected to Facenox')).toBeInTheDocument()
     expect(api.initiateReversePairing).not.toHaveBeenCalled()
   })
 
@@ -253,7 +253,7 @@ describe('Sync', () => {
       </>
     )
 
-    expect(await screen.findByText('Connected to Facenox Cloud')).toBeInTheDocument()
+    expect(await screen.findByText('Connected to Facenox')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Unpair device/i })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Advanced settings/i }))
@@ -327,7 +327,7 @@ describe('Sync', () => {
       </>
     )
 
-    expect(await screen.findByText('Connected to Facenox Cloud')).toBeInTheDocument()
+    expect(await screen.findByText('Connected to Facenox')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Advanced settings/i }))
     await user.click(screen.getByRole('button', { name: /^Unpair device$/i }))
     expect(await screen.findByText('Unpair device?')).toBeInTheDocument()
@@ -356,7 +356,7 @@ describe('Sync', () => {
     )
     api.disconnectDevice.mockRejectedValue(
       new Error(
-        'Could not disconnect the local database (HTTP 503). Your connection has been retained. Local data has already been cleared. Cloud sync is paused to prevent data from being downloaded again. Retry Unpair to finish disconnecting.'
+        'Could not disconnect the local database (HTTP 503). Your connection has been retained. Local data has already been cleared. Cloud sync is stopped to prevent data from being downloaded again. Retry Unpair to finish disconnecting.'
       )
     )
 
@@ -374,7 +374,7 @@ describe('Sync', () => {
 
     expect(
       await screen.findByText(
-        /Local data has already been cleared.*Cloud sync is paused.*Retry Unpair to finish disconnecting/i
+        /Local data has already been cleared.*Cloud sync is stopped.*Retry Unpair to finish disconnecting/i
       )
     ).toBeInTheDocument()
   })

@@ -91,7 +91,7 @@ export function ClockHealth({
                   'Reports, exports, and manual corrections use this timezone.',
                   cloudConfigStatus !== 'ready' ?
                     'Cloud management status must load before this setting can be changed.'
-                  : isPaired ? 'Your Cloud location manages this setting. Change it in Facenox Cloud → Locations.'
+                  : isPaired ? 'Your location manages this setting. Change it in Facenox → Locations.'
                   : 'Change this only when this location moves to another timezone.'
                 ]}
                 side='right'
@@ -103,7 +103,7 @@ export function ClockHealth({
               : cloudConfigStatus === 'error' ?
                 'Cloud management status unavailable.'
               : isPaired ?
-                'Managed in Facenox Cloud → Locations.'
+                'Managed in Facenox → Locations.'
               : 'Pinned to this location.'}
             </div>
             {cloudConfigStatus === 'error' && (

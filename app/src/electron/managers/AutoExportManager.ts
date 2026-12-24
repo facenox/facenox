@@ -102,7 +102,7 @@ export class AutoExportManager {
 
   public updateConfig(updates: Partial<AutoExportConfig>): AutoExportConfig {
     if (updates.enabled === true && !this.isAllowedByCloudPolicy()) {
-      throw new Error('Scheduled daily CSV auto-export requires Facenox Cloud Starter or higher.')
+      throw new Error('Scheduled daily CSV auto-export requires Starter or higher.')
     }
     const current = this.getConfig()
     const updated = { ...current, ...updates }
@@ -142,7 +142,7 @@ export class AutoExportManager {
 
   public async triggerExport(targetDate?: string): Promise<boolean> {
     if (!this.isAllowedByCloudPolicy()) {
-      throw new Error('Scheduled daily CSV auto-export requires Facenox Cloud Starter or higher.')
+      throw new Error('Scheduled daily CSV auto-export requires Starter or higher.')
     }
     return this.runExport(targetDate, false)
   }

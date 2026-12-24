@@ -326,7 +326,7 @@ export function Members({
             description={
               canManageDirectory ?
                 'Add, edit, and remove members to manage profiles and enrollment status.'
-              : 'Add and remove members from Facenox Cloud to manage this group.'
+              : 'Add and remove members from the web dashboard to manage this group.'
             }
             action={
               canManageDirectory && onAdd ?

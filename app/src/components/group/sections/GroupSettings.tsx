@@ -254,7 +254,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                 type='button'
                 onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                 className='inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
-                <span>Edit in Cloud</span>
+                <span>Edit in web dashboard</span>
                 <ExternalLink className='size-3' />
               </button>
             )}
@@ -329,7 +329,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                 )}
 
                 <p className='pt-2 text-[11px] text-white/45'>
-                  Managed in Facenox Cloud. Changes made there sync automatically to this computer.
+                  Managed in Facenox. Changes made in the web dashboard sync automatically to this computer.
                 </p>
               </div>
             </div>
@@ -710,7 +710,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                         </span>
                         {isCloudManaged && (
                           <span className='mt-1 block text-xs text-white/50'>
-                            Managed in Facenox Cloud. Group deletion is unavailable on this computer.
+                            Managed in Facenox. Group deletion is unavailable on this computer.
                           </span>
                         )}
                       </p>
@@ -721,7 +721,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                         type='button'
                         onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                         className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
-                        <span>Edit in Cloud</span>
+                        <span>Edit in web dashboard</span>
                         <ExternalLink aria-hidden='true' className='size-3' />
                       </button>
                     : <button

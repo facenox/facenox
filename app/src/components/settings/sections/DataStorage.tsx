@@ -319,11 +319,11 @@ export function DataStorage({
                 {isPaired &&
                   (isDirectoryCloudManaged ?
                     <span className='mt-1 block text-xs text-white/50'>
-                      Managed in Facenox Cloud. Directory restore is unavailable on this computer.
+                      Managed in Facenox. Directory restore is unavailable on this computer.
                     </span>
                   : <span className='mt-1 block font-medium text-amber-500/80'>
                       <Info className='mr-1 inline size-3' />
-                      Restored groups and members will sync to Facenox Cloud.
+                      Restored groups and members will sync to Facenox.
                     </span>)}
               </p>
             </div>
@@ -332,7 +332,7 @@ export function DataStorage({
                 type='button'
                 onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                 className='inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
-                <span>Manage in Cloud</span>
+                <span>Manage in web dashboard</span>
                 <ExternalLink aria-hidden='true' className='size-3' />
               </button>
             : <button
@@ -358,7 +358,7 @@ export function DataStorage({
                 type='button'
                 onClick={onNavigateToSync}
                 className='group flex items-center gap-1.5 text-xs font-semibold text-cyan-400 transition-colors hover:text-cyan-300'>
-                <span>Set up Facenox Cloud sync</span>
+                <span>Set up sync</span>
                 <ArrowRight className='size-2.5 transition-transform group-hover:translate-x-0.5' />
               </button>
             </div>
@@ -396,8 +396,8 @@ export function DataStorage({
                       : 'Starter+ unlocks daily CSV exports to a local or network folder while Facenox is running. Manual CSV export remains available in Reports.'
 
                     : autoExportLoaded && autoExportConfig.enabled ?
-                      'Your saved schedule is paused. Connect this Desktop to a Starter+ Cloud workspace to resume it; your time and folder are saved.'
-                    : 'Connect this Desktop to a Starter+ Cloud workspace to unlock scheduled CSV exports.'
+                      'Your saved schedule is paused. Connect this Desktop to a Starter+ workspace to resume it; your time and folder are saved.'
+                    : 'Connect this Desktop to a Starter+ workspace to unlock scheduled CSV exports.'
                   : 'Save a daily CSV to a local or network folder. Facenox must be running at the scheduled time.'}
                 </p>
                 {isReady && !allowAutoExport && (
@@ -406,7 +406,7 @@ export function DataStorage({
                       type='button'
                       onClick={() => window.open(billingUrl, '_blank', 'noopener,noreferrer')}
                       className='inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-cyan-400 transition-colors hover:text-cyan-300'>
-                      <span>{isPaired ? 'Upgrade plan' : 'View Cloud plans'}</span>
+                      <span>{isPaired ? 'Upgrade plan' : 'View plans'}</span>
                       <ArrowRight className='size-3' />
                     </button>
                     {!isPaired && onNavigateToSync && (
@@ -715,11 +715,11 @@ export function DataStorage({
                       {isPaired &&
                         (isDirectoryCloudManaged ?
                           <span className='mt-1 block text-xs text-white/50'>
-                            Managed in Facenox Cloud. Directory deletion is unavailable on this computer.
+                            Managed in Facenox. Directory deletion is unavailable on this computer.
                           </span>
                         : <span className='mt-1 block font-medium text-amber-400/80'>
                             <CloudUpload className='mr-1 inline size-3' />
-                            These removals will sync to Facenox Cloud.
+                            These removals will sync to Facenox.
                           </span>)}
                     </p>
                   </div>
@@ -728,7 +728,7 @@ export function DataStorage({
                       type='button'
                       onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                       className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
-                      <span>Manage in Cloud</span>
+                      <span>Manage in web dashboard</span>
                       <ExternalLink aria-hidden='true' className='size-3' />
                     </button>
                   : <button
@@ -750,11 +750,11 @@ export function DataStorage({
                       {isPaired &&
                         (isDirectoryCloudManaged ?
                           <span className='mt-1 block text-xs text-white/50'>
-                            Managed in Facenox Cloud. Face-data clearing is unavailable on this computer.
+                            Managed in Facenox. Face-data clearing is unavailable on this computer.
                           </span>
                         : <span className='mt-1 block font-medium text-amber-400/80'>
                             <CloudUpload className='mr-1 inline size-3' />
-                            Face-template removals will sync to Facenox Cloud.
+                            Face-template removals will sync to Facenox.
                           </span>)}
                     </p>
                   </div>
@@ -763,7 +763,7 @@ export function DataStorage({
                       type='button'
                       onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                       className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
-                      <span>Manage in Cloud</span>
+                      <span>Manage in web dashboard</span>
                       <ExternalLink aria-hidden='true' className='size-3' />
                     </button>
                   : <button

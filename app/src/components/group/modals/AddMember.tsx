@@ -847,7 +847,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                             details={[
                               'Face images are processed on this computer without saving or uploading them to Cloud.',
                               'Use the camera or select a clear, front-facing photo.',
-                              'Paid Facenox Cloud plans sync encrypted face templates between paired computers.'
+                              'Paid Facenox plans sync encrypted face templates between paired computers.'
                             ]}
                             side='right'
                           />
@@ -879,7 +879,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                               details={[
                                 'Face images are processed on this computer without saving or uploading them to Cloud.',
                                 'Use the camera or select a clear, front-facing photo.',
-                                'Paid Facenox Cloud plans sync encrypted face templates between paired computers.'
+                                'Paid Facenox plans sync encrypted face templates between paired computers.'
                               ]}
                               side='right'
                             />

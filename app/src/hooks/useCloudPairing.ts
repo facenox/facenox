@@ -141,7 +141,7 @@ export function useCloudPairing({
       setInitiateError(null)
       const targetUrl = getEffectiveRemoteUrl(overrideBaseUrl !== undefined ? overrideBaseUrl : remoteBaseUrl)
       const isTargetCustom = !isOfficialCloudUrl(targetUrl)
-      const targetDisplayName = isTargetCustom ? 'Custom server' : 'Facenox Cloud'
+      const targetDisplayName = isTargetCustom ? 'Custom server' : 'Facenox'
 
       try {
         const requestPayload: { remoteBaseUrl: string; deviceName: string; forceNew?: boolean } = {

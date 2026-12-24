@@ -77,7 +77,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
 
   const effectiveUrl = getEffectiveRemoteUrl(config.remoteBaseUrl)
   const isCustomServer = !isOfficialCloudUrl(effectiveUrl)
-  const serverDisplayName = isCustomServer ? 'Custom server' : 'Facenox Cloud'
+  const serverDisplayName = isCustomServer ? 'Custom server' : 'Facenox'
 
   const workspaceLabel = [config.organizationName, config.siteName].filter(Boolean).join(' / ') || serverDisplayName
 
@@ -102,7 +102,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
         setError(`Disconnected locally. ${result.warning}`)
       } else {
         setSuccess(
-          clearLocalData ? 'Device unpaired and local attendance data cleared.' : 'Device unpaired from Facenox Cloud.'
+          clearLocalData ? 'Device unpaired and local attendance data cleared.' : 'Device unpaired from Facenox.'
         )
       }
     } catch (error) {
@@ -238,7 +238,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                   </button>
                 </>
               : <>
-                  Connect this computer to Facenox Cloud to enable sync and policy updates.{' '}
+                  Connect this computer to Facenox to enable sync and policy updates.{' '}
                   <button
                     type='button'
                     onClick={() => setShowPrivacyModal(true)}
@@ -267,7 +267,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
               <div className='space-y-1 text-xs'>
                 <div className='font-medium text-white/70'>Device not paired</div>
                 <p className='text-[11px] text-white/45'>
-                  This computer is not currently linked to a Facenox Cloud workspace. Restart Facenox to open the device
+                  This computer is not currently linked to a Facenox workspace. Restart Facenox to open the device
                   pairing screen and connect it.
                 </p>
               </div>
@@ -466,9 +466,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                     />
                     <Tooltip
                       content={
-                        !config.connected || !config.deviceId ?
-                          'Device is not paired to Facenox Cloud'
-                        : 'Copy Device ID'
+                        !config.connected || !config.deviceId ? 'Device is not paired to Facenox' : 'Copy Device ID'
                       }>
                       <span
                         className='inline-flex shrink-0'
@@ -580,17 +578,17 @@ function DataBoundariesModal({ isOpen, onClose, onNavigateToDB }: DataBoundaries
     <Modal isOpen={isOpen} onClose={onClose} maxWidth='max-w-[520px]' title='Cloud sync & privacy'>
       <div className='space-y-5 pt-2'>
         <p className='text-[12px] leading-relaxed text-white/65'>
-          See what stays on this computer and what syncs with Facenox Cloud:
+          See what stays on this computer and what syncs with Facenox:
         </p>
 
         <div className='space-y-5 text-xs'>
           {/* Cloud Sync Section */}
           <div className='space-y-1'>
-            <div className='text-[13px] font-semibold text-white/90'>Shared with Facenox Cloud</div>
+            <div className='text-[13px] font-semibold text-white/90'>Shared with Facenox</div>
             <p className='text-[11px] leading-relaxed text-white/50'>
               Organization, location, device name and ID, app version, member directory, attendance policies, records,
-              sessions, and sync activity are sent to Facenox Cloud for reporting, management, and syncing encrypted
-              face templates. Sync includes updates and removals, so keep separate backup files for recovery.
+              sessions, and sync activity are sent to Facenox for reporting, management, and syncing encrypted face
+              templates. Sync includes updates and removals, so keep separate backup files for recovery.
             </p>
           </div>
 

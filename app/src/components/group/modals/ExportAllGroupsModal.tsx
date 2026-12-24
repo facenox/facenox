@@ -121,7 +121,7 @@ export function ExportAllGroupsModal({
         </div>
 
         <p className='text-[11px] leading-relaxed text-white/45'>
-          Need Excel workbooks or printable reports? Export them anytime from Facenox Cloud.
+          Need Excel workbooks or printable reports? Export them anytime from the web dashboard.
         </p>
 
         {error && (

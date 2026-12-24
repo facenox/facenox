@@ -26,7 +26,7 @@ describe('syncErrorUtils', () => {
   describe('formatErrorMessage', () => {
     it('converts HTML dumps to friendly error message', () => {
       expect(formatErrorMessage('<!DOCTYPE html><html><body>502 Bad Gateway</body></html>')).toBe(
-        'Cloud returned an unexpected response. Check the server address in Cloud sync settings.'
+        'The server returned an unexpected response. Check the server address in Cloud sync settings.'
       )
     })
 

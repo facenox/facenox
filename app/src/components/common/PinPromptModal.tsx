@@ -255,9 +255,7 @@ export function PinPromptModal() {
                         transition={{ duration: 0.14 }}
                         className='inline-flex items-start justify-start gap-1.5 text-left text-[11px] leading-snug text-white/40'>
                         <Cloud className='mt-px size-3 shrink-0 text-emerald-400' />
-                        <span>
-                          No key? Request a PIN reset in Facenox Cloud. This computer must be online to receive it.
-                        </span>
+                        <span>No key? Request a PIN reset in Facenox. This computer must be online to receive it.</span>
                       </motion.span>
                     : <motion.span
                         key='unpaired-hint'

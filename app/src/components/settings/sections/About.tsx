@@ -14,7 +14,7 @@ const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) => {
       <div className='space-y-5 pt-2'>
         <p className='text-[12px] leading-relaxed text-white/65'>
           Facenox processes faces on this computer and encrypts stored templates. Here is what stays local and what can
-          sync with Facenox Cloud:
+          sync with Facenox:
         </p>
 
         <div className='custom-scroll max-h-[50vh] space-y-5 overflow-y-auto pr-1 text-xs'>
@@ -30,9 +30,8 @@ const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) => {
             <div className='text-[13px] font-semibold text-white/90'>No behavioral analytics</div>
             <p className='text-[11px] leading-relaxed text-white/50'>
               Facenox Desktop does not include ads, behavioral analytics, session recording, or automatic diagnostic
-              uploads. It checks GitHub for updates. Facenox Cloud and its notification service connect only after
-              pairing. The online clock check runs only when you select Check now and does not send attendance or
-              biometric data.
+              uploads. It checks GitHub for updates. Facenox and its notification service connect only after pairing.
+              The online clock check runs only when you select Check now and does not send attendance or biometric data.
             </p>
           </div>
 
@@ -46,9 +45,9 @@ const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) => {
           <div className='space-y-1'>
             <div className='text-[13px] font-semibold text-white/90'>What syncs with Cloud</div>
             <p className='text-[11px] leading-relaxed text-white/50'>
-              Connecting Facenox Cloud syncs directory and attendance data for browser access and reporting. Cloud can
-              also sync encrypted face templates and manage template keys. Face recognition remains on paired computers,
-              and raw camera frames are not saved or uploaded.
+              Connecting Facenox syncs directory and attendance data for browser access and reporting. Sync can also
+              sync encrypted face templates and manage template keys. Face recognition remains on paired computers, and
+              raw camera frames are not saved or uploaded.
             </p>
           </div>
 

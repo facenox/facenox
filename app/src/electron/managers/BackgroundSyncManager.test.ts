@@ -681,7 +681,7 @@ describe('BackgroundSyncManager', () => {
     await manager.suspend()
     expect(policySignal?.aborted).toBe(true)
     expect((await sync).success).toBe(false)
-    expect((await manager.performSync()).message).toContain('paused for disconnect')
+    expect((await manager.performSync()).message).toContain('stopped for disconnect')
     expect(mockStore['sync.lastSyncedAt']).toBeNull()
   })
 

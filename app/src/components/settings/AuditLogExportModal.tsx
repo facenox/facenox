@@ -169,7 +169,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
       animateLayout={false}>
       <div className='custom-scroll max-h-[calc(100vh-5rem)] space-y-6 overflow-y-auto pr-1'>
         <p className='text-[12px] leading-relaxed text-white/55'>
-          Activity is stored locally on this device. Organization-wide activity is available in Facenox Cloud.
+          Activity is stored locally on this device. Organization-wide activity is available in the web dashboard.
           {typeof auditLogLimit === 'number' && (
             <span className='mt-1 block text-[11px] text-amber-300/80'>
               CSV export includes up to the {auditLogLimit} most recent local entries on your current plan.

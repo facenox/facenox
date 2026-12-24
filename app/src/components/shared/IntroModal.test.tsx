@@ -23,7 +23,7 @@ describe('IntroModal', () => {
     expect(await screen.findByText('Encrypted face templates')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(await screen.findByText('Connect to Facenox Cloud')).toBeInTheDocument()
+    expect(await screen.findByText('Connect to Facenox')).toBeInTheDocument()
 
     expect(screen.queryByRole('button', { name: /Skip/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Continue with local data/i })).not.toBeInTheDocument()
@@ -187,7 +187,7 @@ describe('IntroModal', () => {
     await waitFor(() => expect(api.initiateReversePairing).toHaveBeenCalledTimes(1))
     expect(screen.queryByPlaceholderText('https://facenox.com')).not.toBeInTheDocument()
 
-    const heading = screen.getByRole('heading', { name: 'Connect to Facenox Cloud' })
+    const heading = screen.getByRole('heading', { name: 'Connect to Facenox' })
     for (let i = 0; i < 5; i++) {
       fireEvent.click(heading)
     }

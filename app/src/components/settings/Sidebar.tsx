@@ -94,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Tooltip
             content={
               syncStatus?.connected && syncStatus.allowKioskDirectoryManagement === false ?
-                'Groups are managed in Facenox Cloud'
+                'Groups are managed in Facenox'
               : 'Create group'
             }
             position='bottom'>

@@ -124,8 +124,8 @@ describe('Groups directory', () => {
   it('does not suggest an unavailable create action when organization policy blocks management', async () => {
     mocks.getConfig.mockResolvedValue({ connected: true, allowKioskDirectoryManagement: false })
     render(<Groups groups={[]} />)
-    expect(await screen.findByText(/Groups are managed in Facenox Cloud/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Edit in Cloud/i })).toBeInTheDocument()
+    expect(await screen.findByText(/Groups are managed in Facenox/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Edit in web dashboard/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No groups yet' })).toBeInTheDocument()
     expect(screen.getByText('No groups are available to browse.')).toBeInTheDocument()
     expect(screen.queryByText('Create a group to get started.')).not.toBeInTheDocument()

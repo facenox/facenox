@@ -488,7 +488,7 @@ if (typeof window !== 'undefined') {
         pendingSettingsSection: undefined,
         pendingGroupSection: undefined,
         pendingPinCallback: null,
-        success: 'Admin PIN was reset remotely from Cloud.'
+        success: 'Admin PIN was reset remotely.'
       })
     })
   }

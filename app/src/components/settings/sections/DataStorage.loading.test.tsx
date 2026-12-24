@@ -44,13 +44,13 @@ describe('Data & storage initial configuration', () => {
     })
     await waitFor(() =>
       expect(
-        screen.getByText(/Managed in Facenox Cloud\. Directory restore is unavailable on this computer\./)
+        screen.getByText(/Managed in Facenox\. Directory restore is unavailable on this computer\./)
       ).toBeInTheDocument()
     )
     expect(screen.queryByRole('button', { name: 'Restore' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete directory' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear face data' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Manage in Cloud/i })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /Manage in web dashboard/i })).toHaveLength(3)
     expect(screen.queryByText('Want to review synced records from a browser?')).not.toBeInTheDocument()
   })
 
@@ -108,7 +108,7 @@ describe('Data & storage initial configuration', () => {
 
     expect(await screen.findByText('Paused')).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Enable daily auto-export' })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Available on Facenox Cloud Starter and higher' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Available on Starter and higher' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Auto export time')).not.toBeInTheDocument()
 
     screen.getByRole('button', { name: 'Upgrade plan' }).click()

@@ -502,9 +502,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className='w-full space-y-2 pt-1 text-left'>
-            <label className='block text-[11px] font-medium text-white/55'>
-              Pairing code from Facenox Cloud → Devices
-            </label>
+            <label className='block text-[11px] font-medium text-white/55'>Pairing code from Facenox → Devices</label>
             <div className='flex items-center gap-2'>
               <input
                 type='text'
@@ -569,7 +567,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
           </p>
           <p className='text-xs leading-relaxed text-white/65'>
             Attendance continues working even during internet disruptions. Once connected, records and policies sync
-            automatically with your Facenox Cloud workspace.
+            automatically with your Facenox workspace.
           </p>
         </div>
       )
@@ -609,7 +607,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
       )
     },
     {
-      title: 'Connect to Facenox Cloud',
+      title: 'Connect to Facenox',
       content: (
         <AnimatePresence mode='wait' initial={false}>
           {hasSplitPairingView ?
@@ -625,7 +623,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
                   <h2
                     onClick={handleDevHeadingClick}
                     className='text-2xl font-bold tracking-tight text-white select-none'>
-                    Connect to Facenox Cloud
+                    Connect to Facenox
                   </h2>
                   <p className='text-xs leading-relaxed text-white/70'>
                     Sign in once to link this computer to your organization. Afterward, the app works offline and syncs
@@ -742,7 +740,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className='space-y-4'>
               <h2 onClick={handleDevHeadingClick} className='text-2xl font-bold tracking-tight text-white select-none'>
-                Connect to Facenox Cloud
+                Connect to Facenox
               </h2>
               <p className='text-xs leading-relaxed text-white/70'>
                 Sign in once to link this computer to your organization. Afterward, the app works offline and syncs
@@ -796,7 +794,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
                     <div className='flex size-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400'>
                       <Check className='size-5' />
                     </div>
-                    <p className='text-sm font-semibold text-white'>Connected to Facenox Cloud</p>
+                    <p className='text-sm font-semibold text-white'>Connected to Facenox</p>
                     <button
                       type='button'
                       onClick={completeOnboarding}
