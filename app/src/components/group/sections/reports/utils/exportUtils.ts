@@ -61,7 +61,7 @@ export function exportReportToCSV(
 
     const csvContent = [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n')
 
-    const blob = new Blob([csvContent], { type: 'text/csv' })
+    const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     let appended = false
@@ -321,7 +321,7 @@ export async function exportAllGroupsReportToIndividualCSVs(
       const { group, header, rows } = processedGroups[i]
       const csvContent = [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n')
 
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+      const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' })
       const filename = sanitizeFilename(`${group.name} - Attendance (${dateRange}).csv`)
 
       // Small delay between multiple browser downloads to prevent browser throttling
@@ -375,7 +375,7 @@ export async function exportAllGroupsReportToCSV(
 
     const csvContent = [combinedHeader, ...combinedRows].map((row) => row.map(escapeCsvCell).join(',')).join('\n')
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' })
     const dateRange = getDateRangeFilenameLabel(startDate, endDate)
     const filename = sanitizeFilename(`All Groups Combined Attendance (${dateRange}).csv`)
     triggerDownload(blob, filename)

@@ -566,6 +566,16 @@ export const AttendancePanel = memo(function AttendancePanel({
                 placeholder='Search name…'
                 value={searchQuery}
                 onChange={handleSearchChange}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Escape' && e.key !== 'Esc' && e.keyCode !== 27) return
+                  e.preventDefault()
+                  e.stopPropagation()
+                  if (e.currentTarget.value) {
+                    setSearchQuery('')
+                  } else {
+                    e.currentTarget.blur()
+                  }
+                }}
                 className='bg-surface-popover focus:bg-surface-hover h-9 w-full rounded-l-lg rounded-r-none border border-r-0 border-white/10 py-2 pr-3 pl-9 text-xs font-medium text-white transition-all duration-300 outline-none group-focus-within/bar:border-white/20 placeholder:text-white/35'
               />
             </div>

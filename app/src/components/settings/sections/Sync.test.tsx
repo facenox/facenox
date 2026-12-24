@@ -393,7 +393,7 @@ describe('Sync', () => {
     )
     renderWithProviders(<Sync />)
     expect(
-      await screen.findByText(/Cloud member limit reached \(12 \/ 10 members\) — 2 local members held locally/i)
+      await screen.findByText(/Cloud member limit reached \(12 \/ 10 members\)\. 2 local members held locally\./i)
     ).toBeInTheDocument()
     expect(screen.getByText(/Synced Cloud members and their attendance are up to date\./i)).toBeInTheDocument()
   })

@@ -355,7 +355,7 @@ export class AutoExportManager {
         const csvContent = [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n')
         const filename = individualExportFilename(group, dateStr)
         const filePath = path.join(targetDir, filename)
-        await fs.writeFile(filePath, csvContent, 'utf8')
+        await fs.writeFile(filePath, `\uFEFF${csvContent}`, 'utf8')
       }
     } else {
       // Combined flat CSV
@@ -381,7 +381,7 @@ export class AutoExportManager {
       const csvContent = [combinedHeader, ...combinedRows].map((row) => row.map(escapeCsvCell).join(',')).join('\n')
       const filename = `All Groups Combined Attendance (${dateStr}).csv`
       const filePath = path.join(targetDir, filename)
-      await fs.writeFile(filePath, csvContent, 'utf8')
+      await fs.writeFile(filePath, `\uFEFF${csvContent}`, 'utf8')
     }
   }
 }

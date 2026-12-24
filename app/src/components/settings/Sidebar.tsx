@@ -91,7 +91,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               alignToSelector='.settings-sidebar'
             />
           </div>
-          <Tooltip content='Create group' position='bottom'>
+          <Tooltip
+            content={
+              syncStatus?.connected && syncStatus.allowKioskDirectoryManagement === false ?
+                'Groups are managed in Facenox Cloud'
+              : 'Create group'
+            }
+            position='bottom'>
             <button
               aria-label='Create group'
               onClick={onCreateGroup}

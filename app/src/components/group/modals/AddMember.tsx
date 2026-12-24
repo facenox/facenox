@@ -686,7 +686,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                 setNewMemberRole('')
                 setConfirmDuplicate(false)
               }}
-              className={`relative rounded border-none bg-transparent pb-3 text-[12px] font-medium transition-colors outline-none focus-visible:text-white focus-visible:ring-1 focus-visible:ring-cyan-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-secondary)] focus-visible:outline-none ${
+              className={`relative rounded border-none bg-transparent pb-3 text-[12px] font-medium transition-colors outline-none focus-visible:text-white ${
                 isBulkMode ? 'text-cyan-400' : 'text-white/55 hover:text-white/80'
               }`}>
               Multiple
