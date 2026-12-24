@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronUp, ChevronDown, RotateCw, ExternalLink, Check, Copy, CloudUpload } from 'lucide-react'
+import { ChevronUp, ChevronDown, ChevronRight, RotateCw, ExternalLink, Check, Copy, CloudUpload } from 'lucide-react'
 
 import { useUIStore } from '@/components/main/stores'
 import { Modal, Spinner } from '@/components/common'
@@ -37,6 +37,36 @@ function formatQueuedRecords(count: number): string {
 
 function formatQueuedSessions(count: number): string {
   return `${count} attendance ${count === 1 ? 'update' : 'updates'} queued`
+}
+
+function TechnicalDetailsDisclosure({ details, className = '' }: { details: string; className?: string }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className={`text-[11px] font-normal text-white/40 ${className}`}>
+      <button
+        type='button'
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className='focus-ring inline-flex cursor-pointer items-center gap-1 rounded text-white/45 transition-colors hover:text-white/70 focus-visible:outline'>
+        <ChevronRight
+          aria-hidden='true'
+          className={`size-3 shrink-0 transition-transform duration-200 ease-out ${open ? 'rotate-90' : ''}`}
+        />
+        <span className='underline underline-offset-2'>Technical details</span>
+      </button>
+      <motion.div
+        initial={false}
+        animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        aria-hidden={!open}
+        className='overflow-hidden'>
+        <pre className='mt-1.5 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap text-white/55'>
+          {details}
+        </pre>
+      </motion.div>
+    </div>
+  )
 }
 
 interface SyncProps {
@@ -222,7 +252,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                   <button
                     type='button'
                     onClick={() => setShowPrivacyModal(true)}
-                    className='inline font-medium text-white/45 transition-colors hover:text-white/80 hover:underline'>
+                    className='inline font-medium text-white/55 underline underline-offset-2 transition-colors hover:text-white/85'>
                     Cloud sync & privacy
                   </button>
                 </>
@@ -232,7 +262,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                   <button
                     type='button'
                     onClick={() => setShowPrivacyModal(true)}
-                    className='inline font-medium text-white/45 transition-colors hover:text-white/80 hover:underline'>
+                    className='inline font-medium text-white/55 underline underline-offset-2 transition-colors hover:text-white/85'>
                     Cloud sync & privacy
                   </button>
                 </>
@@ -241,7 +271,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                   <button
                     type='button'
                     onClick={() => setShowPrivacyModal(true)}
-                    className='inline font-medium text-white/45 transition-colors hover:text-white/80 hover:underline'>
+                    className='inline font-medium text-white/55 underline underline-offset-2 transition-colors hover:text-white/85'>
                     Learn more
                   </button>
                 </>
@@ -317,16 +347,9 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                         <div className='space-y-1'>
                           <div className='space-y-1 font-medium text-amber-400/90'>
                             <div>{errInfo.title}</div>
-                            <div className='text-xs font-normal text-amber-200/80'>{errInfo.description}</div>
+                            <div className='text-xs font-normal text-white/60'>{errInfo.description}</div>
                             {errInfo.technicalDetails && (
-                              <details className='pt-0.5 text-[11px] font-normal text-white/40'>
-                                <summary className='cursor-pointer underline underline-offset-2'>
-                                  Technical details
-                                </summary>
-                                <pre className='mt-1 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap'>
-                                  {errInfo.technicalDetails}
-                                </pre>
-                              </details>
+                              <TechnicalDetailsDisclosure details={errInfo.technicalDetails} className='pt-0.5' />
                             )}
                           </div>
                           <div className='flex flex-wrap items-center gap-2 text-[11px] text-white/40'>
@@ -404,12 +427,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                   {manualSyncTechnicalDetails &&
                     (config.lastSyncStatus !== 'error' ||
                       parseSyncError(config.lastSyncMessage).technicalDetails !== manualSyncTechnicalDetails) && (
-                      <details className='text-[11px] text-white/40'>
-                        <summary className='cursor-pointer underline underline-offset-2'>Technical details</summary>
-                        <pre className='mt-1 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap'>
-                          {manualSyncTechnicalDetails}
-                        </pre>
-                      </details>
+                      <TechnicalDetailsDisclosure details={manualSyncTechnicalDetails} />
                     )}
                 </div>
 
@@ -418,7 +436,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                     href={`${effectiveUrl}/app`}
                     target='_blank'
                     rel='noreferrer'
-                    className='flex items-center gap-1.5 rounded border border-cyan-500/25 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition-all hover:border-cyan-500/40 hover:bg-cyan-500/15 hover:text-cyan-200'>
+                    className='flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/80 transition-all hover:bg-white/10 hover:text-white'>
                     <span>Open dashboard</span>
                     <ExternalLink className='size-3' />
                   </a>

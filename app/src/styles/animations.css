@@ -134,3 +134,28 @@
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
   animation: shimmer 1.5s infinite;
 }
+
+.technical-details {
+  interpolate-size: allow-keywords;
+}
+
+.technical-details::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    content-visibility 0.2s allow-discrete;
+}
+
+.technical-details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .technical-details::details-content {
+    transition: none;
+  }
+}
