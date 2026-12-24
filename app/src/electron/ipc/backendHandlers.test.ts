@@ -48,8 +48,12 @@ it('blocks directory mutations when paired and kiosk directory management is dis
   storeState.set('sync.deviceId', 'dev-1')
   storeState.set('sync.policy.allowKioskDirectoryManagement', false)
 
-  await expect(handlers['backend:remove-person'](null, 'p-1')).rejects.toThrow('Directory changes are managed in Facenox.')
-  await expect(handlers['backend:update-person'](null, 'p-1', 'p-2')).rejects.toThrow('Directory changes are managed in Facenox.')
+  await expect(handlers['backend:remove-person'](null, 'p-1')).rejects.toThrow(
+    'Directory changes are managed in Facenox.'
+  )
+  await expect(handlers['backend:update-person'](null, 'p-1', 'p-2')).rejects.toThrow(
+    'Directory changes are managed in Facenox.'
+  )
   await expect(handlers['backend:clear-database'](null)).rejects.toThrow('Directory changes are managed in Facenox.')
   expect(fetch).not.toHaveBeenCalled()
 })
