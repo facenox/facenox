@@ -188,7 +188,7 @@ describe('Members directory policy gating', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Add and remove members from the web dashboard to manage this group.')
+        screen.getByText('Add and remove members from the dashboard to manage this group.')
       ).toBeInTheDocument()
     })
 

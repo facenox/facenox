@@ -463,7 +463,7 @@ export function Attendance({
                       'Turning this off preserves local records until you delete them.',
                       ...(isPaired && cloudCeiling ?
                         [
-                          `Cloud history is separate. Your plan provides access to ${cloudCeiling} ${cloudCeiling === 1 ? 'day' : 'days'} online.`
+                          `Online history is separate. Your plan provides access to ${cloudCeiling} ${cloudCeiling === 1 ? 'day' : 'days'} online.`
                         ]
                       : [])
                     ]}
@@ -781,7 +781,7 @@ export function Attendance({
                             'Keep a copy in a secure place. Anyone with this key can unlock administrator access.',
                             ...(isPaired ?
                               [
-                                'You can also request a PIN reset from the web dashboard. This computer must reconnect to receive it.'
+                                'You can also request a PIN reset from the dashboard. This computer must reconnect to receive it.'
                               ]
                             : ['Remote PIN reset requires pairing this computer with Facenox.'])
                           ]}

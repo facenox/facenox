@@ -332,7 +332,7 @@ export function DataStorage({
                 type='button'
                 onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                 className='inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
-                <span>Manage in web dashboard</span>
+                <span>Manage in dashboard</span>
                 <ExternalLink aria-hidden='true' className='size-3' />
               </button>
             : <button
@@ -365,7 +365,7 @@ export function DataStorage({
           )}
           {cloudStatus === 'error' && (
             <div role='status' className='flex items-center justify-between gap-3 text-xs text-white/65'>
-              <span>Cloud connection status is unavailable. Restricted actions remain disabled.</span>
+              <span>Connection status is unavailable. Restricted actions remain disabled.</span>
               <button type='button' onClick={() => void refresh()} className='text-cyan-400'>
                 Retry
               </button>
@@ -728,7 +728,7 @@ export function DataStorage({
                       type='button'
                       onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                       className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
-                      <span>Manage in web dashboard</span>
+                      <span>Manage in dashboard</span>
                       <ExternalLink aria-hidden='true' className='size-3' />
                     </button>
                   : <button
@@ -763,7 +763,7 @@ export function DataStorage({
                       type='button'
                       onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
                       className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
-                      <span>Manage in web dashboard</span>
+                      <span>Manage in dashboard</span>
                       <ExternalLink aria-hidden='true' className='size-3' />
                     </button>
                   : <button
@@ -785,7 +785,7 @@ export function DataStorage({
                       {isPaired && (
                         <span className='mt-1 block font-medium text-white/50'>
                           <Cloud className='mr-1 inline size-3' />
-                          Clears history on this device only. Cloud records are unchanged.
+                          Clears history on this device only. Online records are unchanged.
                         </span>
                       )}
                     </p>

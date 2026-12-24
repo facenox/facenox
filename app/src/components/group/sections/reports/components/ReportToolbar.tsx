@@ -349,18 +349,19 @@ export function ReportToolbar({
                       />
                     </div>
                     {isLimitedWindow && (
-                      <p className='mt-2 text-[10px] leading-relaxed text-white/50'>
-                        Shows the last {maxReportDays} {maxReportDays === 1 ? 'day' : 'days'} on this plan.{' '}
+                      <div className='mt-2 space-y-0.5 text-[10px] leading-relaxed text-white/50'>
+                        <p>
+                          Shows the last {maxReportDays} {maxReportDays === 1 ? 'day' : 'days'} on this plan.
+                        </p>
                         {billingUrl ?
                           <button
                             type='button'
                             onClick={() => window.open(billingUrl, '_blank', 'noopener,noreferrer')}
-                            className='font-semibold text-cyan-400 underline underline-offset-2 hover:text-cyan-300'>
-                            Upgrade
+                            className='inline-block font-medium text-cyan-400 transition-colors hover:text-cyan-300 hover:underline'>
+                            Upgrade for longer history
                           </button>
-                        : 'Open web dashboard'}{' '}
-                        for longer history.
-                      </p>
+                        : <span>Open dashboard for longer history.</span>}
+                      </div>
                     )}
                     <button
                       type='button'
@@ -417,7 +418,7 @@ export function ReportToolbar({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: -5 }}
                 transition={{ duration: 0.1, ease: 'easeOut' }}
-                className='bg-surface-elevated/95 absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-lg border border-white/10 shadow-xl'>
+                className='bg-surface-elevated absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-lg border border-white/10 shadow-xl'>
                 {finalStatusOptions.map(({ value: st, label }) => (
                   <button
                     key={st}

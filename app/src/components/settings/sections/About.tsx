@@ -43,7 +43,7 @@ const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) => {
           </div>
 
           <div className='space-y-1'>
-            <div className='text-[13px] font-semibold text-white/90'>What syncs with Cloud</div>
+            <div className='text-[13px] font-semibold text-white/90'>What syncs</div>
             <p className='text-[11px] leading-relaxed text-white/50'>
               Connecting Facenox syncs directory and attendance data for browser access and reporting. Sync can also
               sync encrypted face templates and manage template keys. Face recognition remains on paired computers, and

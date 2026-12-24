@@ -121,7 +121,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
 
     const confirmed = await dialog.confirm({
       title: 'Reset local pairing?',
-      message: `This computer will stop syncing with ${workspaceLabel}. Local attendance data stays on this device. If the old device is still paired in Cloud, remove it in Cloud > Devices before pairing again.`,
+      message: `This computer will stop syncing with ${workspaceLabel}. Local attendance data stays on this device. If the old device is still paired, remove it in Devices before pairing again.`,
       confirmText: 'Reset pairing',
       cancelText: 'Cancel',
       confirmVariant: 'danger'
@@ -365,8 +365,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                           <div className='flex flex-wrap items-center gap-2 font-medium text-amber-400'>
                             <span>
                               {config.deferredQuota ?
-                                `Cloud member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members). ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally.`
-                              : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond Cloud limit`
+                                `Member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members). ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally.`
+                              : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond plan limit`
                               }
                             </span>
                             {isOfficialCloudUrl(config.remoteBaseUrl) && (
@@ -380,7 +380,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                             )}
                           </div>
                           <div className='text-[11px] text-white/55'>
-                            Synced Cloud members and their attendance are up to date.
+                            Synced members and their attendance are up to date.
                           </div>
                         </div>
                       : <div className='flex items-center gap-1.5 font-medium text-emerald-400'>

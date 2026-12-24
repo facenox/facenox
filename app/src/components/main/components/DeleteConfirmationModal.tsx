@@ -41,7 +41,7 @@ export function DeleteConfirmationModal({
           <div className='space-y-4'>
             <p className='text-xs leading-relaxed text-white/60'>
               This removes the group, its member profiles, and enrolled face templates. Existing attendance history is
-              retained. Paired computers sync these removals to Cloud.
+              retained. Paired computers sync these removals automatically.
             </p>
 
             <div className='space-y-1.5 pt-1'>

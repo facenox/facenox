@@ -89,7 +89,7 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
       const newGroup = await attendanceManager.createGroup(name.trim(), {
         late_threshold_enabled: lateThresholdEnabled,
         class_start_time: classStartTime,
-        class_end_time: trackCheckout ? classEndTime : null,
+        class_end_time: attendanceMode === 'work_hours' ? classEndTime : null,
         late_threshold_minutes: lateThresholdMinutes,
         attendance_mode: attendanceMode,
         track_checkout: trackCheckout

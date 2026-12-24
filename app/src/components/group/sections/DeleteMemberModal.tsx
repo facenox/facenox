@@ -33,7 +33,7 @@ export function DeleteMemberModal({ isOpen, member, onClose, onConfirm }: Delete
       <div className='space-y-4'>
         <p className='text-xs leading-relaxed text-white/60'>
           This removes the member from this group and deletes their enrolled face template. Existing attendance history
-          is retained. Paired computers sync the removal to Cloud.
+          is retained. Paired computers sync the removal automatically.
         </p>
       </div>
 

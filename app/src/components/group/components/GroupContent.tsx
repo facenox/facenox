@@ -62,7 +62,7 @@ function GroupContentComponent({
           description={
             hasGroups ? 'Choose a group from the sidebar to view overview, reports, members, and rules.'
             : isCloudManaged ?
-              'Groups are managed in Facenox. Create one in the web dashboard and it will sync automatically to this computer.'
+              'Groups are managed in Facenox. Create one in the dashboard and it will sync automatically to this computer.'
             : canManageDirectory ?
               'Create a group to start organizing members and recording attendance.'
             : 'No groups are available on this computer yet.'

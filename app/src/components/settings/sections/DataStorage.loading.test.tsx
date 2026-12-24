@@ -50,7 +50,7 @@ describe('Data & storage initial configuration', () => {
     expect(screen.queryByRole('button', { name: 'Restore' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete directory' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear face data' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Manage in web dashboard/i })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /Manage in dashboard/i })).toHaveLength(3)
     expect(screen.queryByText('Want to review synced records from a browser?')).not.toBeInTheDocument()
   })
 

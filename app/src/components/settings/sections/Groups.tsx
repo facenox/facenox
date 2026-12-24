@@ -90,14 +90,14 @@ export function Groups({
       {canManage === false && (
         <div className='mt-4 flex shrink-0 flex-wrap items-center justify-between gap-2 text-xs text-white/55'>
           <span>
-            Groups are managed in Facenox. Changes made in the web dashboard sync automatically to this computer.
+            Groups are managed in Facenox. Changes made in the dashboard sync automatically to this computer.
           </span>
           {isPaired && (
             <button
               type='button'
               onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
               className='inline-flex shrink-0 items-center gap-1.5 font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
-              <span>Edit in web dashboard</span>
+              <span>Edit in dashboard</span>
               <ExternalLink aria-hidden='true' className='size-3' />
             </button>
           )}

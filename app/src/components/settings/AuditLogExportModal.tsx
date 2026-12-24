@@ -169,7 +169,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
       animateLayout={false}>
       <div className='custom-scroll max-h-[calc(100vh-5rem)] space-y-6 overflow-y-auto pr-1'>
         <p className='text-[12px] leading-relaxed text-white/55'>
-          Activity is stored locally on this device. Organization-wide activity is available in the web dashboard.
+          Activity is stored locally on this device. Organization-wide activity is available in the dashboard.
           {typeof auditLogLimit === 'number' && (
             <span className='mt-1 block text-[11px] text-amber-300/80'>
               CSV export includes up to the {auditLogLimit} most recent local entries on your current plan.
@@ -282,6 +282,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
                     type='date'
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
+                    style={{ colorScheme: 'dark' }}
                     className='w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-white/80 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] transition-all duration-200 outline-none focus:border-white/25 focus:bg-white/[0.08] focus:text-white'
                   />
                 </div>
@@ -294,6 +295,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
                     type='date'
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
+                    style={{ colorScheme: 'dark' }}
                     className='w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-white/80 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] transition-all duration-200 outline-none focus:border-white/25 focus:bg-white/[0.08] focus:text-white'
                   />
                 </div>
@@ -303,7 +305,7 @@ export const AuditLogExportModal: React.FC<AuditLogExportModalProps> = ({
         </AnimatePresence>
 
         {/* Action Buttons */}
-        <div className='bg-surface-elevated/95 sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-white/5 pt-4 pb-1 backdrop-blur-md'>
+        <div className='bg-surface-elevated sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-white/5 pt-4 pb-1'>
           <button
             type='button'
             onClick={handleClose}

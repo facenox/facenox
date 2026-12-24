@@ -242,13 +242,13 @@ describe('GroupSettings Component (Two-Tiered Group Scope)', () => {
     render(<GroupSettings group={group} />)
 
     expect(
-      screen.getByText('Managed in Facenox. Changes made in the web dashboard sync automatically to this computer.')
+      screen.getByText('Managed in Facenox. Changes made in the dashboard sync automatically to this computer.')
     ).toBeInTheDocument()
     expect(screen.getByText('8:00 AM (15m grace)')).toBeInTheDocument()
     expect(screen.getByText('5:00 PM, min 15m')).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Late tracking' })).not.toBeInTheDocument()
 
-    const editLink = screen.getByRole('button', { name: /edit in web dashboard/i })
+    const editLink = screen.getByRole('button', { name: /edit in dashboard/i })
     fireEvent.click(editLink)
     expect(openSpy).toHaveBeenCalledWith('https://facenox.com/app/acme/groups', '_blank', 'noopener,noreferrer')
     openSpy.mockRestore()

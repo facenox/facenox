@@ -737,8 +737,8 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
             <div className='mb-4 flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200/90'>
               <AlertTriangle className='mt-0.5 size-3.5 shrink-0 text-amber-400' />
               <span>
-                Your Cloud plan includes {cloudPeopleLimit.toLocaleString()} active members. Additions still save
-                locally, and existing Cloud members keep syncing, but members beyond the 20% grace buffer remain
+                Your plan includes {cloudPeopleLimit.toLocaleString()} active members. Additions still save
+                locally, and existing synced members keep syncing, but members beyond the 20% grace buffer remain
                 Desktop-only until you free seats or upgrade.
               </span>
             </div>
@@ -845,7 +845,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                             title='Face enrollment'
                             description='Creates a face template on this computer to recognize the member during attendance.'
                             details={[
-                              'Face images are processed on this computer without saving or uploading them to Cloud.',
+                              'Face images are processed on this computer without saving or uploading them.',
                               'Use the camera or select a clear, front-facing photo.',
                               'Paid Facenox plans sync encrypted face templates between paired computers.'
                             ]}
@@ -877,7 +877,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
                               title='Face enrollment'
                               description='Creates a face template on this computer to recognize the member during attendance.'
                               details={[
-                                'Face images are processed on this computer without saving or uploading them to Cloud.',
+                                'Face images are processed on this computer without saving or uploading them.',
                                 'Use the camera or select a clear, front-facing photo.',
                                 'Paid Facenox plans sync encrypted face templates between paired computers.'
                               ]}
