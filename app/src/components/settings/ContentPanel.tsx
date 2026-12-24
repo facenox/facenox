@@ -551,7 +551,11 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                       exit={{ opacity: 0, scale: 0.98 }}
                       transition={{ duration: 0.15, ease: 'easeOut' }}
                       className='group/group-title flex min-w-0 items-center gap-1.5 overflow-hidden'>
-                      <Tooltip content={validInitialGroup?.name || 'Group management'} position='bottom' offset={6}>
+                      <Tooltip
+                        content={validInitialGroup?.name || 'Group management'}
+                        position='bottom'
+                        offset={6}
+                        onlyWhenTruncated>
                         <SectionHeader.Breadcrumb
                           key='group-name'
                           active={!groupInitialSection || groupInitialSection === 'overview'}

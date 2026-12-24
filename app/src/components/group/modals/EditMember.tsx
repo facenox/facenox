@@ -79,7 +79,7 @@ export function EditMember({ isOpen, member, onClose, onSuccess }: EditMemberPro
           <h3 className='mb-1 truncate text-xl font-semibold tracking-tight'>Edit member</h3>
           <p className='flex items-center gap-1.5 text-xs font-normal text-white/65'>
             <span className='shrink-0'>Update details for</span>
-            <Tooltip content={member.name} position='bottom'>
+            <Tooltip content={member.name} position='bottom' onlyWhenTruncated>
               <span className='inline-block max-w-[260px] truncate align-bottom font-medium text-cyan-400/80 sm:max-w-[340px]'>
                 {member.name}
               </span>

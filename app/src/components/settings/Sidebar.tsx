@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      <div className='hover-scrollbar settings-sidebar-scroll flex-1 space-y-6 overflow-y-auto pt-4 pr-[6px] pb-6 pl-[16px]'>
+      <div className='hover-scrollbar settings-sidebar-scroll min-h-0 flex-1 space-y-6 overflow-y-auto pt-4 pr-[6px] pb-6 pl-[16px]'>
         <section>
           <div className='mb-3 px-3'>
             <h2 className='text-[10px] font-bold tracking-[0.15em] text-white/55 uppercase'>Group</h2>
@@ -209,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {appVersion && (
-        <div className='shrink-0 px-4 py-3'>
+        <div className='bg-surface-base shrink-0 border-t border-white/5 px-4 py-3'>
           <div className='flex items-center justify-center gap-1.5 opacity-35 select-none'>
             <img
               src='./icons/logo-transparent.png'

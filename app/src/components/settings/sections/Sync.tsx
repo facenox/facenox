@@ -4,7 +4,6 @@ import { ChevronUp, ChevronDown, RotateCw, ExternalLink, Check, Copy, CloudUploa
 
 import { useUIStore } from '@/components/main/stores'
 import { Modal, Spinner } from '@/components/common'
-import { ErrorText } from '@/components/common/ErrorText'
 import { Tooltip, useDialog } from '@/components/shared'
 import { DEFAULT_REMOTE_BASE_URL, DEFAULT_SYNC_INTERVAL_MINUTES, isOfficialCloudUrl } from '@/services/syncDefaults'
 import { isAuthSyncError, parseSyncError } from './syncErrorUtils.js'
@@ -316,12 +315,19 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
 
                       return (
                         <div className='space-y-1'>
-                          <div className='font-medium text-amber-400/90'>
+                          <div className='space-y-1 font-medium text-amber-400/90'>
                             <div>{errInfo.title}</div>
-                            <ErrorText
-                              message={errInfo.technicalDetails || errInfo.description}
-                              summary={errInfo.technicalDetails ? errInfo.description : undefined}
-                            />
+                            <div className='text-xs font-normal text-amber-200/80'>{errInfo.description}</div>
+                            {errInfo.technicalDetails && (
+                              <details className='pt-0.5 text-[11px] font-normal text-white/40'>
+                                <summary className='cursor-pointer underline underline-offset-2'>
+                                  Technical details
+                                </summary>
+                                <pre className='mt-1 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap'>
+                                  {errInfo.technicalDetails}
+                                </pre>
+                              </details>
+                            )}
                           </div>
                           <div className='flex flex-wrap items-center gap-2 text-[11px] text-white/40'>
                             {config.unsyncedRecordsCount !== undefined && config.unsyncedRecordsCount > 0 && (
@@ -395,14 +401,16 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                       </div>
                     </div>
                   }
-                  {manualSyncTechnicalDetails && (
-                    <details className='text-[11px] text-white/40'>
-                      <summary className='cursor-pointer underline underline-offset-2'>Technical details</summary>
-                      <pre className='mt-1 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap'>
-                        {manualSyncTechnicalDetails}
-                      </pre>
-                    </details>
-                  )}
+                  {manualSyncTechnicalDetails &&
+                    (config.lastSyncStatus !== 'error' ||
+                      parseSyncError(config.lastSyncMessage).technicalDetails !== manualSyncTechnicalDetails) && (
+                      <details className='text-[11px] text-white/40'>
+                        <summary className='cursor-pointer underline underline-offset-2'>Technical details</summary>
+                        <pre className='mt-1 max-h-32 overflow-auto font-mono break-words whitespace-pre-wrap'>
+                          {manualSyncTechnicalDetails}
+                        </pre>
+                      </details>
+                    )}
                 </div>
 
                 <div className='flex shrink-0 items-center gap-2 pt-0.5'>

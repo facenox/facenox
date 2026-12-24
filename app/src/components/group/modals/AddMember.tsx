@@ -645,7 +645,7 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
           <h3 className='mb-1 truncate text-xl font-semibold tracking-tight'>Add members</h3>
           <p className='flex items-center gap-1.5 text-xs font-normal text-white/65'>
             <span className='shrink-0'>{modalSubtitle}</span>
-            <Tooltip content={group.name} position='bottom'>
+            <Tooltip content={group.name} position='bottom' onlyWhenTruncated>
               <span className='inline-block max-w-[260px] truncate align-bottom font-medium text-cyan-400/80 sm:max-w-[340px]'>
                 {group.name}
               </span>
@@ -737,9 +737,9 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
             <div className='mb-4 flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200/90'>
               <AlertTriangle className='mt-0.5 size-3.5 shrink-0 text-amber-400' />
               <span>
-                Your plan includes {cloudPeopleLimit.toLocaleString()} active members. Additions still save
-                locally, and existing synced members keep syncing, but members beyond the 20% grace buffer remain
-                Desktop-only until you free seats or upgrade.
+                Your plan includes {cloudPeopleLimit.toLocaleString()} active members. Additions still save locally, and
+                existing synced members keep syncing, but members beyond the 20% grace buffer remain Desktop-only until
+                you free seats or upgrade.
               </span>
             </div>
           )}

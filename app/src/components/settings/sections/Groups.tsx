@@ -89,9 +89,7 @@ export function Groups({
       )}
       {canManage === false && (
         <div className='mt-4 flex shrink-0 flex-wrap items-center justify-between gap-2 text-xs text-white/55'>
-          <span>
-            Groups are managed in Facenox. Changes made in the dashboard sync automatically to this computer.
-          </span>
+          <span>Groups are managed in Facenox. Changes made in the dashboard sync automatically to this computer.</span>
           {isPaired && (
             <button
               type='button'

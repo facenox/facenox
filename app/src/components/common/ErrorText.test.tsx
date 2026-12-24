@@ -11,15 +11,17 @@ afterEach(() => {
 })
 
 describe('error presentation verification', () => {
-  it.each(['HTTP 500: Internal Server Error', 'TypeError: Failed to fetch', 'Backend not available'])(
-    'keeps %s collapsed with the original diagnostic intact',
-    (message) => {
-      const { container } = render(<ErrorText message={message} />)
-      expect(screen.getByText('Facenox could not complete the request.')).toBeInTheDocument()
-      expect(container.querySelector('details')).not.toHaveAttribute('open')
-      expect(container.querySelector('pre')?.textContent).toBe(message)
-    }
-  )
+  it.each([
+    'HTTP 500: Internal Server Error',
+    'TypeError: Failed to fetch',
+    'Backend not available',
+    'Upload failed: Unauthorized device token. Remote metadata pull failed on page 1 (HTTP 401).'
+  ])('keeps %s collapsed with the original diagnostic intact', (message) => {
+    const { container } = render(<ErrorText message={message} />)
+    expect(screen.getByText('Facenox could not complete the request.')).toBeInTheDocument()
+    expect(container.querySelector('details')).not.toHaveAttribute('open')
+    expect(container.querySelector('pre')?.textContent).toBe(message)
+  })
 
   it('renders HTML diagnostics as inert text', () => {
     const message = '<html><script>window.__unsafe = true</script></html>'
