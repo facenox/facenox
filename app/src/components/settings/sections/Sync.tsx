@@ -7,7 +7,7 @@ import { Modal, Spinner } from '@/components/common'
 import { ErrorText } from '@/components/common/ErrorText'
 import { Tooltip, useDialog } from '@/components/shared'
 import { DEFAULT_REMOTE_BASE_URL, DEFAULT_SYNC_INTERVAL_MINUTES, isOfficialCloudUrl } from '@/services/syncDefaults'
-import { parseSyncError } from './syncErrorUtils.js'
+import { isAuthSyncError, parseSyncError } from './syncErrorUtils.js'
 import { refreshCloudSyncConfig, useCloudSyncConfig, type RemoteSyncConfig } from '@/services/cloudSyncState'
 import { getEffectiveRemoteUrl } from '@/hooks/useCloudPairing'
 import { formatAttendanceDateTime } from '@/utils/attendanceTime'
@@ -141,6 +141,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
       await refreshCloudSyncConfig()
       if (result.success) {
         setSuccess('Sync completed.')
+      } else if (/already running\.\s*Queued for re-sync/i.test(result.message)) {
+        setSuccess('Sync queued. It will run as soon as the current sync finishes.')
       } else {
         reportManualSyncError(result.message)
       }
@@ -192,6 +194,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
     )
   }
 
+  const isAuthError = config.connected && config.lastSyncStatus === 'error' && isAuthSyncError(config.lastSyncMessage)
+
   return (
     <div className='mx-auto w-full max-w-[900px] space-y-6 px-10 pt-8 pb-10'>
       <motion.div layout transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className='overflow-hidden'>
@@ -200,7 +204,11 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
           <div className='max-w-xl min-w-0 flex-1'>
             <h3 className='flex flex-wrap items-center gap-2 text-sm font-medium text-white/90 select-none'>
               <span>
-                {config.connected ? `Connected to ${serverDisplayName}` : `Not connected to ${serverDisplayName}`}
+                {!config.connected ?
+                  `Not connected to ${serverDisplayName}`
+                : isAuthError ?
+                  `Disconnected from ${serverDisplayName}`
+                : `Connected to ${serverDisplayName}`}
               </span>
               {config.connected && (config.organizationName || config.siteName) && (
                 <span className='rounded bg-white/[0.06] px-2 py-0.5 text-[11px] font-normal text-white/60'>
@@ -209,7 +217,17 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
               )}
             </h3>
             <p className='mt-0.5 text-xs text-white/60'>
-              {config.connected ?
+              {isAuthError ?
+                <>
+                  This computer needs to be paired again to resume syncing.{' '}
+                  <button
+                    type='button'
+                    onClick={() => setShowPrivacyModal(true)}
+                    className='inline font-medium text-white/45 transition-colors hover:text-white/80 hover:underline'>
+                    Cloud sync & privacy
+                  </button>
+                </>
+              : config.connected ?
                 <>
                   Attendance records sync automatically.{' '}
                   <button
@@ -332,10 +350,10 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                           <CloudUpload className='size-3' />
                           <span>Attendance updates queued for upload</span>
                         </div>
-                      : !config.lastSyncedAt ?
-                        <div className='font-medium text-white/65'>No completed sync yet</div>
                       : config.lastSyncMessage?.includes('Retrying automatically') ?
                         <div className='font-medium text-white/65'>Retrying sync shortly</div>
+                      : !config.lastSyncedAt ?
+                        <div className='font-medium text-white/65'>No completed sync yet</div>
                       : (
                         config.unsyncedRecordsCount !== 0 ||
                         config.unsyncedSessionsCount !== 0 ||
@@ -347,7 +365,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                           <div className='flex flex-wrap items-center gap-2 font-medium text-amber-400'>
                             <span>
                               {config.deferredQuota ?
-                                `Cloud member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members) — ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally`
+                                `Cloud member limit reached (${config.deferredQuota.currentPeople} / ${config.deferredQuota.peopleLimit} members). ${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held locally.`
                               : `${config.deferredMembersCount} local ${config.deferredMembersCount === 1 ? 'member' : 'members'} held beyond Cloud limit`
                               }
                             </span>
@@ -396,15 +414,27 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                     <span>Open dashboard</span>
                     <ExternalLink className='size-3' />
                   </a>
-                  <button
-                    onClick={handleManualSync}
-                    disabled={busyAction !== null}
-                    className='flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-white/80 transition-all hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'>
-                    {busyAction === 'syncing' ?
-                      <Spinner size='xs' color='white' />
-                    : <RotateCw className='size-3' />}
-                    Sync now
-                  </button>
+                  {isAuthError ?
+                    <button
+                      type='button'
+                      onClick={() => {
+                        setClearLocalDataOnUnpair(false)
+                        setShowUnpairModal(true)
+                      }}
+                      disabled={busyAction !== null}
+                      className='flex items-center gap-1.5 rounded border border-amber-500/30 bg-amber-500/15 px-3.5 py-1.5 text-xs font-medium text-amber-200 transition-all hover:border-amber-400/50 hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-40'>
+                      Unpair & re-pair
+                    </button>
+                  : <button
+                      onClick={handleManualSync}
+                      disabled={busyAction !== null}
+                      className='flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-white/80 transition-all hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'>
+                      {busyAction === 'syncing' ?
+                        <Spinner size='xs' color='white' />
+                      : <RotateCw className='size-3' />}
+                      Sync now
+                    </button>
+                  }
                 </div>
               </div>
             }

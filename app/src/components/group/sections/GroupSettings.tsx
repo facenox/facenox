@@ -241,7 +241,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
 
   return (
     <div className='custom-scroll relative flex min-h-0 w-full flex-1 flex-col overflow-x-hidden overflow-y-auto'>
-      <div className='mx-auto w-full max-w-[900px] space-y-6 px-10 pt-8 pb-10'>
+      <div className='mx-auto flex min-h-full w-full max-w-[900px] flex-1 flex-col gap-6 px-10 pt-8 pb-10'>
         {saveError && <ErrorMessage message={saveError} />}
         <div className='overflow-hidden'>
           <div className='pt-6 pb-2'>
@@ -286,7 +286,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 2 }}
                       transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}>
-                      {attendanceMode === 'attendance' && 'Marks a member present on the first valid scan.'}
+                      {attendanceMode === 'attendance' && 'Marks a member present on their first scan each day.'}
                       {attendanceMode === 'work_hours' && 'Records Time in and Time out from member scans.'}
                       {attendanceMode === 'visits' && 'Records each visit separately.'}
                     </motion.div>
@@ -430,7 +430,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                             title='Time in & time out'
                             description='Records Time in and Time out from member scans.'
                             details={[
-                              'The first valid scan records Time in.',
+                              'The first scan records Time in.',
                               'The next eligible scan records Time out after the minimum time below.',
                               'After Time out, additional scans are ignored until the next day.',
                               'Calculates total hours between Time in and Time out.',
@@ -585,7 +585,7 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
 
         <span className='sr-only'>Danger zone toggle</span>
         {/* Danger Zone */}
-        <section className='relative flex w-full flex-col items-center overflow-hidden pt-8 pb-2'>
+        <section className='relative mt-auto flex w-full flex-col items-center overflow-hidden pt-8 pb-2'>
           {/* Sleek fading gradient divider to match the centered design */}
           <div className='absolute top-0 right-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-rose-500/20 to-transparent' />
           {/* Sleek centered trigger */}

@@ -10,7 +10,7 @@ import { Attendance } from '@/components/settings/sections/Attendance'
 import { About } from '@/components/settings/sections/About'
 import { Sync } from '@/components/settings/sections/Sync'
 import { hasSavedCloudPairing, useCloudSyncConfig } from '@/services/cloudSyncState'
-import { isNetworkSyncError, isQuotaSyncError } from '@/components/settings/sections/syncErrorUtils'
+import { isAuthSyncError, isNetworkSyncError, isQuotaSyncError } from '@/components/settings/sections/syncErrorUtils'
 import { AntiSpoofDetectionModal } from '@/components/settings/AntiSpoofDetectionModal'
 import { AuditLogExportModal } from '@/components/settings/AuditLogExportModal'
 import { GroupPanel, type GroupSection } from '@/components/group'
@@ -401,11 +401,13 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
               : !queueCountsKnown ? 'border-white/15 bg-white/[0.04] text-white/60'
               : !syncConfig.lastSyncedAt ? 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300'
               : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
+            const isAuth = hasError && isAuthSyncError(syncConfig.credentialError || syncConfig.lastSyncMessage)
             const badgeLabel =
               hasError ?
                 isOffline ? 'Offline'
                 : isQuota ? 'Plan limit'
-                : 'Sync paused'
+                : isAuth ? 'Re-pair required'
+                : 'Sync failed'
               : isRetrying ? 'Retrying'
               : pendingUpdates > 0 ? 'Sync pending'
               : !queueCountsKnown ? 'Status unavailable'

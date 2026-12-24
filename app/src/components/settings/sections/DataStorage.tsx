@@ -263,7 +263,7 @@ export function DataStorage({
     <motion.div
       layout='position'
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className='mx-auto flex w-full max-w-[900px] flex-col space-y-16 px-10 pt-8 pb-20'>
+      className='mx-auto flex w-full max-w-[900px] flex-col gap-16 px-10 pt-8 pb-12'>
       {/* Statistics Overview */}
       <section>
         <DatabaseStats
@@ -669,19 +669,17 @@ export function DataStorage({
 
       <span className='sr-only'>Danger zone toggle</span>
       {/* Danger Zone */}
-      <motion.section
-        layout='position'
-        className='relative flex w-full flex-col items-center overflow-hidden pt-8 pb-2'>
+      <motion.section layout='position' className='relative flex w-full shrink-0 flex-col items-center pt-8 pb-2'>
         {/* Sleek fading gradient divider to match the centered design */}
         <div className='absolute top-0 right-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-rose-500/20 to-transparent' />
         {/* Sleek centered trigger */}
         <button
           onClick={() => setIsDangerZoneOpen(!isDangerZoneOpen)}
           className='group flex items-center gap-2.5 rounded-md border-0 bg-transparent px-5 py-2 text-[11px] font-extrabold tracking-[0.2em] text-rose-500/40 uppercase shadow-none transition-all duration-300 outline-none hover:bg-rose-500/[0.04] hover:text-rose-400 focus:outline-none active:scale-95'>
-          <AlertTriangle className='size-2.5 opacity-60 transition-transform group-hover:scale-110' />
+          <AlertTriangle className='size-3 opacity-60 transition-transform group-hover:scale-110' />
           <span>Danger zone</span>
           <motion.span animate={{ rotate: isDangerZoneOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-            <ChevronDown className='size-2.5 opacity-50' />
+            <ChevronDown className='size-3 opacity-50' />
           </motion.span>
         </button>
 

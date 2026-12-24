@@ -299,7 +299,7 @@ async function completePendingMismatchPairing(expectedRemoteBaseUrl: string) {
     message:
       initialSyncResult.success ?
         'Device connected and initial sync completed.'
-      : 'Device connected, but the initial sync failed. Check the sync log for details.'
+      : 'Device connected, but the initial sync failed. Open Cloud sync settings to retry.'
   }
 }
 
@@ -562,7 +562,7 @@ export function registerSyncHandlers() {
           message:
             initialSyncResult.success ?
               'Device connected and initial sync completed.'
-            : 'Device connected, but the initial sync failed. Check the sync log for details.'
+            : 'Device connected, but the initial sync failed. Open Cloud sync settings to retry.'
         }
       } catch (error) {
         state.mainWindow?.webContents.send('sync:data-changed')
@@ -788,7 +788,7 @@ export function registerSyncHandlers() {
             message:
               initialSyncResult.success ?
                 'Device connected and initial sync completed.'
-              : 'Device connected, but the initial sync failed. Check the sync log for details.'
+              : 'Device connected, but the initial sync failed. Open Cloud sync settings to retry.'
           }
         }
 

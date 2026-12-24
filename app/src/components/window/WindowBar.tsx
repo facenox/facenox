@@ -15,7 +15,7 @@ import {
 import { Tooltip } from '@/components/shared'
 import { updaterService } from '@/services'
 import { hasSavedCloudPairing, useCloudSyncConfig } from '@/services/cloudSyncState'
-import { isNetworkSyncError, isQuotaSyncError } from '@/components/settings/sections/syncErrorUtils'
+import { isAuthSyncError, isNetworkSyncError, isQuotaSyncError } from '@/components/settings/sections/syncErrorUtils'
 import type { UpdateInfo } from '@/types/updater'
 import { Modal, Spinner } from '@/components/common'
 import { useUIStore } from '@/components/main/stores/uiStore'
@@ -360,10 +360,14 @@ export default function WindowBar() {
                 tooltipContent =
                   'Offline: Attendance continues working locally and will sync when back online. Click to open Cloud sync.'
               } else {
+                const isAuth = isAuthSyncError(syncConfig.credentialError || syncConfig.lastSyncMessage)
                 badgeBorderClass = 'text-amber-400/90 hover:bg-amber-500/10 hover:text-amber-300'
                 StatusIcon = AlertTriangle
                 iconColor = 'text-amber-400'
-                statusText = isQuota ? 'Plan limit reached' : 'Sync paused'
+                statusText =
+                  isQuota ? 'Plan limit reached'
+                  : isAuth ? 'Re-pair required'
+                  : 'Sync failed'
 
                 const cleanMsg = (
                   syncConfig.credentialError ||
@@ -373,11 +377,13 @@ export default function WindowBar() {
                   .replace(/^Sync failed on chunk \d+\/\d+:\s*/i, '')
                   .replace(/^Sync rejected:\s*/i, '')
                   .replace(/^Error:\s*/i, '')
+                  .replace(/\.{2,}/g, '.')
 
                 tooltipContent =
-                  isQuota ?
-                    'Plan limit reached: Active members exceed your Cloud plan. Click to open Cloud sync.'
-                  : `Sync paused: ${cleanMsg} Click to open Cloud sync.`
+                  isQuota ? 'Plan limit reached: Active members exceed your Cloud plan. Click to open Cloud sync.'
+                  : isAuth ?
+                    'Re-pair required: This computer is no longer authorized to sync. Click to open Cloud sync.'
+                  : `Sync failed: ${cleanMsg} Click to open Cloud sync.`
               }
             }
 

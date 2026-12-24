@@ -66,7 +66,7 @@ export function ClockHealth({
     : timeHealthState.error ? timeHealthState.error
     : timeHealthState.loading ? 'Checking clock status…'
     : timeHealthStatus === 'drift_detected' ?
-      "The attendance clock differs from network time. Check this computer's date and time settings."
+      "The clock differs from network time. Check this computer's date and time settings."
     : timeHealthStatus === 'verified' ? 'No significant clock difference detected.'
     : timeHealthStatus === 'offline' ? 'Network time is unavailable. The online check could not be completed.'
     : timeHealthStatus === 'not_checked' ?
@@ -86,25 +86,25 @@ export function ClockHealth({
               <div className='text-sm font-medium text-white/90'>Timezone</div>
               <InfoPopover
                 title='Timezone'
-                description="Keeps attendance times consistent when this computer's timezone changes."
+                description="Keeps recorded times consistent when this computer's timezone changes."
                 details={[
                   'Reports, exports, and manual corrections use this timezone.',
                   cloudConfigStatus !== 'ready' ?
                     'Cloud management status must load before this setting can be changed.'
                   : isPaired ? 'Your Cloud location manages this setting. Change it in Facenox Cloud → Locations.'
-                  : 'Change this only when the attendance location moves to another timezone.'
+                  : 'Change this only when this location moves to another timezone.'
                 ]}
                 side='right'
               />
             </div>
             <div className='text-xs font-normal text-white/65'>
               {cloudConfigStatus === 'loading' ?
-                'Loading attendance location…'
+                'Loading location…'
               : cloudConfigStatus === 'error' ?
                 'Cloud management status unavailable.'
               : isPaired ?
                 'Managed in Facenox Cloud → Locations.'
-              : 'Pinned to this attendance location.'}
+              : 'Pinned to this location.'}
             </div>
             {cloudConfigStatus === 'error' && (
               <button
@@ -137,10 +137,10 @@ export function ClockHealth({
               <h4 className='text-[15px] font-semibold text-white/90'>System clock</h4>
               <InfoPopover
                 title='System clock verification'
-                description="Checks the clock used for attendance against network time and this computer's clock."
+                description="Checks this computer's clock against network time."
                 details={[
                   'Facenox tracks elapsed time while running to reduce the effect of manual clock changes.',
-                  'Warnings identify detected clock differences or timestamps earlier than recorded attendance.',
+                  'Warnings identify detected clock differences or timestamps earlier than recorded entries.',
                   'Only Check now contacts Google, Cloudflare, or Microsoft to read a public HTTP time header.',
                   'The request does not include attendance records or biometric data.'
                 ]}

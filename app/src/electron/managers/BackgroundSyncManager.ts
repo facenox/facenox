@@ -418,7 +418,9 @@ export class BackgroundSyncManager {
     if (typeof policy.faceTemplateSync === 'boolean') {
       persistentStore.set('sync.policy.faceTemplateSync', policy.faceTemplateSync)
       if (!policy.faceTemplateSync) {
-        clearSecret('sync.encryptionKey')
+        void Promise.resolve(clearSecret('sync.encryptionKey')).catch((err) => {
+          console.warn('[Sync] Failed to clear encryption key:', err)
+        })
       }
     }
 
@@ -471,6 +473,12 @@ export class BackgroundSyncManager {
             })
 
             if (!res.ok) {
+              if (res.status === 401) {
+                console.warn('[Ably] Device token unauthorized (HTTP 401); pausing realtime listener.')
+                this.teardownRealtimeListener()
+                callback('Unauthorized device token (HTTP 401)', null)
+                return
+              }
               throw new Error(`Ably token request failed: HTTP ${res.status}`)
             }
 
@@ -737,7 +745,16 @@ export class BackgroundSyncManager {
         signal: AbortSignal.timeout(10000)
       })
 
-      if (!response.ok) return
+      if (!response.ok) {
+        if (response.status === 401) {
+          console.warn('[RemoteMgmt] Command polling received HTTP 401; stopping command poll timer.')
+          if (this.commandTimer) {
+            clearInterval(this.commandTimer)
+            this.commandTimer = null
+          }
+        }
+        return
+      }
 
       const { commands } = (await response.json()) as { commands: DeviceCommand[] }
       if (!commands || commands.length === 0) return
@@ -1578,7 +1595,7 @@ export class BackgroundSyncManager {
       const pull = await this.pullMetadata(acknowledged, applyPolicy)
       const success = !pushError && !keyError && pull.success
       const message = [
-        pushError ? `Upload failed: ${pushError}.`
+        pushError ? `Upload failed: ${pushError.replace(/\.+$/, '')}.`
         : pullOnly ? 'Cloud updates downloaded.'
         : deferredCount > 0 ?
           `Snapshot synced (${deferredCount} local ${deferredCount === 1 ? 'member' : 'members'} held beyond Cloud quota).`
@@ -1589,6 +1606,7 @@ export class BackgroundSyncManager {
           `${conflicts} concurrent changes kept the Cloud revision. Local directory details are recorded in the audit log.`
         : ''
       ]
+        .map((part) => part.trim())
         .filter(Boolean)
         .join(' ')
       if (pullOnly && hadPendingOrRejectedUpload && pull.success) {

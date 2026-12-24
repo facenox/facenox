@@ -278,7 +278,7 @@ function EmptyTableState({
         search ? `No records matched "${search}"`
         : statusFilter && statusFilter !== 'all' ?
           `No records match the "${statusFilter}" filter.`
-        : 'There are no attendance records for this period.'
+        : 'No records for this period.'
       }
       icon={
         search ? <Ghost className='size-8' />

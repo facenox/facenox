@@ -64,10 +64,12 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
 
     // Changing to a valid value
     fireEvent.change(input, { target: { value: '7' } })
+    fireEvent.blur(input)
     expect(onDataRetentionChange).toHaveBeenCalledWith(7)
 
     // Changing beyond cloud window does NOT clamp local retention
     fireEvent.change(input, { target: { value: '60' } })
+    fireEvent.blur(input)
     expect(onDataRetentionChange).toHaveBeenCalledWith(60)
   })
 
@@ -83,7 +85,7 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
 
     expect(
       screen.getByText(
-        `Delete local attendance records older than ${days} ${days === 1 ? 'day' : 'days'} automatically. Member profiles and enrolled face data are unchanged.`
+        `Delete local records older than ${days} ${days === 1 ? 'day' : 'days'} automatically. Member profiles and enrolled face data are unchanged.`
       )
     ).toBeInTheDocument()
   })
@@ -108,7 +110,7 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
     const switchEl = screen.getByRole('switch', { name: 'Retention policy' })
     expect(switchEl).toHaveAttribute('aria-checked', 'false')
     expect(
-      screen.getByText('Automatic cleanup is off. Local attendance records are kept until you delete them.')
+      screen.getByText('Automatic cleanup is off. Local records are kept until you delete them.')
     ).toBeInTheDocument()
 
     fireEvent.click(switchEl)
@@ -174,7 +176,7 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
     expect(screen.queryByText(/Cloud Data Retention/i)).not.toBeInTheDocument()
     expect(screen.queryByText('Standalone')).not.toBeInTheDocument()
     expect(
-      screen.getByText('Automatic cleanup is off. Local attendance records are kept until you delete them.')
+      screen.getByText('Automatic cleanup is off. Local records are kept until you delete them.')
     ).toBeInTheDocument()
     const switchEl = screen.getByRole('switch', { name: 'Retention policy' })
     expect(switchEl).toHaveAttribute('aria-checked', 'false')
@@ -203,6 +205,7 @@ describe('Attendance Retention Policy (Unified Constrained Control)', () => {
     // Custom input
     const input = screen.getByLabelText('Custom retention days') as HTMLInputElement
     fireEvent.change(input, { target: { value: '45' } })
+    fireEvent.blur(input)
     expect(onDataRetentionChange).toHaveBeenCalledWith(45)
 
     // Toggling switch off

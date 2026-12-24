@@ -249,5 +249,7 @@ contextBridge.exposeInMainWorld('facenoxElectron', {
   openDataDir: () => ipcRenderer.invoke('system:open-data-dir'),
   openInstallDir: () => ipcRenderer.invoke('system:open-install-dir'),
   openLogFile: () => ipcRenderer.invoke('system:open-log-file'),
+  getOpenAtLogin: () => ipcRenderer.invoke('system:get-open-at-login'),
+  setOpenAtLogin: (enabled: boolean) => ipcRenderer.invoke('system:set-open-at-login', enabled),
   onAppReady: () => ipcRenderer.send('app:ready')
 })

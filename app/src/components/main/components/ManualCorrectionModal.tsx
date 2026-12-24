@@ -34,7 +34,7 @@ export function ManualCorrectionModal({ isOpen, record, displayName, onClose, on
   const handleSubmit = async () => {
     if (!trimmedReason || isSubmitting) {
       if (!trimmedReason) {
-        setError('Enter a reason before voiding this attendance entry.')
+        setError('Enter a reason before voiding this entry.')
       }
       return
     }
@@ -65,7 +65,7 @@ export function ManualCorrectionModal({ isOpen, record, displayName, onClose, on
         }
       }
 
-      setSuccess(`${displayName} attendance entry voided`)
+      setSuccess(`${displayName} entry voided`)
       await Promise.resolve(onVoided())
 
       // Refresh Overview cache so Activity Log shows up-to-date data immediately
@@ -76,7 +76,7 @@ export function ManualCorrectionModal({ isOpen, record, displayName, onClose, on
 
       handleClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to void attendance entry.')
+      setError(err instanceof Error ? err.message : 'Failed to void entry.')
     } finally {
       setIsSubmitting(false)
     }
@@ -90,7 +90,7 @@ export function ManualCorrectionModal({ isOpen, record, displayName, onClose, on
       }}
       title={
         <div>
-          <h3 className='text-base font-semibold text-white'>Void attendance</h3>
+          <h3 className='text-base font-semibold text-white'>Void entry</h3>
           <p className='mt-0.5 text-xs text-white/40'>
             Voiding entry for <span className='font-medium text-white/60'>{displayName}</span>
           </p>
@@ -103,7 +103,7 @@ export function ManualCorrectionModal({ isOpen, record, displayName, onClose, on
             <label className='text-[10px] font-bold tracking-wide text-white/55 uppercase'>Reason required</label>
             <InfoPopover
               title='Reason required'
-              description='Add a short note explaining why this attendance entry should be voided.'
+              description='Add a short note explaining why this entry should be voided.'
               side='top'
             />
           </div>

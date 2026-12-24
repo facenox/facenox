@@ -103,7 +103,7 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
       title={
         <div>
           <h3 className='text-xl font-semibold'>Edit group</h3>
-          <p className='mt-1 text-xs font-normal text-white/65'>Update name and attendance schedule for this group</p>
+          <p className='mt-1 text-xs font-normal text-white/65'>Update name and schedule for this group</p>
         </div>
       }
       maxWidth='md'>

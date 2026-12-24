@@ -176,8 +176,8 @@ export function Display({
       key: 'showDetectionPanel' as keyof QuickSettings,
       label: 'Live recognition results',
       descriptions: {
-        on: 'Show live recognition results below the attendance list.',
-        off: 'Hide live results to give attendance records full height.'
+        on: 'Show live recognition results below the records list.',
+        off: 'Hide live results to give records full height.'
       }
     }
   ]

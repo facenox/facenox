@@ -309,19 +309,7 @@ export function Members({
   )
 
   const isSearchExpanded = memberSearch.trim().length > 0 || isSearchFocused || shouldKeepExpanded
-  const dropdownWidthClass =
-    enrollmentFilter === 'all' ? 'w-[68px]'
-    : enrollmentFilter === 'enrolled' ? 'w-[112px]'
-    : 'w-[138px]'
-
-  const searchBarMaxWidthClass =
-    isSearchExpanded ?
-      enrollmentFilter === 'all' ? 'max-w-[280px]'
-      : enrollmentFilter === 'enrolled' ? 'max-w-[324px]'
-      : 'max-w-[350px]'
-    : enrollmentFilter === 'all' ? 'max-w-[260px]'
-    : enrollmentFilter === 'enrolled' ? 'max-w-[304px]'
-    : 'max-w-[330px]'
+  const inputWidthClass = isSearchExpanded ? 'w-[224px]' : 'w-[196px]'
 
   return (
     <div ref={outerRef} className='relative flex h-full w-full flex-col overflow-hidden'>
@@ -552,9 +540,8 @@ export function Members({
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.14, ease: 'easeOut' }}
                   className='flex h-9 items-center justify-between gap-4'>
-                  <div
-                    className={`group/bar flex w-full items-center transition-all duration-300 ease-out ${searchBarMaxWidthClass}`}>
-                    <div className='relative flex-1'>
+                  <div className='group/bar inline-flex items-center'>
+                    <div className={`relative shrink-0 transition-[width] duration-300 ease-out ${inputWidthClass}`}>
                       <Search className='absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-white/25 transition-colors group-focus-within/bar:text-white/45' />
                       <input
                         type='search'
@@ -594,7 +581,7 @@ export function Members({
                         menuWidth={160}
                         align='right'
                         onOpenChange={handleDropdownOpenChange}
-                        buttonClassName={`h-9 !bg-white/5 !border-white/5 group-focus-within/bar:!border-white/20 border-l-0 rounded-l-none rounded-r-lg px-3 ${dropdownWidthClass} text-[11px] font-bold tracking-wider text-white hover:!bg-white/[0.08] hover:!border-white/10 focus:!border-white/20 focus:!bg-white/[0.08] transition-all duration-300`}
+                        buttonClassName='h-9 w-auto whitespace-nowrap !bg-white/5 !border-white/5 group-focus-within/bar:!border-white/20 border-l-0 rounded-l-none rounded-r-lg px-3 text-[11px] font-bold tracking-wider text-white hover:!bg-white/[0.08] hover:!border-white/10 focus:!border-white/20 focus:!bg-white/[0.08] transition-all duration-300'
                         optionClassName='text-[11px] font-bold tracking-wider'
                         iconClassName='text-[10px]'
                       />

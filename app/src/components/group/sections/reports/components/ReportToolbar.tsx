@@ -233,14 +233,13 @@ export function ReportToolbar({
   }, [startDate, endDate, attendanceTimeZone])
 
   const isSearchExpanded = search.trim().length > 0 || isSearchFocused || shouldKeepExpanded
-  const searchBarMaxWidthClass = isSearchExpanded ? 'max-w-[340px]' : 'max-w-[320px]'
+  const inputWidthClass = isSearchExpanded ? 'w-[264px]' : 'w-[236px]'
 
   return (
     <div className='flex flex-wrap items-center justify-between gap-4 pb-3'>
       <div className='flex min-w-0 flex-1 flex-wrap items-center gap-3'>
-        <div
-          className={`group/bar flex w-full items-center transition-all duration-300 ease-out ${searchBarMaxWidthClass}`}>
-          <div className='relative flex-1'>
+        <div className='group/bar inline-flex items-center'>
+          <div className={`relative shrink-0 transition-[width] duration-300 ease-out ${inputWidthClass}`}>
             <Search className='absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-white/25 transition-colors group-focus-within/bar:text-white/45' />
             <input
               type='search'
@@ -351,16 +350,16 @@ export function ReportToolbar({
                     </div>
                     {isLimitedWindow && (
                       <p className='mt-2 text-[10px] leading-relaxed text-white/50'>
-                        Kiosk shows the last {maxReportDays} {maxReportDays === 1 ? 'day' : 'days'} on this plan.{' '}
+                        Shows the last {maxReportDays} {maxReportDays === 1 ? 'day' : 'days'} on this plan.{' '}
                         {billingUrl ?
                           <button
                             type='button'
                             onClick={() => window.open(billingUrl, '_blank', 'noopener,noreferrer')}
-                            className='font-semibold text-amber-300 underline underline-offset-2 hover:text-amber-200'>
-                            Upgrade in Cloud
+                            className='font-semibold text-cyan-400 underline underline-offset-2 hover:text-cyan-300'>
+                            Upgrade
                           </button>
                         : 'Open Facenox Cloud'}{' '}
-                        for extended history.
+                        for longer history.
                       </p>
                     )}
                     <button

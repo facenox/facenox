@@ -1,5 +1,6 @@
 export interface ParsedSyncError {
   isPlanQuota: boolean
+  isAuthError: boolean
   title: string
   description: string
   technicalDetails?: string
@@ -7,6 +8,13 @@ export interface ParsedSyncError {
   peopleLimit?: number
   actionUrl?: string
   actionLabel?: string
+}
+
+const AUTH_ERROR_PATTERN =
+  /HTTP\s*401|unauthorized device(?: token)?|invalid device token|no longer paired or authorized|device (?:is )?(?:unpaired|revoked)/i
+
+export function isAuthSyncError(err?: string | null): boolean {
+  return Boolean(err && AUTH_ERROR_PATTERN.test(err))
 }
 
 export function isOfflineError(err: string | null): boolean {
@@ -57,7 +65,8 @@ export function parseSyncError(err: string | null): ParsedSyncError {
   if (!err) {
     return {
       isPlanQuota: false,
-      title: 'Sync paused',
+      isAuthError: false,
+      title: 'Sync failed',
       description: 'Unable to complete sync.'
     }
   }
@@ -70,6 +79,7 @@ export function parseSyncError(err: string | null): ParsedSyncError {
 
     return {
       isPlanQuota: true,
+      isAuthError: false,
       title: 'Plan member limit reached',
       description:
         currentPeople && peopleLimit ?
@@ -86,6 +96,7 @@ export function parseSyncError(err: string | null): ParsedSyncError {
   if (err.includes('<!DOCTYPE') || err.includes('<html') || err.includes('<head')) {
     return {
       isPlanQuota: false,
+      isAuthError: false,
       title: 'Unexpected server response',
       description: formatErrorMessage(err),
       technicalDetails: err
@@ -97,7 +108,18 @@ export function parseSyncError(err: string | null): ParsedSyncError {
     .replace(/^Snapshot synced\.\s*/i, '')
     .replace(/^Cloud updates downloaded\.\s*/i, '')
     .replace(/^Pulled \d+ groups?, \d+ members\.(?: Imported \d+ face templates\.)?\s*/i, '')
+    .replace(/\.{2,}/g, '.')
     .trim()
+
+  if (isAuthSyncError(withoutTelemetry)) {
+    return {
+      isPlanQuota: false,
+      isAuthError: true,
+      title: 'Re-pair required',
+      description: 'This computer is no longer authorized to sync with Facenox Cloud. Unpair it and pair it again.',
+      technicalDetails: withoutTelemetry
+    }
+  }
 
   if (
     /aborted due to timeout/i.test(withoutTelemetry) ||
@@ -106,6 +128,7 @@ export function parseSyncError(err: string | null): ParsedSyncError {
   ) {
     return {
       isPlanQuota: false,
+      isAuthError: false,
       title: 'Connection to Cloud timed out',
       description:
         'Cloud took too long to respond. Sync will retry automatically; attendance continues working offline.',
@@ -116,13 +139,15 @@ export function parseSyncError(err: string | null): ParsedSyncError {
   if (isOfflineError(withoutTelemetry)) {
     return {
       isPlanQuota: false,
-      title: 'Offline, sync paused',
+      isAuthError: false,
+      title: 'Offline',
       description: 'No internet connection. Attendance continues working locally and updates will sync once online.',
       technicalDetails: withoutTelemetry
     }
   }
 
   const cleaned = withoutTelemetry
+    .replace(/^Upload failed:\s*/i, '')
     .replace(/^Sync failed on chunk \d+\/\d+:\s*/i, '')
     .replace(/^Sync rejected:\s*/i, '')
     .replace(/^Error:\s*/i, '')
@@ -130,7 +155,8 @@ export function parseSyncError(err: string | null): ParsedSyncError {
 
   return {
     isPlanQuota: false,
-    title: 'Sync paused',
+    isAuthError: false,
+    title: 'Sync failed',
     description: cleaned || 'An unexpected error occurred during sync.'
   }
 }

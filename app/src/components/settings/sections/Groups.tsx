@@ -44,7 +44,7 @@ export function Groups({
       {groups.length > 0 && (
         <div className='flex shrink-0 flex-wrap items-center justify-between gap-3'>
           <div
-            className={`group/bar relative w-full transition-all duration-300 ease-out motion-reduce:transition-none ${searchFocused || query.trim() ? 'max-w-[190px]' : 'max-w-[170px]'}`}>
+            className={`group/bar relative shrink-0 transition-[width] duration-300 ease-out motion-reduce:transition-none ${searchFocused || query.trim() ? 'w-[196px]' : 'w-[168px]'}`}>
             <Search
               aria-hidden='true'
               className='absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-white/25 transition-colors group-focus-within/bar:text-white/45'

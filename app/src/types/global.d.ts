@@ -64,6 +64,10 @@ declare global {
     openDataDir: () => Promise<{ success: boolean; path: string; error?: string }>
     openInstallDir: () => Promise<{ success: boolean; path: string }>
     openLogFile: () => Promise<{ success: boolean; path: string; error?: string }>
+    getOpenAtLogin: () => Promise<{ supported: boolean; openAtLogin: boolean }>
+    setOpenAtLogin: (
+      enabled: boolean
+    ) => Promise<{ success: boolean; supported: boolean; openAtLogin: boolean; error?: string }>
     onAppReady: () => void
   }
 

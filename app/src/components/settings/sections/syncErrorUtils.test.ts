@@ -54,14 +54,27 @@ describe('syncErrorUtils', () => {
       expect(parsed.technicalDetails).toBe('Face sync needs attention: The operation was aborted due to timeout')
     })
 
-    it('softens offline and generic failures instead of alarming phrasing', () => {
+    it('classifies offline, auth, and generic failures clearly without saying Sync paused', () => {
       const offline = parseSyncError('TypeError: fetch failed')
-      expect(offline.title).toBe('Offline, sync paused')
+      expect(offline.title).toBe('Offline')
       expect(offline.description).toContain('Attendance continues working locally')
 
-      const generic = parseSyncError('Sync rejected: Invalid device token')
-      expect(generic.title).toBe('Sync paused')
-      expect(generic.description).toBe('Invalid device token')
+      const auth = parseSyncError(
+        'Upload failed: Unauthorized device token.. Remote metadata pull failed on page 1 (HTTP 401).'
+      )
+      expect(auth.isAuthError).toBe(true)
+      expect(auth.title).toBe('Re-pair required')
+      expect(auth.description).toContain('Unpair it and pair it again')
+      expect(auth.technicalDetails).not.toContain('..')
+
+      const unavailable = parseSyncError('This device is no longer paired or authorized.')
+      expect(unavailable.isAuthError).toBe(true)
+      expect(unavailable.title).toBe('Re-pair required')
+
+      const generic = parseSyncError('Sync rejected: Server unavailable')
+      expect(generic.isAuthError).toBe(false)
+      expect(generic.title).toBe('Sync failed')
+      expect(generic.description).toBe('Server unavailable')
     })
   })
 })

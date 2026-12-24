@@ -118,14 +118,7 @@ export function Overview({ group, members, onAddMember }: OverviewProps) {
     : dateFilter === 'yesterday' ? 'w-[120px]'
     : 'w-[130px]'
 
-  const searchBarMaxWidthClass =
-    isSearchExpanded ?
-      dateFilter === 'today' ? 'max-w-[280px]'
-      : dateFilter === 'yesterday' ? 'max-w-[300px]'
-      : 'max-w-[310px]'
-    : dateFilter === 'today' ? 'max-w-[260px]'
-    : dateFilter === 'yesterday' ? 'max-w-[280px]'
-    : 'max-w-[290px]'
+  const inputWidthClass = isSearchExpanded ? 'w-[208px]' : 'w-[180px]'
 
   const { start, end } = useMemo(() => getDateRange(dateFilter, attendanceTimeZone), [dateFilter, attendanceTimeZone])
   const cacheKey = `${start}_${end}`
@@ -274,7 +267,7 @@ export function Overview({ group, members, onAddMember }: OverviewProps) {
               disabled={!(group.settings?.late_threshold_enabled ?? false)}
               tooltipText={
                 <span>
-                  Members whose first valid scan was after the scheduled start time and grace period today.{' '}
+                  Members whose first scan was after the scheduled start time and grace period today.{' '}
                   <span className='text-white/65'>Resets at midnight.</span>
                 </span>
               }
@@ -319,9 +312,8 @@ export function Overview({ group, members, onAddMember }: OverviewProps) {
           </div>
 
           <div className='flex shrink-0 items-center gap-2'>
-            <div
-              className={`group/bar flex w-full items-center transition-all duration-300 ease-out ${searchBarMaxWidthClass}`}>
-              <div className='relative flex-1'>
+            <div className='group/bar inline-flex items-center'>
+              <div className={`relative shrink-0 transition-[width] duration-300 ease-out ${inputWidthClass}`}>
                 <Search className='absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-white/25 transition-colors group-focus-within/bar:text-white/45' />
                 <input
                   type='text'

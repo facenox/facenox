@@ -44,6 +44,38 @@ export function Attendance({
   const [copiedKey, setCopiedKey] = useState(false)
   const [showRecoveryKey, setShowRecoveryKey] = useState(false)
   const [confirmRegenerate, setConfirmRegenerate] = useState(false)
+  const [openAtLogin, setOpenAtLogin] = useState(false)
+  const [openAtLoginSupported, setOpenAtLoginSupported] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    window.facenoxElectron
+      ?.getOpenAtLogin?.()
+      .then((res) => {
+        if (!active || !res) return
+        setOpenAtLoginSupported(res.supported)
+        setOpenAtLogin(res.openAtLogin)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleOpenAtLoginChange = async (checked: boolean) => {
+    const previous = openAtLogin
+    setOpenAtLogin(checked)
+    try {
+      const res = await window.facenoxElectron?.setOpenAtLogin?.(checked)
+      if (!res?.success) {
+        setOpenAtLogin(previous)
+        return
+      }
+      setOpenAtLogin(res.openAtLogin)
+    } catch {
+      setOpenAtLogin(previous)
+    }
+  }
   const [retentionInput, setRetentionInput] = useState<string | null>(null)
   const [retentionSaveError, setRetentionSaveError] = useState<string | null>(null)
   const [isRetentionCapped, setIsRetentionCapped] = useState(false)
@@ -193,6 +225,51 @@ export function Attendance({
         </div>
 
         <div className='py-2'>
+          {/* Open on startup */}
+          {openAtLoginSupported && (
+            <>
+              <div className='flex items-center gap-4 py-4'>
+                <div className='min-w-0 flex-1'>
+                  <div className='flex items-center gap-1.5'>
+                    <div className='text-sm font-medium text-white/90'>Open on startup</div>
+                    <InfoPopover
+                      title='Open on startup'
+                      description='Launch Facenox automatically when you sign in to this computer.'
+                      details={[
+                        'Use this on dedicated kiosk computers.',
+                        'Works best when paired with Auto-start scanning.'
+                      ]}
+                      side='right'
+                    />
+                  </div>
+                  <div className='relative min-h-4'>
+                    <AnimatePresence mode='wait'>
+                      <motion.div
+                        key={openAtLogin ? 'startup-on' : 'startup-off'}
+                        initial={{ opacity: 0, y: -2 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 2 }}
+                        transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
+                        className='text-xs font-normal text-white/65'>
+                        {openAtLogin ?
+                          'Open Facenox automatically when you sign in.'
+                        : 'Keep Facenox closed on startup until manually opened.'}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                <Switch
+                  checked={openAtLogin}
+                  onChange={(checked) => void handleOpenAtLoginChange(checked)}
+                  ariaLabel='Open on startup'
+                />
+              </div>
+
+              <div className='h-px w-full bg-white/8' />
+            </>
+          )}
+
           {/* Auto-start Scanning on Launch */}
           <div className='flex items-center gap-4 py-4'>
             <div className='min-w-0 flex-1'>
@@ -201,7 +278,7 @@ export function Attendance({
                 <InfoPopover
                   title='Auto-start scanning'
                   description='Start the camera and face recognition automatically when Facenox opens.'
-                  details={['Use this on computers dedicated to recording attendance.', 'Requires a connected camera.']}
+                  details={['Use this on dedicated kiosk computers.', 'Requires a connected camera.']}
                   side='right'
                 />
               </div>
@@ -215,8 +292,8 @@ export function Attendance({
                     transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
                     className='text-xs font-normal text-white/65'>
                     {autoStartScan ?
-                      'Start scanning automatically when the application launches.'
-                    : 'Keep scanner idle on startup until manually started.'}
+                      'Start scanning automatically when Facenox opens.'
+                    : 'Keep scanner idle when Facenox opens until manually started.'}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -376,11 +453,11 @@ export function Attendance({
                   <div className='text-sm font-medium text-white/90'>Retention policy</div>
                   <InfoPopover
                     title='Retention policy'
-                    description='Choose how many days of local attendance records to keep.'
+                    description='Choose how many days of local records to keep.'
                     details={[
                       'Older records are removed when the local service starts. Member profiles, groups, and face templates are unchanged.',
                       'Turning this on starts with a 90-day local cutoff.',
-                      'Turning this off preserves local attendance records until you delete them.',
+                      'Turning this off preserves local records until you delete them.',
                       ...(isPaired && cloudCeiling ?
                         [
                           `Cloud history is separate. Your plan provides access to ${cloudCeiling} ${cloudCeiling === 1 ? 'day' : 'days'} online.`
@@ -401,12 +478,12 @@ export function Attendance({
                       className='text-xs font-normal text-white/65'>
                       {(() => {
                         if (effectiveDays <= 0) {
-                          return 'Automatic cleanup is off. Local attendance records are kept until you delete them.'
+                          return 'Automatic cleanup is off. Local records are kept until you delete them.'
                         }
 
                         const timeStr = `${effectiveDays} ${effectiveDays === 1 ? 'day' : 'days'}`
 
-                        return `Delete local attendance records older than ${timeStr} automatically. Member profiles and enrolled face data are unchanged.`
+                        return `Delete local records older than ${timeStr} automatically. Member profiles and enrolled face data are unchanged.`
                       })()}
                     </motion.div>
                   </AnimatePresence>
@@ -554,7 +631,7 @@ export function Attendance({
                       transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
                       className='text-xs font-normal text-white/65'>
                       {adminPinEnabled ?
-                        'Protect settings and controls with a 4-digit PIN. Default PIN is 1234 — change it below.'
+                        'Protect settings and controls with a 4-digit PIN. Default PIN is 1234. Change it below.'
                       : 'PIN lock is disabled. Anyone can access settings.'}
                     </motion.div>
                   </AnimatePresence>

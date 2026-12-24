@@ -230,7 +230,7 @@ export function Reports({ group, onDaysTrackedChange, onExportHandlersReady, onA
                 className='flex flex-1 items-center justify-center'>
                 <EmptyState
                   title='This group has no members'
-                  description='Add members to start generating reports and viewing attendance data.'
+                  description='Add members to start generating reports and viewing records.'
                   action={
                     onAddMember ?
                       {

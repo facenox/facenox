@@ -120,6 +120,8 @@ export interface MockFacenoxElectronAPI extends FacenoxElectronAPI {
   openDataDir: Mock
   openInstallDir: Mock
   openLogFile: Mock
+  getOpenAtLogin: Mock
+  setOpenAtLogin: Mock
   onAppReady: Mock
 }
 
@@ -337,6 +339,12 @@ export function createFacenoxElectronMock(): MockFacenoxElectronAPI {
     openDataDir: vi.fn().mockResolvedValue({ success: true, path: '/mock/data' }),
     openInstallDir: vi.fn().mockResolvedValue({ success: true, path: '/mock/install' }),
     openLogFile: vi.fn().mockResolvedValue({ success: true, path: '/mock/log.txt' }),
+    getOpenAtLogin: vi.fn().mockResolvedValue({ supported: true, openAtLogin: false }),
+    setOpenAtLogin: vi
+      .fn()
+      .mockImplementation((enabled: boolean) =>
+        Promise.resolve({ success: true, supported: true, openAtLogin: enabled })
+      ),
     onAppReady: vi.fn()
   }
 }

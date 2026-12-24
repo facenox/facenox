@@ -113,9 +113,7 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
       title={
         <div>
           <h3 className='text-xl font-semibold'>Create group</h3>
-          <p className='mt-1 text-xs font-normal text-white/65'>
-            Configure name and attendance schedule for this group
-          </p>
+          <p className='mt-1 text-xs font-normal text-white/65'>Configure name and schedule for this group</p>
         </div>
       }
       maxWidth='md'>
