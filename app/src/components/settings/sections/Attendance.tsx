@@ -434,10 +434,13 @@ export function Attendance({
                   Cloud sync
                 </button>
               )
+            : attendanceSettings.forceLiveness ?
+              <span className='shrink-0 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300'>
+                On (Managed in Cloud)
+              </span>
             : <Switch
-                checked={attendanceSettings.enableSpoofDetection || attendanceSettings.forceLiveness}
+                checked={attendanceSettings.enableSpoofDetection}
                 onChange={onSpoofDetectionToggle}
-                disabled={attendanceSettings.forceLiveness}
                 ariaLabel='Liveness verification (anti-spoof)'
               />
             }
