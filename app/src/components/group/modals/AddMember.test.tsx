@@ -115,7 +115,7 @@ describe('AddMember Modal', () => {
 
     render(<AddMember isOpen={true} group={mockGroup} existingMembers={[]} onClose={vi.fn()} onSuccess={vi.fn()} />)
 
-    expect(await screen.findByText(/Your Cloud plan includes 10 active members\./i)).toBeInTheDocument()
+    expect(await screen.findByText(/Your plan includes 10 active members\./i)).toBeInTheDocument()
     fireEvent.change(screen.getByPlaceholderText('Name'), { target: { value: 'Maria' } })
     expect(screen.getByRole('button', { name: /Add member/i })).toBeEnabled()
   })
