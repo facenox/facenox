@@ -42,13 +42,15 @@ describe('Data & storage initial configuration', () => {
     await act(async () => {
       resolve({ ...createSyncConfig({ connected: true }), allowKioskDirectoryManagement: false })
     })
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Delete directory' })).toBeDisabled())
-    expect(screen.getByRole('button', { name: 'Restore' })).toBeDisabled()
-    expect(
-      screen.getByText(
-        /Your organization has disabled directory restoration on this computer\. Manage groups in Facenox Cloud\./
-      )
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Managed in Facenox Cloud\. Directory restore is unavailable on this computer\./)
+      ).toBeInTheDocument()
+    )
+    expect(screen.queryByRole('button', { name: 'Restore' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete directory' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear face data' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Manage in Cloud/i })).toHaveLength(3)
     expect(screen.queryByText('Want to review synced records from a browser?')).not.toBeInTheDocument()
   })
 

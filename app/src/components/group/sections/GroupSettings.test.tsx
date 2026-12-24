@@ -16,6 +16,20 @@ vi.mock('framer-motion', () => ({
   }
 }))
 
+vi.mock('@/components/common', async () => {
+  const actual = await vi.importActual<typeof import('@/components/common')>('@/components/common')
+  return {
+    ...actual,
+    useCloudSyncStatus: vi.fn(() => ({
+      isReady: true,
+      isPaired: false,
+      allowKioskDirectoryManagement: true,
+      cloudUrl: 'https://facenox.com',
+      organizationSlug: ''
+    }))
+  }
+})
+
 vi.mock('@/services', () => ({
   attendanceManager: {
     updateGroup: vi.fn().mockResolvedValue({}),
@@ -24,6 +38,8 @@ vi.mock('@/services', () => ({
     getGroupMembers: vi.fn().mockResolvedValue([])
   }
 }))
+
+import { useCloudSyncStatus } from '@/components/common'
 
 describe('GroupSettings Component (Two-Tiered Group Scope)', () => {
   beforeEach(() => {
@@ -197,5 +213,44 @@ describe('GroupSettings Component (Two-Tiered Group Scope)', () => {
     fireEvent.click(deleteModalBtn)
 
     expect(attendanceManager.deleteGroup).toHaveBeenCalledWith('group-delete-test')
+  })
+
+  it('shows read-only Rules summary and Edit in Cloud link when Cloud-managed', () => {
+    vi.mocked(useCloudSyncStatus).mockReturnValueOnce({
+      isReady: true,
+      isPaired: true,
+      allowKioskDirectoryManagement: false,
+      cloudUrl: 'https://facenox.com',
+      organizationSlug: 'acme'
+    } as ReturnType<typeof useCloudSyncStatus>)
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    const group = createAttendanceGroup({
+      id: 'group-cloud',
+      name: 'Cloud Team',
+      settings: {
+        attendance_mode: 'work_hours',
+        late_threshold_enabled: true,
+        class_start_time: '08:00',
+        class_end_time: '17:00',
+        late_threshold_minutes: 15,
+        min_checkout_delay_minutes: 15,
+        track_checkout: true
+      }
+    })
+
+    render(<GroupSettings group={group} />)
+
+    expect(
+      screen.getByText('Managed in Facenox Cloud. Changes made there sync automatically to this computer.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('8:00 AM (15m grace)')).toBeInTheDocument()
+    expect(screen.getByText('5:00 PM, min 15m')).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Late tracking' })).not.toBeInTheDocument()
+
+    const editLink = screen.getByRole('button', { name: /edit in cloud/i })
+    fireEvent.click(editLink)
+    expect(openSpy).toHaveBeenCalledWith('https://facenox.com/app/acme/groups', '_blank', 'noopener,noreferrer')
+    openSpy.mockRestore()
   })
 })

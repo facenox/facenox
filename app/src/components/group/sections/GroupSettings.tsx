@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { AlertTriangle, ChevronDown, Clock, Loader2, Lock } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Clock, ExternalLink, Loader2, Lock } from 'lucide-react'
 import { Dropdown, InfoPopover, Switch } from '@/components/shared'
 import { AttendanceModeInfoPopover } from '@/components/group/shared'
 import { attendanceManager } from '@/services'
@@ -35,8 +35,11 @@ const formatTimeDisplay = (time?: string | null) => {
 export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
   const setSelectedGroup = useGroupStore((state) => state.setSelectedGroup)
   const deleteGroup = useGroupStore((state) => state.deleteGroup)
-  const { isReady, isPaired, allowKioskDirectoryManagement } = useCloudSyncStatus()
-  const isDeleteDisabled = !isReady || (isPaired && !allowKioskDirectoryManagement)
+  const { isReady, isPaired, allowKioskDirectoryManagement, cloudUrl, organizationSlug } = useCloudSyncStatus()
+  const isCloudManaged = isReady && isPaired && !allowKioskDirectoryManagement
+  const isDeleteDisabled = !isReady || isCloudManaged
+  const cloudGroupsUrl =
+    isPaired && organizationSlug ? `${cloudUrl}/app/${encodeURIComponent(organizationSlug)}/groups` : `${cloudUrl}/app`
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -244,198 +247,151 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
       <div className='mx-auto flex min-h-full w-full max-w-[900px] flex-1 flex-col gap-6 px-10 pt-8 pb-10'>
         {saveError && <ErrorMessage message={saveError} />}
         <div className='overflow-hidden'>
-          <div className='pt-6 pb-2'>
+          <div className='flex items-center justify-between gap-4 pt-6 pb-2'>
             <h3 className='text-[10px] font-extrabold tracking-[0.2em] text-white/55 uppercase'>Rules</h3>
+            {isCloudManaged && (
+              <button
+                type='button'
+                onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
+                className='inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
+                <span>Edit in Cloud</span>
+                <ExternalLink className='size-3' />
+              </button>
+            )}
           </div>
 
-          <div className='py-2'>
-            <div className='flex flex-col'>
-              <div className='flex items-center gap-4 py-4'>
-                <div className='min-w-0 flex-1'>
-                  <div className='flex items-center gap-1.5'>
+          {isCloudManaged ?
+            <div className='py-2'>
+              <div className='flex flex-col'>
+                <div className='flex items-center justify-between gap-4 py-4'>
+                  <div className='min-w-0 flex-1'>
                     <div className='text-sm font-medium text-white/90'>Mode</div>
-                    <AttendanceModeInfoPopover />
-                  </div>
-                  <div className='text-xs font-normal text-white/65'>Choose what to record for this group.</div>
-                </div>
-                <div className='flex w-[180px] shrink-0 justify-end'>
-                  <Dropdown
-                    fit
-                    options={[
-                      { value: 'attendance', label: 'Attendance' },
-                      { value: 'work_hours', label: 'Time in & time out' },
-                      { value: 'visits', label: 'Visits' }
-                    ]}
-                    value={attendanceMode}
-                    onChange={(value) => value && handleAttendanceModeChange(value as AttendanceMode)}
-                    allowClear={false}
-                    menuWidth={180}
-                    buttonClassName='h-8 !border-white/10 !bg-white/5 px-2.5 text-xs font-medium text-white/90 hover:!border-white/20 hover:!bg-white/[0.08]'
-                    optionClassName='text-xs'
-                  />
-                </div>
-              </div>
-
-              <div className='relative flex items-center gap-4 py-2.5 pl-4'>
-                <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
-                <div className='relative min-h-4 min-w-0 flex-1 text-xs text-white/60'>
-                  <AnimatePresence initial={false} mode='wait'>
-                    <motion.div
-                      key={attendanceMode}
-                      initial={{ opacity: 0, y: -2 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 2 }}
-                      transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}>
+                    <div className='text-xs font-normal text-white/65'>
                       {attendanceMode === 'attendance' && 'Marks a member present on their first scan each day.'}
-                      {attendanceMode === 'work_hours' && 'Records Time in and Time out from member scans.'}
-                      {attendanceMode === 'visits' && 'Records each visit separately.'}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {showsLateTracking && (
-                <>
-                  <div className='mt-2 h-px w-full bg-white/8' />
-                  <div className='flex items-center gap-4 py-4'>
-                    <div className='min-w-0 flex-1'>
-                      <div className='flex items-center gap-1.5'>
-                        <div className='text-sm font-medium text-white/90'>Late tracking</div>
-                        <InfoPopover
-                          title='Late tracking'
-                          description='Flag arrivals after the scheduled start time and grace period.'
-                          details={[
-                            'Set the start time and grace period for this group.',
-                            'Late status appears in the overview, member history, and CSV reports.'
-                          ]}
-                          side='right'
-                        />
-                      </div>
-                      <div className='relative min-h-4'>
-                        <AnimatePresence mode='wait'>
-                          <motion.div
-                            key={String(lateThresholdEnabled)}
-                            initial={{ opacity: 0, y: -2 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 2 }}
-                            transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
-                            className='text-xs font-normal text-white/65'>
-                            {lateThresholdEnabled ?
-                              'Flag arrivals after the scheduled start time and grace period.'
-                            : 'Late tracking is disabled.'}
-                          </motion.div>
-                        </AnimatePresence>
-                      </div>
+                      {attendanceMode === 'work_hours' && 'One arrival and departure each day.'}
+                      {attendanceMode === 'visits' && 'Records separate visits when members leave and return.'}
                     </div>
-
-                    <Switch checked={lateThresholdEnabled} onChange={handleLateToggle} ariaLabel='Late tracking' />
                   </div>
+                  <div className='shrink-0 text-right text-xs font-medium text-white/85'>
+                    {attendanceMode === 'attendance' && 'Attendance'}
+                    {attendanceMode === 'work_hours' && 'Time in & time out'}
+                    {attendanceMode === 'visits' && 'Visits'}
+                  </div>
+                </div>
 
-                  <AnimatePresence>
-                    {lateThresholdEnabled && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{
-                          duration: SETTINGS_PANEL_ANIMATION_DURATION,
-                          ease: 'easeOut'
-                        }}
-                        className='overflow-hidden'>
-                        <div className='flex flex-col'>
-                          {/* Scheduled Start Time */}
-                          <div className='relative flex items-center gap-4 pt-2.5 pb-2.5 pl-4'>
-                            <div className='pointer-events-none absolute top-0 bottom-0 left-0 w-px bg-white/10' />
-                            <div className='pointer-events-none absolute top-1/2 left-0 h-px w-3 -translate-y-1/2 bg-white/10' />
-
-                            <div className='min-w-0 flex-1'>
-                              <div className='text-xs text-white/65'>Scheduled start time:</div>
-                            </div>
-                            <div className='group relative flex shrink-0 items-center overflow-hidden rounded-md border border-white/10 bg-white/5 px-2.5 py-1 transition-all duration-150 focus-within:border-white/20 focus-within:ring-1 focus-within:ring-white/20 hover:border-white/20 hover:bg-white/8'>
-                              <Clock className='mr-2 size-3 text-white/40 transition-colors group-hover:text-white/70' />
-                              <div className='flex items-baseline gap-1 font-mono text-xs font-bold text-white/90'>
-                                <span>{formatTimeDisplay(classStartTime).time}</span>
-                                <span className='text-[10px] font-medium text-white/55'>
-                                  {formatTimeDisplay(classStartTime).period}
-                                </span>
-                              </div>
-                              <input
-                                type='time'
-                                title=''
-                                aria-label='Scheduled start time'
-                                value={classStartTime || '08:00'}
-                                onChange={(e) => handleStartTimeChange(e.target.value)}
-                                onClick={(e) => e.currentTarget.showPicker?.()}
-                                className='absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:hidden'
-                              />
-                            </div>
-                          </div>
-
-                          {/* Late Threshold */}
-                          <div className='relative flex items-center gap-4 pt-2.5 pb-2.5 pl-4'>
-                            <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
-
-                            <div className='min-w-0 flex-1'>
-                              <div className='text-xs text-white/65'>Grace period:</div>
-                            </div>
-
-                            <div className='ml-auto flex shrink-0 items-center gap-3.5'>
-                              {([0, 5, 10, 15, 30, 45, 60] as const).map((mins) => (
-                                <button
-                                  key={mins}
-                                  type='button'
-                                  onClick={() => handleLateThresholdChange(mins)}
-                                  className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
-                                    lateThresholdMinutes === mins ? 'text-cyan-400' : (
-                                      'text-white/40 hover:text-white/70'
-                                    )
-                                  }`}>
-                                  {mins === 0 ? 'Exact' : `${mins}m`}
-                                  {lateThresholdMinutes === mins && (
-                                    <motion.div
-                                      layoutId='lateUnderline'
-                                      className='absolute right-1.5 bottom-[-3px] left-1.5 h-[2px] rounded-[1px] bg-cyan-400'
-                                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                                    />
-                                  )}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </>
-              )}
-            </div>
-
-            <AnimatePresence initial={false} mode='wait'>
-              <motion.div
-                key={attendanceMode}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: SETTINGS_PANEL_ANIMATION_DURATION, ease: 'easeOut' }}
-                className='overflow-hidden'>
-                {showsDepartureRules && <div className='h-px w-full bg-white/8' />}
+                <div className='h-px w-full bg-white/8' />
+                <div className='flex items-center justify-between gap-4 py-4'>
+                  <div className='min-w-0 flex-1'>
+                    <div className='text-sm font-medium text-white/90'>Late tracking</div>
+                    <div className='text-xs font-normal text-white/65'>
+                      {lateThresholdEnabled ?
+                        'Flag arrivals after the scheduled start time and grace period.'
+                      : 'Late tracking is disabled.'}
+                    </div>
+                  </div>
+                  <div className='shrink-0 text-right text-xs font-medium text-white/85'>
+                    {lateThresholdEnabled ?
+                      `${formatTimeDisplay(classStartTime).time} ${formatTimeDisplay(classStartTime).period} (${lateThresholdMinutes === 0 ? 'Exact' : `${lateThresholdMinutes}m grace`})`
+                    : 'Off'}
+                  </div>
+                </div>
 
                 {showsDepartureRules && (
-                  <div className='flex flex-col'>
+                  <>
+                    <div className='h-px w-full bg-white/8' />
+                    <div className='flex items-center justify-between gap-4 py-4'>
+                      <div className='min-w-0 flex-1'>
+                        <div className='text-sm font-medium text-white/90'>Time in &amp; time out</div>
+                        <div className='text-xs font-normal text-white/65'>
+                          Scheduled end time and minimum time before Time out.
+                        </div>
+                      </div>
+                      <div className='shrink-0 text-right text-xs font-medium text-white/85'>
+                        {`${formatTimeDisplay(classEndTime || '17:00').time} ${formatTimeDisplay(classEndTime || '17:00').period}, min ${minCheckoutDelayMinutes}m`}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {attendanceMode === 'visits' && (
+                  <>
+                    <div className='h-px w-full bg-white/8' />
+                    <div className='flex items-center justify-between gap-4 py-4'>
+                      <div className='min-w-0 flex-1'>
+                        <div className='text-sm font-medium text-white/90'>Visit rules</div>
+                        <div className='text-xs font-normal text-white/65'>Minimum time before ending a visit.</div>
+                      </div>
+                      <div className='shrink-0 text-right text-xs font-medium text-white/85'>
+                        {`Min ${minCheckoutDelayMinutes}m`}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <p className='pt-2 text-[11px] text-white/45'>
+                  Managed in Facenox Cloud. Changes made there sync automatically to this computer.
+                </p>
+              </div>
+            </div>
+          : <div className='py-2'>
+              <div className='flex flex-col'>
+                <div className='flex items-center gap-4 py-4'>
+                  <div className='min-w-0 flex-1'>
+                    <div className='flex items-center gap-1.5'>
+                      <div className='text-sm font-medium text-white/90'>Mode</div>
+                      <AttendanceModeInfoPopover />
+                    </div>
+                    <div className='text-xs font-normal text-white/65'>Choose what to record for this group.</div>
+                  </div>
+                  <div className='flex w-[180px] shrink-0 justify-end'>
+                    <Dropdown
+                      fit
+                      options={[
+                        { value: 'attendance', label: 'Attendance' },
+                        { value: 'work_hours', label: 'Time in & time out' },
+                        { value: 'visits', label: 'Visits' }
+                      ]}
+                      value={attendanceMode}
+                      onChange={(value) => value && handleAttendanceModeChange(value as AttendanceMode)}
+                      allowClear={false}
+                      menuWidth={180}
+                      buttonClassName='h-8 !border-white/10 !bg-white/5 px-2.5 text-xs font-medium text-white/90 hover:!border-white/20 hover:!bg-white/[0.08]'
+                      optionClassName='text-xs'
+                    />
+                  </div>
+                </div>
+
+                <div className='relative flex items-center gap-4 py-2.5 pl-4'>
+                  <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+                  <div className='relative min-h-4 min-w-0 flex-1 text-xs text-white/60'>
+                    <AnimatePresence initial={false} mode='wait'>
+                      <motion.div
+                        key={attendanceMode}
+                        initial={{ opacity: 0, y: -2 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 2 }}
+                        transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}>
+                        {attendanceMode === 'attendance' && 'Marks a member present on their first scan each day.'}
+                        {attendanceMode === 'work_hours' && 'Records Time in and Time out from member scans.'}
+                        {attendanceMode === 'visits' && 'Records each visit separately.'}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {showsLateTracking && (
+                  <>
+                    <div className='mt-2 h-px w-full bg-white/8' />
                     <div className='flex items-center gap-4 py-4'>
                       <div className='min-w-0 flex-1'>
                         <div className='flex items-center gap-1.5'>
-                          <div className='text-sm font-medium text-white/90'>Time in &amp; time out</div>
+                          <div className='text-sm font-medium text-white/90'>Late tracking</div>
                           <InfoPopover
-                            title='Time in & time out'
-                            description='Records Time in and Time out from member scans.'
+                            title='Late tracking'
+                            description='Flag arrivals after the scheduled start time and grace period.'
                             details={[
-                              'The first scan records Time in.',
-                              'The next eligible scan records Time out after the minimum time below.',
-                              'After Time out, additional scans are ignored until the next day.',
-                              'Calculates total hours between Time in and Time out.',
-                              'Compares Time out with the scheduled end time to show Undertime or Overtime.',
-                              'The scheduled end time does not record Time out automatically.'
+                              'Set the start time and grace period for this group.',
+                              'Late status appears in the overview, member history, and CSV reports.'
                             ]}
                             side='right'
                           />
@@ -443,21 +399,25 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                         <div className='relative min-h-4'>
                           <AnimatePresence mode='wait'>
                             <motion.div
-                              key='work-hours-description'
+                              key={String(lateThresholdEnabled)}
                               initial={{ opacity: 0, y: -2 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: 2 }}
                               transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
                               className='text-xs font-normal text-white/65'>
-                              Records Time in and Time out from member scans.
+                              {lateThresholdEnabled ?
+                                'Flag arrivals after the scheduled start time and grace period.'
+                              : 'Late tracking is disabled.'}
                             </motion.div>
                           </AnimatePresence>
                         </div>
                       </div>
+
+                      <Switch checked={lateThresholdEnabled} onChange={handleLateToggle} ariaLabel='Late tracking' />
                     </div>
 
                     <AnimatePresence>
-                      {showsDepartureRules && (
+                      {lateThresholdEnabled && (
                         <motion.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
@@ -468,50 +428,57 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                           }}
                           className='overflow-hidden'>
                           <div className='flex flex-col'>
-                            {/* Scheduled End Time */}
+                            {/* Scheduled Start Time */}
                             <div className='relative flex items-center gap-4 pt-2.5 pb-2.5 pl-4'>
-                              <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+                              <div className='pointer-events-none absolute top-0 bottom-0 left-0 w-px bg-white/10' />
+                              <div className='pointer-events-none absolute top-1/2 left-0 h-px w-3 -translate-y-1/2 bg-white/10' />
 
                               <div className='min-w-0 flex-1'>
-                                <div className='text-xs text-white/65'>Scheduled end time:</div>
+                                <div className='text-xs text-white/65'>Scheduled start time:</div>
                               </div>
                               <div className='group relative flex shrink-0 items-center overflow-hidden rounded-md border border-white/10 bg-white/5 px-2.5 py-1 transition-all duration-150 focus-within:border-white/20 focus-within:ring-1 focus-within:ring-white/20 hover:border-white/20 hover:bg-white/8'>
                                 <Clock className='mr-2 size-3 text-white/40 transition-colors group-hover:text-white/70' />
                                 <div className='flex items-baseline gap-1 font-mono text-xs font-bold text-white/90'>
-                                  <span>{formatTimeDisplay(classEndTime || '17:00').time}</span>
+                                  <span>{formatTimeDisplay(classStartTime).time}</span>
                                   <span className='text-[10px] font-medium text-white/55'>
-                                    {formatTimeDisplay(classEndTime || '17:00').period}
+                                    {formatTimeDisplay(classStartTime).period}
                                   </span>
                                 </div>
                                 <input
                                   type='time'
                                   title=''
-                                  aria-label='Scheduled end time'
-                                  value={classEndTime || '17:00'}
-                                  onChange={(e) => handleEndTimeChange(e.target.value)}
+                                  aria-label='Scheduled start time'
+                                  value={classStartTime || '08:00'}
+                                  onChange={(e) => handleStartTimeChange(e.target.value)}
                                   onClick={(e) => e.currentTarget.showPicker?.()}
                                   className='absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:hidden'
                                 />
                               </div>
                             </div>
+
+                            {/* Late Threshold */}
                             <div className='relative flex items-center gap-4 pt-2.5 pb-2.5 pl-4'>
                               <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
-                              <div className='min-w-0 flex-1 text-xs text-white/65'>Minimum time before Time out:</div>
+
+                              <div className='min-w-0 flex-1'>
+                                <div className='text-xs text-white/65'>Grace period:</div>
+                              </div>
+
                               <div className='ml-auto flex shrink-0 items-center gap-3.5'>
-                                {([5, 15, 30, 60] as const).map((minutes) => (
+                                {([0, 5, 10, 15, 30, 45, 60] as const).map((mins) => (
                                   <button
-                                    key={minutes}
+                                    key={mins}
                                     type='button'
-                                    onClick={() => handleMinCheckoutDelayChange(minutes)}
+                                    onClick={() => handleLateThresholdChange(mins)}
                                     className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
-                                      minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
+                                      lateThresholdMinutes === mins ? 'text-cyan-400' : (
                                         'text-white/40 hover:text-white/70'
                                       )
                                     }`}>
-                                    {minutes}m
-                                    {minCheckoutDelayMinutes === minutes && (
+                                    {mins === 0 ? 'Exact' : `${mins}m`}
+                                    {lateThresholdMinutes === mins && (
                                       <motion.div
-                                        layoutId='checkoutDelayUnderline'
+                                        layoutId='lateUnderline'
                                         className='absolute right-1.5 bottom-[-3px] left-1.5 h-[2px] rounded-[1px] bg-cyan-400'
                                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                                       />
@@ -524,63 +491,184 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
-                )}
-
-                {attendanceMode === 'visits' && (
-                  <>
-                    <div className='mt-2 h-px w-full bg-white/8' />
-                    <div className='flex items-center gap-4 py-4'>
-                      <div className='min-w-0 flex-1'>
-                        <div className='flex items-center gap-1.5'>
-                          <div className='text-sm font-medium text-white/90'>Visit rules</div>
-                          <InfoPopover
-                            title='Visit rules'
-                            description='Set the minimum time before ending a visit.'
-                            details={[
-                              'The first scan starts a visit.',
-                              'The next eligible scan ends the visit.',
-                              'An eligible later scan starts the next visit on the same day.'
-                            ]}
-                            side='right'
-                          />
-                        </div>
-                        <div className='text-xs font-normal text-white/65'>
-                          Set the minimum time before ending a visit.
-                        </div>
-                      </div>
-                    </div>
-                    <div className='relative flex items-center gap-4 py-2.5 pl-4'>
-                      <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
-                      <div className='min-w-0 flex-1 text-xs text-white/65'>Minimum visit duration:</div>
-                      <div className='ml-auto flex shrink-0 items-center gap-3.5'>
-                        {([5, 15, 30, 60] as const).map((minutes) => (
-                          <button
-                            key={minutes}
-                            type='button'
-                            onClick={() => handleMinCheckoutDelayChange(minutes)}
-                            className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
-                              minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
-                                'text-white/40 hover:text-white/70'
-                              )
-                            }`}>
-                            {minutes}m
-                            {minCheckoutDelayMinutes === minutes && (
-                              <motion.div
-                                layoutId='visitDurationUnderline'
-                                className='absolute right-1.5 bottom-[-3px] left-1.5 h-[2px] rounded-[1px] bg-cyan-400'
-                                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                              />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
                   </>
                 )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
+              </div>
+
+              <AnimatePresence initial={false} mode='wait'>
+                <motion.div
+                  key={attendanceMode}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: SETTINGS_PANEL_ANIMATION_DURATION, ease: 'easeOut' }}
+                  className='overflow-hidden'>
+                  {showsDepartureRules && <div className='h-px w-full bg-white/8' />}
+
+                  {showsDepartureRules && (
+                    <div className='flex flex-col'>
+                      <div className='flex items-center gap-4 py-4'>
+                        <div className='min-w-0 flex-1'>
+                          <div className='flex items-center gap-1.5'>
+                            <div className='text-sm font-medium text-white/90'>Time in &amp; time out</div>
+                            <InfoPopover
+                              title='Time in & time out'
+                              description='Records Time in and Time out from member scans.'
+                              details={[
+                                'The first scan records Time in.',
+                                'The next eligible scan records Time out after the minimum time below.',
+                                'After Time out, additional scans are ignored until the next day.',
+                                'Calculates total hours between Time in and Time out.',
+                                'Compares Time out with the scheduled end time to show Undertime or Overtime.',
+                                'The scheduled end time does not record Time out automatically.'
+                              ]}
+                              side='right'
+                            />
+                          </div>
+                          <div className='relative min-h-4'>
+                            <AnimatePresence mode='wait'>
+                              <motion.div
+                                key='work-hours-description'
+                                initial={{ opacity: 0, y: -2 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 2 }}
+                                transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
+                                className='text-xs font-normal text-white/65'>
+                                Records Time in and Time out from member scans.
+                              </motion.div>
+                            </AnimatePresence>
+                          </div>
+                        </div>
+                      </div>
+
+                      <AnimatePresence>
+                        {showsDepartureRules && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{
+                              duration: SETTINGS_PANEL_ANIMATION_DURATION,
+                              ease: 'easeOut'
+                            }}
+                            className='overflow-hidden'>
+                            <div className='flex flex-col'>
+                              {/* Scheduled End Time */}
+                              <div className='relative flex items-center gap-4 pt-2.5 pb-2.5 pl-4'>
+                                <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+
+                                <div className='min-w-0 flex-1'>
+                                  <div className='text-xs text-white/65'>Scheduled end time:</div>
+                                </div>
+                                <div className='group relative flex shrink-0 items-center overflow-hidden rounded-md border border-white/10 bg-white/5 px-2.5 py-1 transition-all duration-150 focus-within:border-white/20 focus-within:ring-1 focus-within:ring-white/20 hover:border-white/20 hover:bg-white/8'>
+                                  <Clock className='mr-2 size-3 text-white/40 transition-colors group-hover:text-white/70' />
+                                  <div className='flex items-baseline gap-1 font-mono text-xs font-bold text-white/90'>
+                                    <span>{formatTimeDisplay(classEndTime || '17:00').time}</span>
+                                    <span className='text-[10px] font-medium text-white/55'>
+                                      {formatTimeDisplay(classEndTime || '17:00').period}
+                                    </span>
+                                  </div>
+                                  <input
+                                    type='time'
+                                    title=''
+                                    aria-label='Scheduled end time'
+                                    value={classEndTime || '17:00'}
+                                    onChange={(e) => handleEndTimeChange(e.target.value)}
+                                    onClick={(e) => e.currentTarget.showPicker?.()}
+                                    className='absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:hidden'
+                                  />
+                                </div>
+                              </div>
+                              <div className='relative flex items-center gap-4 pt-2.5 pb-2.5 pl-4'>
+                                <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+                                <div className='min-w-0 flex-1 text-xs text-white/65'>
+                                  Minimum time before Time out:
+                                </div>
+                                <div className='ml-auto flex shrink-0 items-center gap-3.5'>
+                                  {([5, 15, 30, 60] as const).map((minutes) => (
+                                    <button
+                                      key={minutes}
+                                      type='button'
+                                      onClick={() => handleMinCheckoutDelayChange(minutes)}
+                                      className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                                        minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
+                                          'text-white/40 hover:text-white/70'
+                                        )
+                                      }`}>
+                                      {minutes}m
+                                      {minCheckoutDelayMinutes === minutes && (
+                                        <motion.div
+                                          layoutId='checkoutDelayUnderline'
+                                          className='absolute right-1.5 bottom-[-3px] left-1.5 h-[2px] rounded-[1px] bg-cyan-400'
+                                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                        />
+                                      )}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+
+                  {attendanceMode === 'visits' && (
+                    <>
+                      <div className='mt-2 h-px w-full bg-white/8' />
+                      <div className='flex items-center gap-4 py-4'>
+                        <div className='min-w-0 flex-1'>
+                          <div className='flex items-center gap-1.5'>
+                            <div className='text-sm font-medium text-white/90'>Visit rules</div>
+                            <InfoPopover
+                              title='Visit rules'
+                              description='Set the minimum time before ending a visit.'
+                              details={[
+                                'The first scan starts a visit.',
+                                'The next eligible scan ends the visit.',
+                                'An eligible later scan starts the next visit on the same day.'
+                              ]}
+                              side='right'
+                            />
+                          </div>
+                          <div className='text-xs font-normal text-white/65'>
+                            Set the minimum time before ending a visit.
+                          </div>
+                        </div>
+                      </div>
+                      <div className='relative flex items-center gap-4 py-2.5 pl-4'>
+                        <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+                        <div className='min-w-0 flex-1 text-xs text-white/65'>Minimum visit duration:</div>
+                        <div className='ml-auto flex shrink-0 items-center gap-3.5'>
+                          {([5, 15, 30, 60] as const).map((minutes) => (
+                            <button
+                              key={minutes}
+                              type='button'
+                              onClick={() => handleMinCheckoutDelayChange(minutes)}
+                              className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                                minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
+                                  'text-white/40 hover:text-white/70'
+                                )
+                              }`}>
+                              {minutes}m
+                              {minCheckoutDelayMinutes === minutes && (
+                                <motion.div
+                                  layoutId='visitDurationUnderline'
+                                  className='absolute right-1.5 bottom-[-3px] left-1.5 h-[2px] rounded-[1px] bg-cyan-400'
+                                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          }
         </div>
 
         <span className='sr-only'>Danger zone toggle</span>

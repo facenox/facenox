@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Ghost, Layers, Pencil, Search, Trash2 } from 'lucide-react'
+import { ExternalLink, Ghost, Layers, Pencil, Search, Trash2 } from 'lucide-react'
 import type { AttendanceGroup } from '@/types/recognition'
 import { Tooltip, useDialog } from '@/components/shared'
 import { EditGroup } from '@/components/group/modals/EditGroup'
@@ -24,8 +24,10 @@ export function Groups({
   const [searchFocused, setSearchFocused] = useState(false)
   const [editing, setEditing] = useState<AttendanceGroup | null>(null)
   const [editOpen, setEditOpen] = useState(false)
-  const { isReady, isPaired, allowKioskDirectoryManagement } = useCloudSyncStatus()
+  const { isReady, isPaired, allowKioskDirectoryManagement, cloudUrl, organizationSlug } = useCloudSyncStatus()
   const canManage = isReady ? !isPaired || allowKioskDirectoryManagement : null
+  const cloudGroupsUrl =
+    isPaired && organizationSlug ? `${cloudUrl}/app/${encodeURIComponent(organizationSlug)}/groups` : `${cloudUrl}/app`
   useEffect(() => {
     onManagementChange?.(canManage === true)
     return () => onManagementChange?.(false)
@@ -86,9 +88,18 @@ export function Groups({
         </div>
       )}
       {canManage === false && (
-        <p className='mt-4 shrink-0 text-xs text-white/55'>
-          Group editing is unavailable. Check Cloud sync for organization policy and connection details.
-        </p>
+        <div className='mt-4 flex shrink-0 flex-wrap items-center justify-between gap-2 text-xs text-white/55'>
+          <span>Groups are managed in Facenox Cloud. Changes made there sync automatically to this computer.</span>
+          {isPaired && (
+            <button
+              type='button'
+              onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
+              className='inline-flex shrink-0 items-center gap-1.5 font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
+              <span>Edit in Cloud</span>
+              <ExternalLink aria-hidden='true' className='size-3' />
+            </button>
+          )}
+        </div>
       )}
       <div className='custom-scroll hover-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto'>
         <AnimatePresence mode='wait' initial={false}>

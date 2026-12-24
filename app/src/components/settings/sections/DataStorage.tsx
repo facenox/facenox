@@ -15,6 +15,7 @@ import {
   FolderOpen,
   FileText,
   ChevronDown,
+  ExternalLink,
   Lock,
   Shield,
   Eye,
@@ -63,9 +64,14 @@ export function DataStorage({
     allowKioskDirectoryManagement,
     allowAutoExport,
     billingUrl,
+    cloudUrl,
+    organizationSlug,
     status: cloudStatus,
     refresh
   } = useCloudSyncStatus()
+  const isDirectoryCloudManaged = isReady && isPaired && !allowKioskDirectoryManagement
+  const cloudGroupsUrl =
+    isPaired && organizationSlug ? `${cloudUrl}/app/${encodeURIComponent(organizationSlug)}/groups` : `${cloudUrl}/app`
 
   const { setError, setSuccess } = useUIStore()
 
@@ -311,11 +317,9 @@ export function DataStorage({
                 Restore a backup using its original encryption password. Existing groups, members, and attendance
                 records are kept; the restore adds missing records and skips items that already exist.
                 {isPaired &&
-                  (!allowKioskDirectoryManagement ?
-                    <span className='mt-1 block font-medium text-amber-400/80'>
-                      <Lock className='mr-1 inline size-3' />
-                      Your organization has disabled directory restoration on this computer. Manage groups in Facenox
-                      Cloud.
+                  (isDirectoryCloudManaged ?
+                    <span className='mt-1 block text-xs text-white/50'>
+                      Managed in Facenox Cloud. Directory restore is unavailable on this computer.
                     </span>
                   : <span className='mt-1 block font-medium text-amber-500/80'>
                       <Info className='mr-1 inline size-3' />
@@ -323,15 +327,24 @@ export function DataStorage({
                     </span>)}
               </p>
             </div>
-            <button
-              onClick={startImportFlow}
-              disabled={isBackingUp || !isReady || (isPaired && !allowKioskDirectoryManagement)}
-              className='flex h-8 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-xs font-medium text-white/75 transition-all duration-150 hover:border-white/20 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] disabled:opacity-40'>
-              {status.type === 'loading' && status.action === 'import' ?
-                <Loader2 className='size-3 animate-spin' />
-              : <FileDown className='size-3 text-white/50' />}
-              <span>Restore</span>
-            </button>
+            {isDirectoryCloudManaged ?
+              <button
+                type='button'
+                onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
+                className='inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300'>
+                <span>Manage in Cloud</span>
+                <ExternalLink aria-hidden='true' className='size-3' />
+              </button>
+            : <button
+                onClick={startImportFlow}
+                disabled={isBackingUp || !isReady}
+                className='flex h-8 shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-xs font-medium text-white/75 transition-all duration-150 hover:border-white/20 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] disabled:opacity-40'>
+                {status.type === 'loading' && status.action === 'import' ?
+                  <Loader2 className='size-3 animate-spin' />
+                : <FileDown className='size-3 text-white/50' />}
+                <span>Restore</span>
+              </button>
+            }
           </div>
 
           {/* Subtle contextual bridge when operating standalone */}
@@ -700,11 +713,9 @@ export function DataStorage({
                       Delete all groups, member profiles, and enrolled face templates from this directory. Existing
                       attendance history is retained. Members must be added and enrolled again to use face recognition.
                       {isPaired &&
-                        (!allowKioskDirectoryManagement ?
-                          <span className='mt-1 block font-medium text-amber-400/80'>
-                            <Lock className='mr-1 inline size-3' />
-                            Your organization has disabled directory deletion on this computer. Manage groups in Facenox
-                            Cloud.
+                        (isDirectoryCloudManaged ?
+                          <span className='mt-1 block text-xs text-white/50'>
+                            Managed in Facenox Cloud. Directory deletion is unavailable on this computer.
                           </span>
                         : <span className='mt-1 block font-medium text-amber-400/80'>
                             <CloudUpload className='mr-1 inline size-3' />
@@ -712,19 +723,22 @@ export function DataStorage({
                           </span>)}
                     </p>
                   </div>
-                  <button
-                    onClick={() => handleClearAllGroups(false)}
-                    disabled={
-                      isLoading ||
-                      !isReady ||
-                      deletingGroup === 'all' ||
-                      groups.length === 0 ||
-                      (isPaired && !allowKioskDirectoryManagement)
-                    }
-                    className='flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-rose-500/25 bg-rose-500/10 px-5 py-2 text-[12px] font-bold text-rose-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/20 active:scale-95 disabled:opacity-20 md:self-center'>
-                    {deletingGroup === 'all' && <Loader2 className='size-3 animate-spin' />}
-                    Delete directory
-                  </button>
+                  {isDirectoryCloudManaged ?
+                    <button
+                      type='button'
+                      onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
+                      className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
+                      <span>Manage in Cloud</span>
+                      <ExternalLink aria-hidden='true' className='size-3' />
+                    </button>
+                  : <button
+                      onClick={() => handleClearAllGroups(false)}
+                      disabled={isLoading || !isReady || deletingGroup === 'all' || groups.length === 0}
+                      className='flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-rose-500/25 bg-rose-500/10 px-5 py-2 text-[12px] font-bold text-rose-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/20 active:scale-95 disabled:opacity-20 md:self-center'>
+                      {deletingGroup === 'all' && <Loader2 className='size-3 animate-spin' />}
+                      Delete directory
+                    </button>
+                  }
                 </div>
 
                 {/* Action 2: Clear Face Data */}
@@ -734,11 +748,9 @@ export function DataStorage({
                     <p className='mt-1.5 text-[13px] leading-relaxed text-white/65'>
                       Clear all enrolled face templates. Members will need to enroll again to use face recognition.
                       {isPaired &&
-                        (!allowKioskDirectoryManagement ?
-                          <span className='mt-1 block font-medium text-amber-400/80'>
-                            <Lock className='mr-1 inline size-3' />
-                            Your organization has disabled face-data clearing on this computer. Contact your
-                            administrator.
+                        (isDirectoryCloudManaged ?
+                          <span className='mt-1 block text-xs text-white/50'>
+                            Managed in Facenox Cloud. Face-data clearing is unavailable on this computer.
                           </span>
                         : <span className='mt-1 block font-medium text-amber-400/80'>
                             <CloudUpload className='mr-1 inline size-3' />
@@ -746,12 +758,21 @@ export function DataStorage({
                           </span>)}
                     </p>
                   </div>
-                  <button
-                    onClick={() => onClearDatabase(false)}
-                    disabled={isLoading || !isReady || (isPaired && !allowKioskDirectoryManagement)}
-                    className='flex shrink-0 items-center justify-center self-start rounded-lg border border-rose-500/25 bg-rose-500/10 px-5 py-2 text-[12px] font-bold text-rose-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/20 active:scale-95 disabled:opacity-20 md:self-center'>
-                    Clear face data
-                  </button>
+                  {isDirectoryCloudManaged ?
+                    <button
+                      type='button'
+                      onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
+                      className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
+                      <span>Manage in Cloud</span>
+                      <ExternalLink aria-hidden='true' className='size-3' />
+                    </button>
+                  : <button
+                      onClick={() => onClearDatabase(false)}
+                      disabled={isLoading || !isReady}
+                      className='flex shrink-0 items-center justify-center self-start rounded-lg border border-rose-500/25 bg-rose-500/10 px-5 py-2 text-[12px] font-bold text-rose-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/20 active:scale-95 disabled:opacity-20 md:self-center'>
+                      Clear face data
+                    </button>
+                  }
                 </div>
 
                 {/* Action 3: Purge Attendance History */}
