@@ -42,6 +42,7 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
   const [classEndTime, setClassEndTime] = useState('17:00')
   const [lateThresholdMinutes, setLateThresholdMinutes] = useState(15)
   const [trackCheckout, setTrackCheckout] = useState(false)
+  const [minCheckoutDelayMinutes, setMinCheckoutDelayMinutes] = useState(15)
   const [attendanceMode, setAttendanceMode] = useState<AttendanceMode>('attendance')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -68,6 +69,7 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
     setClassEndTime('17:00')
     setLateThresholdMinutes(15)
     setTrackCheckout(false)
+    setMinCheckoutDelayMinutes(15)
     setAttendanceMode('attendance')
     setLoading(false)
     setError(null)
@@ -92,7 +94,8 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
         class_end_time: attendanceMode === 'work_hours' ? classEndTime : null,
         late_threshold_minutes: lateThresholdMinutes,
         attendance_mode: attendanceMode,
-        track_checkout: trackCheckout
+        track_checkout: trackCheckout,
+        min_checkout_delay_minutes: minCheckoutDelayMinutes
       })
       onSuccess(newGroup)
       handleClose()
@@ -365,10 +368,66 @@ export function CreateGroup({ isOpen, existingGroups = [], onClose, onSuccess }:
                                       />
                                     </div>
                                   </div>
+                                  <div className='relative flex items-center gap-4 py-2 pl-4'>
+                                    <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+                                    <div className='min-w-0 flex-1 text-xs text-white/65'>
+                                      Minimum time before Time out:
+                                    </div>
+                                    <div className='ml-auto flex shrink-0 items-center gap-3'>
+                                      {([5, 15, 30, 60] as const).map((minutes) => (
+                                        <button
+                                          key={minutes}
+                                          type='button'
+                                          onClick={() => setMinCheckoutDelayMinutes(minutes)}
+                                          className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                                            minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
+                                              'text-white/40 hover:text-white/70'
+                                            )
+                                          }`}>
+                                          {minutes}m
+                                          {minCheckoutDelayMinutes === minutes && (
+                                            <motion.div
+                                              layoutId='createGroupDelayUnderline'
+                                              className='absolute right-1 bottom-[-2px] left-1 h-[2px] rounded-[1px] bg-cyan-400'
+                                              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                            />
+                                          )}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
                                 </div>
                               </motion.div>
                             )}
                           </AnimatePresence>
+                        </div>
+                      )}
+
+                      {attendanceMode === 'visits' && (
+                        <div className='flex items-center gap-4 py-2'>
+                          <div className='min-w-0 flex-1 text-xs text-white/65'>Minimum visit duration:</div>
+                          <div className='ml-auto flex shrink-0 items-center gap-3'>
+                            {([5, 15, 30, 60] as const).map((minutes) => (
+                              <button
+                                key={minutes}
+                                type='button'
+                                onClick={() => setMinCheckoutDelayMinutes(minutes)}
+                                className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                                  minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
+                                    'text-white/40 hover:text-white/70'
+                                  )
+                                }`}>
+                                {minutes}m
+                                {minCheckoutDelayMinutes === minutes && (
+                                  <motion.div
+                                    layoutId='createGroupVisitDelayUnderline'
+                                    className='absolute right-1 bottom-[-2px] left-1 h-[2px] rounded-[1px] bg-cyan-400'
+                                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                  />
+                                )}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>

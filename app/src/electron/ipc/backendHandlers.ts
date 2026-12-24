@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { backendService } from '../backendService.js'
 import { withLocalBackendHeaders } from '../localBackendScope.js'
+import { persistentStore } from '../persistentStore.js'
 
 function isSafePath(filePath: string): boolean {
   try {
@@ -57,6 +58,17 @@ function authHeaders(extra: Record<string, string> = {}): Record<string, string>
   return withLocalBackendHeaders(token ? { 'X-Facenox-Token': token, ...extra } : { ...extra })
 }
 
+function assertDirectoryManagementAllowed(): void {
+  const isPaired = Boolean(
+    persistentStore.get('sync.organizationId') &&
+    persistentStore.get('sync.siteId') &&
+    persistentStore.get('sync.deviceId')
+  )
+  if (isPaired && persistentStore.get('sync.policy.allowKioskDirectoryManagement') === false) {
+    throw new Error('Directory changes are managed in Facenox. Update this in the dashboard.')
+  }
+}
+
 export function registerBackendHandlers() {
   ipcMain.handle('backend:get-token', () => {
     return backendService.getToken()
@@ -104,6 +116,7 @@ export function registerBackendHandlers() {
   })
 
   ipcMain.handle('backend:remove-person', async (_event, personId: string) => {
+    assertDirectoryManagementAllowed()
     const response = await fetch(`${backendService.getUrl()}/face/person/${encodeURIComponent(personId)}`, {
       method: 'DELETE',
       headers: authHeaders()
@@ -112,6 +125,7 @@ export function registerBackendHandlers() {
   })
 
   ipcMain.handle('backend:update-person', async (_event, oldPersonId: string, newPersonId: string) => {
+    assertDirectoryManagementAllowed()
     const response = await fetch(`${backendService.getUrl()}/face/person`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
@@ -140,6 +154,7 @@ export function registerBackendHandlers() {
   })
 
   ipcMain.handle('backend:clear-database', async () => {
+    assertDirectoryManagementAllowed()
     const response = await fetch(`${backendService.getUrl()}/face/database`, {
       method: 'DELETE',
       headers: authHeaders()

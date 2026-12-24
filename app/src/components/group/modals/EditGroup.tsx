@@ -36,6 +36,9 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
   const [classEndTime, setClassEndTime] = useState(group.settings?.class_end_time || '17:00')
   const [lateThresholdMinutes, setLateThresholdMinutes] = useState(group.settings?.late_threshold_minutes ?? 15)
   const [trackCheckout, setTrackCheckout] = useState(Boolean(group.settings?.track_checkout))
+  const [minCheckoutDelayMinutes, setMinCheckoutDelayMinutes] = useState(
+    group.settings?.min_checkout_delay_minutes ?? 15
+  )
   const [attendanceMode, setAttendanceMode] = useState<AttendanceMode>(
     group.settings?.attendance_mode ?? (group.settings?.track_checkout ? 'work_hours' : 'attendance')
   )
@@ -51,6 +54,7 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
     setClassEndTime(group.settings?.class_end_time || '17:00')
     setLateThresholdMinutes(group.settings?.late_threshold_minutes ?? 15)
     setTrackCheckout(Boolean(group.settings?.track_checkout))
+    setMinCheckoutDelayMinutes(group.settings?.min_checkout_delay_minutes ?? 15)
     setAttendanceMode(group.settings?.attendance_mode ?? (group.settings?.track_checkout ? 'work_hours' : 'attendance'))
   }, [group, isOpen])
 
@@ -61,6 +65,7 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
     setClassEndTime(group.settings?.class_end_time || '17:00')
     setLateThresholdMinutes(group.settings?.late_threshold_minutes ?? 15)
     setTrackCheckout(Boolean(group.settings?.track_checkout))
+    setMinCheckoutDelayMinutes(group.settings?.min_checkout_delay_minutes ?? 15)
     setAttendanceMode(group.settings?.attendance_mode ?? (group.settings?.track_checkout ? 'work_hours' : 'attendance'))
     setError(null)
     setLoading(false)
@@ -83,7 +88,8 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
           class_end_time: attendanceMode === 'work_hours' ? classEndTime : null,
           late_threshold_minutes: lateThresholdMinutes,
           attendance_mode: attendanceMode,
-          track_checkout: trackCheckout
+          track_checkout: trackCheckout,
+          min_checkout_delay_minutes: minCheckoutDelayMinutes
         }
       })
       onSuccess()
@@ -297,10 +303,62 @@ export function EditGroup({ isOpen, group, onClose, onSuccess }: EditGroupProps)
                               />
                             </div>
                           </div>
+                          <div className='relative flex items-center gap-4 py-2 pl-4'>
+                            <div className='pointer-events-none absolute top-0 bottom-1/2 left-0 w-3 rounded-bl-sm border-b border-l border-white/10' />
+                            <div className='min-w-0 flex-1 text-xs text-white/65'>Minimum time before Time out:</div>
+                            <div className='ml-auto flex shrink-0 items-center gap-3'>
+                              {([5, 15, 30, 60] as const).map((minutes) => (
+                                <button
+                                  key={minutes}
+                                  type='button'
+                                  onClick={() => setMinCheckoutDelayMinutes(minutes)}
+                                  className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                                    minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : (
+                                      'text-white/40 hover:text-white/70'
+                                    )
+                                  }`}>
+                                  {minutes}m
+                                  {minCheckoutDelayMinutes === minutes && (
+                                    <motion.div
+                                      layoutId='editGroupDelayUnderline'
+                                      className='absolute right-1 bottom-[-2px] left-1 h-[2px] rounded-[1px] bg-cyan-400'
+                                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                    />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
+                </div>
+              )}
+
+              {attendanceMode === 'visits' && (
+                <div className='flex items-center gap-4 py-2'>
+                  <div className='min-w-0 flex-1 text-xs text-white/65'>Minimum visit duration:</div>
+                  <div className='ml-auto flex shrink-0 items-center gap-3'>
+                    {([5, 15, 30, 60] as const).map((minutes) => (
+                      <button
+                        key={minutes}
+                        type='button'
+                        onClick={() => setMinCheckoutDelayMinutes(minutes)}
+                        className={`relative min-w-[20px] py-1 text-center text-[11px] font-extrabold tracking-wider transition-all duration-150 ${
+                          minCheckoutDelayMinutes === minutes ? 'text-cyan-400' : 'text-white/40 hover:text-white/70'
+                        }`}>
+                        {minutes}m
+                        {minCheckoutDelayMinutes === minutes && (
+                          <motion.div
+                            layoutId='editGroupVisitDelayUnderline'
+                            className='absolute right-1 bottom-[-2px] left-1 h-[2px] rounded-[1px] bg-cyan-400'
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          />
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
