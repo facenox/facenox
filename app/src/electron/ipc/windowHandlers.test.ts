@@ -104,12 +104,12 @@ describe('registerWindowHandlers', () => {
     )?.[1] as ((_event: unknown, progress: number) => void) | undefined
 
     splashProgressListener?.({}, 78, 'Opening Facenox')
-    splashDataStepListener?.({}, 8, 'Loading attendance data')
+    splashDataStepListener?.({}, 8, 'Loading data')
     splashRenderedListener?.({}, 100)
     appReadyListener?.()
 
     expect(mockUpdateSplashProgress).toHaveBeenCalledWith(78, 'Opening Facenox')
-    expect(mockUpdateSplashDataStep).toHaveBeenCalledWith(8, 'Loading attendance data')
+    expect(mockUpdateSplashDataStep).toHaveBeenCalledWith(8, 'Loading data')
     expect(mockHandleSplashProgressRendered).toHaveBeenCalledWith(100)
     expect(mockRevealMainWindowFromSplash).toHaveBeenCalledTimes(1)
   })

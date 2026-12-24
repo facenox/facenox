@@ -230,7 +230,11 @@ describe('useBulkEnrollment', () => {
     await act(async () => result.current.handleBulkEnroll())
 
     expect(result.current.enrollmentResults).toEqual([
-      expect.objectContaining({ memberName: 'Maria Santos', success: false, error: expect.stringContaining('Directory unavailable') }),
+      expect.objectContaining({
+        memberName: 'Maria Santos',
+        success: false,
+        error: expect.stringContaining('Directory unavailable')
+      }),
       expect.objectContaining({ memberName: 'Ana Garcia', success: true })
     ])
   })

@@ -321,7 +321,9 @@ describe('Reports', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not undo the correction. Storage unavailable. Try again.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not undo the correction. Storage unavailable. Try again.'
+    )
     expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled()
     expect(update).toHaveBeenCalledTimes(2)
   })

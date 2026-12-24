@@ -676,12 +676,7 @@ export default function Main() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement
 
-      if (
-        shouldIgnoreSpaceScanShortcut(activeEl) ||
-        showSettings ||
-        isPinPromptOpen ||
-        hasBlockingGroupModalOpen
-      ) {
+      if (shouldIgnoreSpaceScanShortcut(activeEl) || showSettings || isPinPromptOpen || hasBlockingGroupModalOpen) {
         return
       }
 

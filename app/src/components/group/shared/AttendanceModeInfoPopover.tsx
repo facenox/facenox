@@ -7,7 +7,7 @@ const ATTENDANCE_MODE_DETAILS = [
   },
   {
     label: 'Time in & time out',
-    description: 'Records one arrival and departure per member each day.'
+    description: 'One arrival and departure each day.'
   },
   {
     label: 'Visits',
@@ -27,6 +27,7 @@ export function AttendanceModeInfoPopover() {
         </span>
       ))}
       side='right'
+      widthClass='w-96 max-w-[calc(100vw-2rem)]'
     />
   )
 }

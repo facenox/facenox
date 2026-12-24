@@ -18,7 +18,7 @@ export function useAttendanceBootstrap() {
     setShellBootstrapping(true)
     setShellReady(false)
     setShellBootstrapError(null)
-    window.facenoxElectron?.updateSplashDataStep(8, 'Loading attendance data')
+    window.facenoxElectron?.updateSplashDataStep(8, 'Loading data')
 
     const bootstrap = async () => {
       try {

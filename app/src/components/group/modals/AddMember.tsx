@@ -169,7 +169,10 @@ export function AddMember({ isOpen, group, existingMembers = [], onClose, onSucc
     setLoading(false)
     setIsProcessingBulk(false)
     setBulkHasAttempted(false)
-    if (bulkCheckpointRef.current.pending.length > 0 && (bulkSubmitInFlightRef.current || preserveBulkCheckpointRef.current)) {
+    if (
+      bulkCheckpointRef.current.pending.length > 0 &&
+      (bulkSubmitInFlightRef.current || preserveBulkCheckpointRef.current)
+    ) {
       preserveBulkCheckpointRef.current = true
       bulkInputIncludesCompletedRef.current = true
     } else {

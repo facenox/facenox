@@ -42,6 +42,7 @@ export function Attendance({
   const [pinMismatch, setPinMismatch] = useState(false)
   const [isShaking, setIsShaking] = useState(false)
   const [copiedKey, setCopiedKey] = useState(false)
+  const [showRecoveryKey, setShowRecoveryKey] = useState(false)
   const [confirmRegenerate, setConfirmRegenerate] = useState(false)
   const [retentionInput, setRetentionInput] = useState<string | null>(null)
   const [retentionSaveError, setRetentionSaveError] = useState<string | null>(null)
@@ -59,9 +60,7 @@ export function Attendance({
         void Promise.resolve(onDataRetentionChange(days)).catch((error: unknown) => {
           setRetentionInput(null)
           const reason = error instanceof Error && error.message ? ` ${error.message.replace(/[.!?]+$/, '')}.` : ''
-          setRetentionSaveError(
-            `Could not save retention policy.${reason} The last saved value was kept. Try again.`
-          )
+          setRetentionSaveError(`Could not save retention policy.${reason} The last saved value was kept. Try again.`)
         })
       } catch (error) {
         setRetentionInput(null)
@@ -480,15 +479,20 @@ export function Attendance({
                           }}
                           onChange={(e) => {
                             const raw = e.target.value.replace(/\D/g, '')
-                            setRetentionInput(raw)
                             if (raw !== '') {
                               const num = parseInt(raw, 10)
                               const maxLimit = 3650
-                              const clamped = Math.min(maxLimit, num)
                               if (num > maxLimit) {
                                 triggerCappedNudge()
+                                setRetentionInput(String(maxLimit))
+                                return
                               }
-                              handleRetentionChange(clamped)
+                            }
+                            setRetentionInput(raw)
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.currentTarget.blur()
                             }
                           }}
                           onBlur={() => {
@@ -550,7 +554,7 @@ export function Attendance({
                       transition={{ duration: SETTINGS_STATUS_SWAP_DURATION }}
                       className='text-xs font-normal text-white/65'>
                       {adminPinEnabled ?
-                        'Protect settings and controls with a 4-digit PIN.'
+                        'Protect settings and controls with a 4-digit PIN. Default PIN is 1234 — change it below.'
                       : 'PIN lock is disabled. Anyone can access settings.'}
                     </motion.div>
                   </AnimatePresence>
@@ -707,8 +711,26 @@ export function Attendance({
 
                       <div className='flex items-center gap-2'>
                         <span className='font-mono text-xs font-semibold tracking-wider text-white/80 select-all'>
-                          {recoveryKey || '—'}
+                          {recoveryKey ?
+                            showRecoveryKey ?
+                              recoveryKey
+                            : '••••••••••••'
+                          : '—'}
                         </span>
+
+                        {recoveryKey && (
+                          <Tooltip content={showRecoveryKey ? 'Hide key' : 'Show key'} position='top'>
+                            <button
+                              type='button'
+                              aria-label={showRecoveryKey ? 'Hide recovery key' : 'Show recovery key'}
+                              onClick={() => setShowRecoveryKey((prev) => !prev)}
+                              className='rounded p-1 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80'>
+                              {showRecoveryKey ?
+                                <EyeOff className='size-3.5' />
+                              : <Eye className='size-3.5' />}
+                            </button>
+                          </Tooltip>
+                        )}
 
                         <Tooltip content={copiedKey ? 'Copied' : 'Copy key'} position='top'>
                           <button

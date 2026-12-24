@@ -249,7 +249,8 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
               <div className='space-y-1 text-xs'>
                 <div className='font-medium text-white/70'>Device not paired</div>
                 <p className='text-[11px] text-white/45'>
-                  Reload the application to connect this computer to Facenox Cloud.
+                  This computer is not currently linked to a Facenox Cloud workspace. Restart Facenox to open the device
+                  pairing screen and connect it.
                 </p>
               </div>
             : <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>

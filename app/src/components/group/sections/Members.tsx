@@ -484,9 +484,7 @@ export function Members({
                                 if (result.error_count > 0) {
                                   console.warn('Some members failed to delete:', result.errors)
                                   const failedIds = new Set(
-                                    result.errors
-                                      .map((item) => item.person_id)
-                                      .filter((id) => ids.includes(id))
+                                    result.errors.map((item) => item.person_id).filter((id) => ids.includes(id))
                                   )
                                   if (failedIds.size !== result.error_count) {
                                     failedIds.clear()

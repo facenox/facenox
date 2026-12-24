@@ -116,7 +116,9 @@ describe('Members directory policy gating', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Select all' }))
     expect(await screen.findByText('1 selected')).toBeInTheDocument()
 
-    rerender(<Members group={group} members={[{ ...alice, name: 'Zed Reyes' }, bob]} onMembersChange={onMembersChange} />)
+    rerender(
+      <Members group={group} members={[{ ...alice, name: 'Zed Reyes' }, bob]} onMembersChange={onMembersChange} />
+    )
     const refreshedSearch = await screen.findByPlaceholderText('Search name or role…')
     fireEvent.change(refreshedSearch, { target: { value: 'Bob' } })
     fireEvent.click(await screen.findByText('Bob Santos'))
@@ -146,7 +148,9 @@ describe('Members directory policy gating', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Remove$/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Remove (2)' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Some members could not be removed: Bob could not be removed.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Some members could not be removed: Bob could not be removed.'
+    )
     expect(attendanceManager.removeMembersBulk).toHaveBeenCalledWith(['p-1', 'p-2'])
     expect(useGroupStore.getState().members).toEqual([bob])
     expect(useAttendanceStore.getState().groupMembers).toEqual([bob])
@@ -159,9 +163,7 @@ describe('Members directory policy gating', () => {
     useAttendanceStore.setState({ groupMembers: [enrolledMember] })
     vi.spyOn(attendanceManager, 'removeMember').mockResolvedValue(false)
     await refreshCloudSyncConfig()
-    renderWithProviders(
-      <Members group={group} members={[enrolledMember]} onMembersChange={onMembersChange} />
-    )
+    renderWithProviders(<Members group={group} members={[enrolledMember]} onMembersChange={onMembersChange} />)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Remove member' }))
     const confirmButtons = await screen.findAllByRole('button', { name: 'Remove member' })

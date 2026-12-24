@@ -184,12 +184,11 @@ export function Reports({ group, onDaysTrackedChange, onExportHandlersReady, onA
   )
 
   useEffect(() => {
-    if (onExportHandlersReady && members.length > 0 && !loading) {
-      onExportHandlersReady({
-        exportCSV: handleExportCSV,
-        exportAllGroupsCSV: allowAutoExport ? handleOpenExportAllModal : undefined
-      })
-    }
+    if (!onExportHandlersReady) return
+    onExportHandlersReady({
+      exportCSV: members.length > 0 && !loading ? handleExportCSV : undefined,
+      exportAllGroupsCSV: allowAutoExport ? handleOpenExportAllModal : undefined
+    })
   }, [onExportHandlersReady, handleExportCSV, handleOpenExportAllModal, allowAutoExport, members.length, loading])
 
   return (

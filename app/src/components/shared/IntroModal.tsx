@@ -118,7 +118,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
     startReversePairing,
     handlePair
   } = useCloudPairing({
-    enabled: step === 2,
+    enabled: step >= 1,
     remoteBaseUrl: effectiveRemoteBaseUrl,
     deviceName: cloudConfig?.deviceName,
     connected: Boolean(cloudConfig?.connected),
@@ -510,6 +510,12 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
                 type='text'
                 placeholder='ABCD2345'
                 value={pairingCode}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && busyAction === null && pairingCode.trim()) {
+                    e.preventDefault()
+                    void handlePair()
+                  }
+                }}
                 onChange={(e) => {
                   setPairError(null)
                   setPairingCode(e.target.value.toUpperCase())
@@ -577,7 +583,9 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
             cannot be reconstructed into an image.
           </p>
           <p className='text-xs leading-relaxed text-white/65'>
-            Designed for strict biometric data privacy compliance. The{' '}
+            Pairing links this computer to your organization so admins can sync attendance, manage location policies
+            (templates are decrypted only in memory during location transfers), or issue remote commands (update check,
+            PIN reset, or wipe). The{' '}
             <a
               href='https://github.com/facenox/facenox'
               target='_blank'
