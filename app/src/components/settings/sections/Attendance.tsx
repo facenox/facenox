@@ -236,7 +236,7 @@ export function Attendance({
                       title='Open on startup'
                       description='Launch Facenox automatically when you sign in to this computer.'
                       details={[
-                        'Use this on dedicated kiosk computers.',
+                        'Use this on dedicated computers.',
                         'Works best when paired with Auto-start scanning.'
                       ]}
                       side='right'
@@ -278,7 +278,7 @@ export function Attendance({
                 <InfoPopover
                   title='Auto-start scanning'
                   description='Start the camera and face recognition automatically when Facenox opens.'
-                  details={['Use this on dedicated kiosk computers.', 'Requires a connected camera.']}
+                  details={['Use this on dedicated computers.', 'Requires a connected camera.']}
                   side='right'
                 />
               </div>
