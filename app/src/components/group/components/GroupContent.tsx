@@ -1,6 +1,6 @@
 import { useMemo, memo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus } from 'lucide-react'
+import { ExternalLink, Plus } from 'lucide-react'
 import { useGroupStore, useGroupUIStore } from '@/components/group/stores'
 import { Members, Overview, Reports, GroupSettings } from '@/components/group/sections'
 import { EmptyState } from '@/components/group/shared'
@@ -28,7 +28,11 @@ function GroupContentComponent({
   const openAddMember = useGroupUIStore((state) => state.openAddMember)
   const openEditMember = useGroupUIStore((state) => state.openEditMember)
   const openCreateGroup = useGroupUIStore((state) => state.openCreateGroup)
-  const { canManageDirectory } = useCloudSyncStatus()
+  const { isReady, isPaired, allowKioskDirectoryManagement, cloudUrl, organizationSlug, canManageDirectory } =
+    useCloudSyncStatus()
+  const isCloudManaged = isReady && isPaired && !allowKioskDirectoryManagement
+  const cloudGroupsUrl =
+    isPaired && organizationSlug ? `${cloudUrl}/app/${encodeURIComponent(organizationSlug)}/groups` : `${cloudUrl}/app`
 
   const handleMembersChange = () => {
     onMembersChange()
@@ -56,9 +60,12 @@ function GroupContentComponent({
         <EmptyState
           title={hasGroups ? 'Select a group to continue' : 'No groups created'}
           description={
-            hasGroups ?
-              'Choose a group from the sidebar to view overview, reports, members, and rules.'
-            : 'Create a group to start organizing members and recording attendance.'
+            hasGroups ? 'Choose a group from the sidebar to view overview, reports, members, and rules.'
+            : isCloudManaged ?
+              'Groups are managed in Facenox Cloud. Create one there and it will sync automatically to this computer.'
+            : canManageDirectory ?
+              'Create a group to start organizing members and recording attendance.'
+            : 'No groups are available on this computer yet.'
           }
           action={
             !hasGroups && canManageDirectory ?
@@ -66,6 +73,12 @@ function GroupContentComponent({
                 label: 'Create group',
                 onClick: openCreateGroup,
                 icon: <Plus className='size-3' />
+              }
+            : !hasGroups && isCloudManaged ?
+              {
+                label: 'Manage in Cloud',
+                onClick: () => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer'),
+                icon: <ExternalLink className='size-3' />
               }
             : undefined
           }

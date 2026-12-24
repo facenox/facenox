@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { AlertTriangle, ChevronDown, Clock, ExternalLink, Loader2, Lock } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Clock, ExternalLink, Loader2 } from 'lucide-react'
 import { Dropdown, InfoPopover, Switch } from '@/components/shared'
 import { AttendanceModeInfoPopover } from '@/components/group/shared'
 import { attendanceManager } from '@/services'
@@ -708,23 +708,31 @@ export function GroupSettings({ group, onGroupsChanged }: GroupSettingsProps) {
                         <span className='mt-1 block text-[12px] font-medium text-rose-400/85'>
                           This action cannot be undone.
                         </span>
-                        {isReady && isPaired && !allowKioskDirectoryManagement && (
-                          <span className='mt-1 block font-medium text-amber-400/80'>
-                            <Lock className='mr-1 inline size-3' />
-                            Your organization has disabled group deletion on this computer.
+                        {isCloudManaged && (
+                          <span className='mt-1 block text-xs text-white/50'>
+                            Managed in Facenox Cloud. Group deletion is unavailable on this computer.
                           </span>
                         )}
                       </p>
                     </div>
 
-                    <button
-                      type='button'
-                      onClick={() => setIsDeleteModalOpen(true)}
-                      disabled={isDeleteDisabled || isDeleting}
-                      className='flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-rose-500/25 bg-rose-500/10 px-5 py-2 text-[12px] font-bold text-rose-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/20 active:scale-95 disabled:opacity-20 md:self-center'>
-                      {isDeleting && <Loader2 className='size-3.5 animate-spin' />}
-                      <span>Delete group</span>
-                    </button>
+                    {isCloudManaged ?
+                      <button
+                        type='button'
+                        onClick={() => window.open(cloudGroupsUrl, '_blank', 'noopener,noreferrer')}
+                        className='inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 md:self-center'>
+                        <span>Edit in Cloud</span>
+                        <ExternalLink aria-hidden='true' className='size-3' />
+                      </button>
+                    : <button
+                        type='button'
+                        onClick={() => setIsDeleteModalOpen(true)}
+                        disabled={isDeleteDisabled || isDeleting}
+                        className='flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-rose-500/25 bg-rose-500/10 px-5 py-2 text-[12px] font-bold text-rose-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/20 active:scale-95 disabled:opacity-20 md:self-center'>
+                        {isDeleting && <Loader2 className='size-3.5 animate-spin' />}
+                        <span>Delete group</span>
+                      </button>
+                    }
                   </div>
                 </div>
               </motion.div>
