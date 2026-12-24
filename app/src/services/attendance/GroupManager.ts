@@ -40,6 +40,8 @@ export class GroupManager {
             settings && 'attendance_mode' in settings ? settings.attendance_mode !== 'attendance'
             : settings && 'track_checkout' in settings ? Boolean(settings.track_checkout)
             : false,
+          min_checkout_delay_minutes:
+            settings && 'min_checkout_delay_minutes' in settings ? (settings.min_checkout_delay_minutes ?? 15) : 15,
           scan_behavior: settings && 'scan_behavior' in settings ? (settings.scan_behavior ?? 'automatic') : 'automatic'
         }
       }

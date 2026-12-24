@@ -320,7 +320,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                                 <a
                                   href={`${getEffectiveRemoteUrl(config.remoteBaseUrl)}${errInfo.actionUrl || '/pricing'}`}
                                   target='_blank'
-                                  rel='noreferrer'
+                                  rel='noopener noreferrer'
                                   className='text-amber-300 underline underline-offset-2 transition hover:text-amber-200'>
                                   View plans ↗
                                 </a>
@@ -402,7 +402,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                               <a
                                 href={`${getEffectiveRemoteUrl(config.remoteBaseUrl)}/pricing`}
                                 target='_blank'
-                                rel='noreferrer'
+                                rel='noopener noreferrer'
                                 className='text-amber-300 underline underline-offset-2 transition hover:text-amber-200'>
                                 View plans ↗
                               </a>
@@ -435,7 +435,7 @@ export function Sync({ onNavigateToDB, onStatusChange }: SyncProps = {}) {
                   <a
                     href={`${effectiveUrl}/app`}
                     target='_blank'
-                    rel='noreferrer'
+                    rel='noopener noreferrer'
                     className='flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/80 transition-all hover:bg-white/10 hover:text-white'>
                     <span>Open dashboard</span>
                     <ExternalLink className='size-3' />

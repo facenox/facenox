@@ -643,7 +643,7 @@ export function IntroModal({ initialStep = 0 }: IntroModalProps) {
                       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                       href={reversePairing.verificationUriComplete || reversePairing.verificationUri}
                       target='_blank'
-                      rel='noreferrer'
+                      rel='noopener noreferrer'
                       className='inline-flex h-[38px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-cyan-400 to-cyan-500 px-5 text-xs font-bold tracking-wide text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.3)] transition-all hover:from-cyan-300 hover:to-cyan-400 active:scale-[0.98]'>
                       <span>Sign in</span>
                       <ExternalLink className='size-3' />

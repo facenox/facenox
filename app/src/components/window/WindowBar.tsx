@@ -259,7 +259,7 @@ export default function WindowBar() {
                       <a
                         href={cloudDashboardUrl}
                         target='_blank'
-                        rel='noreferrer'
+                        rel='noopener noreferrer'
                         onClick={() => setIsMenuOpen(false)}
                         className='flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-white/70 transition-colors hover:bg-white/5 hover:text-white'>
                         <ExternalLink className='size-3.5' />
